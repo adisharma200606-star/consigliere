@@ -2,7 +2,8 @@ import Foundation
 
 /// A plain description of what the shell should do. The brain decides, the app executes.
 public enum ActionPlan: Equatable {
-    /// Open a URL in Brave. `profile` is "personal" or "work"; the app maps it to a real profile directory.
+    /// Open a URL in the browser from the config (Search). `profile` is "personal" or "work"; only Brave uses it,
+    /// mapping it to a real profile directory.
     case openURL(url: String, profile: String, entry: String)
     /// Open an app by bundle identifier.
     case openApp(bundleID: String, entry: String)

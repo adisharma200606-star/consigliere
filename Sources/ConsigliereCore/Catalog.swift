@@ -20,7 +20,7 @@ public struct CatalogEntry: Codable, Equatable, Sendable {
     public var kind: EntryKind
     /// A URL for sites, a bundle identifier for apps, a file path for paths, a tool name for tools.
     public var target: String
-    /// Which Brave profile a site opens in: "personal" or "work". Sites only.
+    /// Which Brave profile a site opens in: "personal" or "work". Sites only, and only while links open in Brave.
     public var profile: String?
     /// When present, typing the name followed by more words searches the site. "{q}" is replaced by the query.
     public var searchTemplate: String?

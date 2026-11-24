@@ -56,13 +56,13 @@ When it runs, nothing appears. That is correct: there is no Dock icon and no win
 |---|---|---|
 | Microphone | at launch | System Settings → Privacy & Security → Microphone |
 | Speech Recognition | at launch | … → Speech Recognition |
-| Controlling "Brave Browser" | the first time you press the save hotkey | … → Automation |
+| Controlling "Search" | the first time you press the save hotkey | … → Automation |
 | Controlling "Notes" | the first `note …` | … → Automation |
 | Reminders | the first `remind …` | … → Reminders |
 
-## 6. Tell it about your Brave profiles
+## 6. Tell it about your Brave profiles (only if web pages open in Brave)
 
-Sites will open in the wrong profile until you do this.
+Web pages open in Search unless you choose Brave in Settings. Skip this step for Search. For Brave, sites will open in the wrong profile until you do this.
 
 1. In Brave, in your **personal** profile, open `brave://version`. Find **Profile Path**. The last part is the folder name: `Default`, `Profile 1`, `Profile 2`…
 2. Do the same in your **work** profile.
@@ -85,7 +85,7 @@ Go to console.anthropic.com, add a few dollars of credit, and create a key. Then
 Tick these off. When one fails, look it up in `BLIND_SPOTS.md` before anything else.
 
 - [ ] ⌥Space opens the box, and **typing works straight away** without clicking
-- [ ] `yt` + Enter opens YouTube in the **personal** Brave profile, in well under 1.5 seconds
+- [ ] `yt` + Enter opens YouTube in **Search**, in well under 1.5 seconds
 - [ ] the line shows, he speaks (some of the time), the notch closes by itself
 - [ ] `yt berserk amv` opens YouTube's search results
 - [ ] the arrow keys move the highlight; Escape closes; clicking elsewhere closes

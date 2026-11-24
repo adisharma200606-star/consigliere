@@ -9,7 +9,7 @@ enum Opener {
     static func run(_ plan: ActionPlan, config: Config) -> Bool {
         switch plan {
         case .openURL(let url, let profile, _):
-            return openInBrave(url, profileDirectory: config.brave.profileDirectory(for: profile), brave: config.brave)
+            return openLink(url, profile: profile, config: config)
         case .openApp(let bundleID, let entry):
             return openApp(bundleID, name: entry)
         case .openPath(let path, _):
@@ -17,6 +17,27 @@ enum Opener {
         case .openTool, .ask:
             return false    // these are handled by the Brain, not here
         }
+    }
+
+    /// Opens a web address in the browser from the config: Search, unless it has been set back to Brave.
+    ///
+    /// Search is asked for by bundle identifier and handed the address directly, so it opens there even if
+    /// the Mac's default browser changes. It opens in whichever Search window is in front: Search cannot be
+    /// told a profile, so `profile` only matters for Brave.
+    static func openLink(_ address: String, profile: String, config: Config) -> Bool {
+        if config.usesBrave {
+            return openInBrave(address, profileDirectory: config.brave.profileDirectory(for: profile), brave: config.brave)
+        }
+        guard let url = URL(string: address) else { return false }
+        if let browser = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.browser) {
+            NSWorkspace.shared.open([url], withApplicationAt: browser, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+                if let error = error { NSLog("Consigliere: \(config.browserName) would not open \(address): \(error)") }
+            }
+            return true
+        }
+        // The browser is not on this Mac. Fall back to whatever the default browser is.
+        NSLog("Consigliere: no app for \(config.browser), opening in the default browser")
+        return NSWorkspace.shared.open(url)
     }
 
     /// Launches Brave's own program file with the profile and the address.
@@ -78,13 +99,14 @@ enum Opener {
         return nil
     }
 
-    /// Opens something from the stash. Links go to the personal Brave profile; files open in their own app.
+    /// Opens something from the stash. Links go to the browser (Brave's personal profile, if it is Brave);
+    /// files open in their own app.
     /// Notes have nothing to open: the notch shows them.
     @discardableResult
     static func open(_ item: StashItem, config: Config) -> Bool {
         switch item.kind {
         case "url":
-            return openInBrave(item.payload, profileDirectory: config.brave.personalProfileDir, brave: config.brave)
+            return openLink(item.payload, profile: "personal", config: config)
         case "file", "image":
             return NSWorkspace.shared.open(URL(fileURLWithPath: item.payload))
         default:

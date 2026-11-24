@@ -10,12 +10,18 @@ enum TabGrabber {
         let title: String
     }
 
-    /// Chromium browsers all answer the same question; Safari words it differently.
+    /// Chromium browsers all answer the same question; Safari and Search (both WebKit) word it differently:
+    /// "current tab" and "name" where Chromium says "active tab" and "title".
     private static let chromiumApps = ["Brave Browser", "Google Chrome", "Arc", "Microsoft Edge"]
+
+    /// How AppleScript is told which WebKit browser it means. Search by its bundle identifier, because
+    /// "Search" is a common word and an older copy (Search.app.old) sits in /Applications too.
+    private static let webkitApps = ["Search": "application id \"com.officecommun.search\"",
+                                     "Safari": "application \"Safari\""]
 
     static func frontTab() -> Tab? {
         let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? ""
-        var candidates = [front] + chromiumApps + ["Safari"]
+        var candidates = [front, "Search"] + chromiumApps + ["Safari"]
         candidates = candidates.filter { !$0.isEmpty }
 
         var tried = Set<String>()
@@ -33,9 +39,11 @@ enum TabGrabber {
 
     private static func ask(_ app: String) -> Tab? {
         let source: String
-        if app == "Safari" {
+        if let target = webkitApps[app] {
+            // In Search, a private tab has no current tab: the script fails and nothing is saved, which is
+            // what a private tab should give.
             source = """
-            tell application "Safari"
+            tell \(target)
                 if (count of windows) is 0 then return ""
                 set theTab to current tab of front window
                 return (URL of theTab) & linefeed & (name of theTab)

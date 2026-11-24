@@ -93,9 +93,13 @@ This works for any site that has a *search address* set (see [Adding your own th
 
 `open youtube`, `play me some youtube`, `go to gmail`, `open the downloads folder` all work. Words like *open, play, me, some, the, go, to, please, set* carry no meaning, so they are dropped. This matters most when you talk.
 
-### Sites open in the right Brave profile
+### Sites open in Search
 
-Every site entry says which Brave profile it belongs to, `personal` or `work`. Consigliere launches Brave with that profile directly, so your personal YouTube never opens in your work window.
+**Status:** builds and tests pass (24 Nov 2026) · not yet tried on Adi's Mac
+
+Web pages open in **Search**, the browser, since 24 November 2026: `yt cats`, `gmail`, a saved link pulled back from the notch, all of it. Consigliere asks for Search by its bundle identifier and hands it the address, so it goes there even if the Mac's default browser changes. Search cannot be told a profile, so a page opens in whichever Search window is in front.
+
+To go back to Brave: **Settings → Hotkeys and files → Open web pages in → Brave** (or `"browser": "com.brave.Browser"` in the config). Then every site entry's Brave profile counts again, `personal` or `work`, and Brave is launched with that profile directly.
 
 ### If he does not know it
 
@@ -127,7 +131,7 @@ Expect to type more than you talk. Typing `yt` is faster than speaking, and it w
 You find something good and want it later. Three ways to save it, none of which ask you a single question:
 
 1. **Drag it onto the notch.** A link, some text, an image, a file. The notch swallows it.
-2. **Press the save hotkey** while looking at a page in Brave. It saves that tab. No window appears.
+2. **Press the save hotkey** (or tap Control twice) while looking at a page in Search, Brave, Chrome, Arc, Edge or Safari. It saves that tab. A private tab in Search gives nothing. No window appears.
 3. **From your iPhone:** a share-sheet shortcut. See `docs/IPHONE.md` for the build steps. There is a matching **Bored** shortcut for getting things back on the phone, and both work for someone who only has an iPhone.
 
 There are no folders and no tags. The moment a saving tool asks where something goes, people stop using it.
@@ -457,7 +461,7 @@ An entry has:
 | Other names | nicknames that also work | `batman` |
 | Shown as | how it looks on screen | `Absolute Batman` |
 | Opens | a web page, an app, or a folder | the chapter page |
-| Brave profile | for web pages | `personal` |
+| Brave profile | for web pages, only while they open in Brave | `personal` |
 | Search address | optional; makes `name words` search the site | `https://site/search?q={q}` |
 | Remember where I left off | makes it a living bookmark (section 6) | on |
 
@@ -546,6 +550,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 ```json
 {
   "hotkeys": { "open": "opt+space", "talk": "ctrl+opt+space", "save": "ctrl+opt+s", "mark": "ctrl+opt+m" },
+  "browser": "com.officecommun.search",
   "brave": {
     "binaryPath": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
     "personalProfileDir": "Default",
@@ -572,7 +577,8 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | Key | Meaning |
 |---|---|
 | `hotkeys.*` | see section 15 |
-| `brave.binaryPath` | where Brave lives. Only change it if you installed Brave somewhere unusual. |
+| `browser` | the bundle identifier of the browser web pages open in. `com.officecommun.search` (Search, the default) or `com.brave.Browser`. |
+| `brave.binaryPath` | only used while `browser` is Brave. Where Brave lives. Only change it if you installed Brave somewhere unusual. |
 | `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles. Found on day one. |
 | `speak` | master switch for the voice |
 | `speechLocale` | the accent the Mac should expect when you talk to it. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. |
@@ -627,10 +633,11 @@ This section will grow once the app has actually run. What can already be predic
 
 | Problem | Likely cause | Fix |
 |---|---|---|
-| A site opens in the wrong Brave profile | the profile folder names in the config are wrong | find the real names (DAY_ONE.md) and set `brave.personalProfileDir` / `workProfileDir` |
+| A site opens in Brave, not Search | `browser` in the config says Brave | Settings → Hotkeys and files → Open web pages in → Search |
+| A site opens in the wrong Brave profile (Brave only) | the profile folder names in the config are wrong | find the real names (DAY_ONE.md) and set `brave.personalProfileDir` / `workProfileDir` |
 | Hold-to-talk does nothing | microphone or speech permission was refused | System Settings → Privacy & Security → Microphone, and Speech Recognition |
 | Music in Bluetooth headphones turns muffled while Consigliere listens | it is using the headphone microphone (it should pick the MacBook's) | see BLIND_SPOTS B17a; meanwhile set System Settings → Sound → Input to MacBook Pro Microphone |
-| Save hotkey does nothing | macOS blocked Consigliere from asking Brave for its tab | System Settings → Privacy & Security → Automation → allow Consigliere to control Brave |
+| Save hotkey does nothing | macOS blocked Consigliere from asking the browser for its tab | System Settings → Privacy & Security → Automation → allow Consigliere to control Search (or Brave) |
 | The voice is not Italian | no Italian voice installed | System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → Italian |
 | Settings seem ignored after you edited the file | a typo broke the file, so defaults are in use | fix the typo. Your file was not touched. |
 | The tuner is jumpy on the lowest string in Drop B or Drop A | laptop microphones are weak at those pitches | pluck closer to the laptop, or tune that string by ear from the one above |
@@ -791,7 +798,7 @@ The shortcuts you keep in **System Settings → Keyboard → Text Replacements**
 
 - **The list is the one you already have.** Add, change or delete shortcuts in System Settings as usual; Consigliere reads them again within 30 seconds of switching apps. To add shortcuts only for Brave, put them under `textReplacement.extra` in the config: `[{ "shortcut": "addr", "phrase": "Bengaluru" }]`. Those win when a shortcut is in both.
 - **When it fires:** a shortcut at the start of a word, followed by a space or `. , ! ? ; : )`. The space or punctuation is kept. Case does not matter (`OMW` works). `now` never fires inside `known`.
-- **Only in Brave**, including Brave web apps. Other apps already have macOS's own. The list of apps is `textReplacement.apps`; switch it all off with `textReplacement.on: false`.
+- **Only in Brave**, including Brave web apps. Other apps already have macOS's own, and so does **Search**: it runs on WebKit, as Safari does, so your Text Replacements work there with no help (Search's Edit › Substitutions › Text Replacement, on when the Mac's own setting is). Never add Search to this list, or each shortcut would be replaced twice. Shortcuts under `textReplacement.extra` work only in Brave. The list of apps is `textReplacement.apps`; switch it all off with `textReplacement.on: false`.
 - **Permission, once:** macOS asks to let Consigliere control the computer. Say yes, or turn it on in **System Settings → Privacy & Security → Accessibility → Consigliere**. It starts working within two seconds of the switch going on, no restart needed.
 
 **What it can see.** To notice a shortcut it has to follow the keys typed while Brave is in front. It keeps only the last few characters, in memory, and forgets them on any click, arrow key, ⌘ shortcut or app switch. Nothing typed is ever saved or sent anywhere, and macOS keeps password fields away from it entirely. `~/.consigliere/text-replacement.log` says whether it is on, whether the permission is there, and how many shortcuts it found: never what was typed.

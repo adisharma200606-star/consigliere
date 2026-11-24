@@ -247,7 +247,7 @@ private struct EntryForm: View {
             }
 
             if entry.kind == .site {
-                Picker("Brave profile", selection: Binding(get: { entry.profile ?? "personal" }, set: { entry.profile = $0 })) {
+                Picker("Brave profile (only when links open in Brave)", selection: Binding(get: { entry.profile ?? "personal" }, set: { entry.profile = $0 })) {
                     Text("Personal").tag("personal")
                     Text("Work").tag("work")
                 }
@@ -465,8 +465,14 @@ private struct KeysTab: View {
 
             Divider()
             Toggle("Icon in the menu bar (Settings, Mute, Quit)", isOn: $state.config.menuBarIcon)
-            TextField("Brave personal profile folder", text: $state.config.brave.personalProfileDir)
-            TextField("Brave work profile folder", text: $state.config.brave.workProfileDir)
+            Picker("Open web pages in", selection: $state.config.browser) {
+                Text("Search").tag(Config.searchBrowser)
+                Text("Brave").tag(Config.braveBrowser)
+            }
+            if state.config.usesBrave {
+                TextField("Brave personal profile folder", text: $state.config.brave.personalProfileDir)
+                TextField("Brave work profile folder", text: $state.config.brave.workProfileDir)
+            }
             TextField("Language for talking (en-IN, en-US, en-GB)", text: $state.config.speechLocale)
 
             Divider()

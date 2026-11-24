@@ -12,7 +12,7 @@ Written so that someone (or a Claude session) who has never seen the code can fi
   typing ────────▶ InputScreen ──┼──▶  Brain  ──── "what did he mean?" ───────────────────▶  Matcher  ──▶ Decision
   voice ─────────▶ Ears ─────────┘      │   ◀─── "then do this" ──────────────────────────  ActionPlan
                                         │
-                                        ├──▶ Opener          opens it (Brave with the right profile, apps, folders)   ← always first
+                                        ├──▶ Opener          opens it (web pages in Search, apps, folders)   ← always first
                                         ├──▶ NotchModel ──▶ the screens inside the notch (Views/)
                                         ├──▶ NotchController ──▶ DynamicNotchKit (opens, closes, glow, spring)
                                         ├──▶ SoundPlayer     sounds and trackpad taps     ◀── Feedback.spec
@@ -66,7 +66,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Views/` | One file per screen: `InputScreen`, `LineScreen` (also `PullScreen`, `ChooserScreen`), `TunerScreen`, `AnswerScreen`, `TimerScreen`, `GlanceScreen`, and `NotchRootView`, which switches between them and holds the small timer shown beside the closed notch. |
 | `Theme.swift` | The Nocturne look: config values turned into the accent, ink colours, Helvetica and mono fonts, the spring, the grain texture; registers the bundled fonts at launch. |
 | `HotkeyCenter.swift` | "ctrl+opt+space" from the config into a registered hotkey, with key-down and key-up. |
-| `Opener.swift` | Carries out an `ActionPlan`. Launches Brave's program file directly so the profile flag survives. |
+| `Opener.swift` | Carries out an `ActionPlan`. Web pages go to the browser in `config.browser` (Search), asked for by bundle identifier. If that is Brave, it launches Brave's program file directly so the profile flag survives. |
 | `TabGrabber.swift` | Asks the front browser for its page, by AppleScript. |
 | `Mouth.swift` | The voice: an Italian system voice reading English, or a recorded clip if one exists for the line. |
 | `SoundPlayer.swift` | Plays the eight sounds and the trackpad taps. |
@@ -121,7 +121,7 @@ at this got wrong, silently, with no compiler to catch it. See `RotationBridge.m
 2. `openBox` resets `NotchModel` to the input screen and calls `NotchController.open(takeKeyboard: true)`. The controller asks DynamicNotchKit to expand and, without waiting for the animation, makes the new window take the keyboard. `SoundPlayer` plays *open*.
 3. Each keystroke reaches `InputScreen`'s text field, which calls `model.onTextChange`, which is `Brain.textChanged`. That runs `Matcher.match` and publishes the rows.
 4. Enter calls `Brain.submit`. `ActionPlan.make` turns the decision into `.openURL(youtube, profile: personal)`.
-5. `Brain.run` calls **`Opener.run` first**. Brave gets the address.
+5. `Brain.run` calls **`Opener.run` first**. Search gets the address.
 6. Then `count` bumps the usage counter, and `showLine` picks a line (`Lines.pick`), shows it, maybe says it (`Mouth`), and schedules the notch to close.
 
 Every other feature follows the same pattern: a trigger, a decision from the brain, the action, then the line.

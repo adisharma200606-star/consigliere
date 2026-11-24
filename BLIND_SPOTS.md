@@ -33,7 +33,8 @@ The whole section that used to be here is gone: the first cloud build compiled e
 
 | # | Where | Assumed | If wrong |
 |---|---|---|---|
-| B8 | `Opener.openInBrave` | Starting Brave's program file with `--profile-directory=… <address>` while Brave is already running hands the address to the running Brave in that profile, and the new process exits. This is standard Chromium behaviour. | If it opens a second Brave, or the wrong profile: confirm the folder names (DAY_ONE step 6). As a fallback use `open -na "Brave Browser" --args --profile-directory=… <address>`. |
+| B8a | `Opener.openLink` | `NSWorkspace.open([url], withApplicationAt:)` with Search's app (found by bundle identifier `com.officecommun.search`) opens the address in a new tab of the running Search and brings it forward, as fast as Brave did. `/Applications/Search.app.old` has the same identifier but is not an .app, so macOS ignores it (checked 24 Nov 2026: Launch Services knows only `/Applications/Search.app`). | If the page opens in another browser, check `browser` in the config. If it is slow, time it against `open -b com.officecommun.search <url>`. |
+| B8 | `Opener.openInBrave` (only while `browser` is Brave) | Starting Brave's program file with `--profile-directory=… <address>` while Brave is already running hands the address to the running Brave in that profile, and the new process exits. This is standard Chromium behaviour. | If it opens a second Brave, or the wrong profile: confirm the folder names (DAY_ONE step 6). As a fallback use `open -na "Brave Browser" --args --profile-directory=… <address>`. |
 | B9 | `defaults/catalog.json` | Bundle identifiers: `net.whatsapp.WhatsApp`, `com.spotify.client`, `com.valvesoftware.steam`, `com.microsoft.VSCode`. | For any app that will not open: `osascript -e 'id of app "WhatsApp"'` prints the real one. Fix it in settings. |
 | B10 | whole app | The target is under 1.5 seconds from Enter to the page being open. Never measured. | Time it. The brain takes well under a millisecond; any delay is in launching Brave. |
 
@@ -41,6 +42,7 @@ The whole section that used to be here is gone: the first cloud build compiled e
 
 | # | Where | Assumed | If wrong |
 |---|---|---|---|
+| B11a | `TabGrabber.swift` | Search answers `URL of current tab of front window` and `name of …` (its scripting dictionary, `Search.sdef`, says so), addressed as `application id "com.officecommun.search"`. macOS asks once for permission to control Search. | Run the script by hand in Script Editor. Check System Settings → Privacy & Security → Automation → Consigliere → Search. |
 | B11 | `TabGrabber.swift` | Brave answers the same AppleScript as Chrome (`URL of active tab of front window`, `title of …`), under the name "Brave Browser". macOS asks once for permission to control it. | If it returns nothing, run the script by hand in Script Editor to see the real error. Check System Settings → Privacy & Security → Automation. |
 | B12 | `CaptureWriter.makeNote` | `make new note with properties {body:"…"}` works with HTML in the body, in the default account. `show fresh` brings a new empty note forward. | Test in Script Editor. Some setups need `tell account "iCloud"`. |
 | B13 | `CaptureWriter.makeReminder` | `requestFullAccessToReminders` on macOS 14 and later, the older call before that. `defaultCalendarForNewReminders()` is not nil. An `EKAlarm` with an absolute date is what makes the iPhone notify. | If saving fails with no calendar, the Mac has no Reminders account yet: open Reminders once. |

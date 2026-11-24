@@ -33,6 +33,7 @@ final class ConfigTests: XCTestCase {
         XCTAssertEqual(config.theme.look.glowColors, LookTheme.nocturneGlow)
         XCTAssertEqual(config.theme.voice, VoiceTheme())
         XCTAssertEqual(config.brave, BraveConfig())
+        XCTAssertEqual(config.browser, Config.searchBrowser, "a config with no browser moves to Search")
         XCTAssertEqual(config.catalog.count, 1)
         XCTAssertEqual(config.catalog[0].aliases, [])
     }
@@ -140,6 +141,20 @@ final class ConfigTests: XCTestCase {
             XCTAssertEqual(spec.sound, expected[event.rawValue]?.sound, event.rawValue)
             XCTAssertEqual(spec.haptic?.rawValue, expected[event.rawValue]?.haptic, event.rawValue)
         }
+    }
+
+    func testBrowserChoice() throws {
+        XCTAssertEqual(Config().browser, Config.searchBrowser)
+        XCTAssertFalse(Config().usesBrave)
+        XCTAssertEqual(Config().browserName, "Search")
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("browser-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data(#"{ "browser": "com.brave.Browser" }"#.utf8).write(to: url)
+        let brave = ConfigStore.load(from: url).config
+        XCTAssertTrue(brave.usesBrave, "Brave can still be chosen")
+        XCTAssertEqual(brave.browserName, "Brave")
+        XCTAssertEqual(Config(browser: "com.example.other").browserName, "browser")
     }
 
     func testProfilesAndTilde() {

@@ -289,14 +289,16 @@ final class Brain {
         model.rows = decision.results.enumerated().map { index, hit in
             var title = hit.entry.shownName
             if decision.mode == .search, let query = decision.query, !query.isEmpty { title += "  ›  \(query)" }
-            return NotchModel.Row(id: index, title: title, detail: Brain.whereItOpens(hit.entry, searching: decision.mode == .search))
+            return NotchModel.Row(id: index, title: title, detail: Brain.whereItOpens(hit.entry, searching: decision.mode == .search, config: config))
         }
     }
 
     /// The small grey text on the right of a row: where this thing will open.
-    private static func whereItOpens(_ entry: CatalogEntry, searching: Bool) -> String {
+    private static func whereItOpens(_ entry: CatalogEntry, searching: Bool, config: Config) -> String {
         switch entry.kind {
-        case .site: return searching ? "search" : "Brave, \(entry.profile ?? "personal")"
+        case .site:
+            if searching { return "search" }
+            return config.usesBrave ? "Brave, \(entry.profile ?? "personal")" : config.browserName
         case .app: return "app"
         case .path: return "Finder"
         case .tool:

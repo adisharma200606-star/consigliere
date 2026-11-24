@@ -466,6 +466,8 @@ public struct MusicConfig: Codable, Equatable {
 public struct TextReplacementConfig: Codable, Equatable {
     public var on: Bool
     /// Bundle identifiers of the apps it works in. A prefix: "com.brave.Browser" also covers Brave's web apps.
+    /// Never add Search or Safari: WebKit browsers do macOS's own replacement already, so a shortcut would be
+    /// replaced twice and the second pass would delete part of the first.
     public var apps: [String]
     public var extra: [TextReplacement]
 
@@ -488,6 +490,10 @@ public struct TextReplacementConfig: Codable, Equatable {
 
 public struct Config: Codable, Equatable {
     public var hotkeys: Hotkeys
+    /// The browser web pages open in, by bundle identifier. Search since 24 November 2026, when Adi moved
+    /// off Brave. Set it to `Config.braveBrowser` and sites open in Brave again, each in its profile.
+    public var browser: String
+    /// Only used while `browser` is Brave: Search has no way to be told which profile to open a link in.
     public var brave: BraveConfig
     /// Master switch for the voice. The text line shows either way.
     public var speak: Bool
@@ -508,13 +514,32 @@ public struct Config: Codable, Equatable {
     public var menuBarIcon: Bool
     public var catalog: [CatalogEntry]
 
-    public init(hotkeys: Hotkeys = Hotkeys(), brave: BraveConfig = BraveConfig(), speak: Bool = true, speechLocale: String = "en-IN",
+    /// Search, the WebKit browser from Office Commun. Asked for by this identifier, never by name: "Search"
+    /// is a common word, and an older copy (Search.app.old) sits in /Applications beside the real one.
+    public static let searchBrowser = "com.officecommun.search"
+    public static let braveBrowser = "com.brave.Browser"
+
+    /// Whether links go to Brave, which is started in a different way (see `Opener.openInBrave`).
+    public var usesBrave: Bool { browser == Config.braveBrowser }
+
+    /// A short name for where links open, for the grey text beside a site in the box.
+    public var browserName: String {
+        switch browser {
+        case Config.searchBrowser: return "Search"
+        case Config.braveBrowser: return "Brave"
+        case "com.apple.Safari": return "Safari"
+        default: return "browser"
+        }
+    }
+
+    public init(hotkeys: Hotkeys = Hotkeys(), browser: String = Config.searchBrowser, brave: BraveConfig = BraveConfig(), speak: Bool = true, speechLocale: String = "en-IN",
                 theme: Theme = Theme(), tuner: TunerConfig = TunerConfig(), ask: AskConfig = AskConfig(),
                 feedback: FeedbackConfig = FeedbackConfig(), includeInstalledApps: Bool = true,
                 jobs: JobsConfig = JobsConfig(), character: CharacterConfig = CharacterConfig(), music: MusicConfig = MusicConfig(),
                 textReplacement: TextReplacementConfig = TextReplacementConfig(), menuBarIcon: Bool = true,
                 catalog: [CatalogEntry] = DefaultCatalog.entries) {
         self.hotkeys = hotkeys
+        self.browser = browser
         self.brave = brave
         self.speak = speak
         self.speechLocale = speechLocale
@@ -531,11 +556,13 @@ public struct Config: Codable, Equatable {
         self.catalog = catalog
     }
 
-    private enum CodingKeys: String, CodingKey { case hotkeys, brave, speak, speechLocale, theme, tuner, ask, feedback, includeInstalledApps, jobs, character, music, textReplacement, menuBarIcon, catalog }
+    private enum CodingKeys: String, CodingKey { case hotkeys, browser, brave, speak, speechLocale, theme, tuner, ask, feedback, includeInstalledApps, jobs, character, music, textReplacement, menuBarIcon, catalog }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         hotkeys = try c.decodeIfPresent(Hotkeys.self, forKey: .hotkeys) ?? Hotkeys()
+        // A config from before 24 November 2026 has no browser: it moves to Search, as Adi asked.
+        browser = try c.decodeIfPresent(String.self, forKey: .browser) ?? Config.searchBrowser
         brave = try c.decodeIfPresent(BraveConfig.self, forKey: .brave) ?? BraveConfig()
         speak = try c.decodeIfPresent(Bool.self, forKey: .speak) ?? true
         speechLocale = try c.decodeIfPresent(String.self, forKey: .speechLocale) ?? "en-IN"
