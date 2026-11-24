@@ -2,7 +2,10 @@ import ConsigliereCore
 import Foundation
 import Security
 
-/// Talks to the Claude API: one question for Ask, or a few jobs to sort for smart jobs.
+/// Talks to Ollama's cloud (ollama.com): one question for Ask, or a few jobs to sort for smart jobs. Claude until
+/// 24 November 2026. Ollama answers the same request Claude's API did, at its `/v1/messages` address, so the
+/// questions and the replies are written exactly as before; only the address, the key and the model changed.
+/// Nothing runs on this Mac: Ollama's app is not needed and is not used.
 ///
 /// The key lives in the Mac's Keychain, never in a file. Spending is counted per month against
 /// `ask.monthlyBudgetUSD`, using the token counts the API reports with every reply.
@@ -33,18 +36,19 @@ enum AskClient {
         return Smart.readReply(text, askedIDs: jobs.map { $0.id }, catalog: catalog, groups: groups)
     }
 
-    /// One request to the Claude API: checks the key and the budget first, counts what it cost after, and
+    /// One request to Ollama's cloud: checks the key and the budget first, counts what it cost after, and
     /// hands back the text of the reply (thinking, if any, is skipped: it comes back empty anyway).
     private static func send(_ body: Data, config: AskConfig) async throws -> String {
         guard let key = Keychain.read(), !key.isEmpty else { throw Problem.noKey }
         let spent = Spending.thisMonth()
         if spent >= config.monthlyBudgetUSD { throw Problem.overBudget(spent: spent, budget: config.monthlyBudgetUSD) }
 
-        guard let url = URL(string: "https://api.anthropic.com/v1/messages") else { throw Problem.network("bad address") }
+        guard let url = URL(string: "https://ollama.com/v1/messages") else { throw Problem.network("bad address") }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 30
-        request.setValue(key, forHTTPHeaderField: "x-api-key")
+        // Ollama wants the key as "Bearer"; it does not accept Claude's x-api-key header on its own.
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "authorization")
         request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.httpBody = body
@@ -74,13 +78,13 @@ enum AskClient {
         guard let problem = error as? Problem else { return "That did not work." }
         switch problem {
         case .noKey:
-            return "I need a Claude API key for that. Type settings, then add it under Ask."
+            return "I need an Ollama API key for that. Type settings, then add it under Ask."
         case .overBudget(let spent, let budget):
             return String(format: "This month's budget is used up ($%.2f of $%.2f). It resets next month, or raise it in the config.", spent, budget)
         case .server(let message):
-            return "Claude said no: \(message)"
+            return "Ollama said no: \(message)"
         case .network(let message):
-            return "I could not reach Claude. \(message)"
+            return "I could not reach Ollama. \(message)"
         }
     }
 
@@ -107,11 +111,12 @@ enum AskClient {
     enum Keychain {
         // Still the app's old name on purpose: the keys already saved in the Keychain are filed under it.
         private static let service = "com.adi.brochacho"
-        /// The Claude key. Internal rather than private only because it is a default argument below.
-        static let claudeAccount = "anthropic-api-key"
+        /// The Ollama key. Internal rather than private only because it is a default argument below. The old
+        /// Claude key, under "anthropic-api-key", is no longer read by anything.
+        static let askAccount = "ollama-api-key"
 
-        /// `account` names which secret: the Claude key by default, or the Spotify keys (see MusicPlayer).
-        static func read(account: String = claudeAccount) -> String? {
+        /// `account` names which secret: the Ollama key by default, or the Spotify keys (see MusicPlayer).
+        static func read(account: String = askAccount) -> String? {
             let query: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
                 kSecAttrService as String: service,
@@ -126,7 +131,7 @@ enum AskClient {
 
         /// Saves the key, replacing any earlier one. An empty string removes it.
         @discardableResult
-        static func write(_ key: String, account: String = claudeAccount) -> Bool {
+        static func write(_ key: String, account: String = askAccount) -> Bool {
             let base: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
                 kSecAttrService as String: service,

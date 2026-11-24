@@ -17,7 +17,9 @@ public enum Smart {
         "You sort the jobs on one person's to-do list for an app on his Mac.",
         "For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell).",
         "Then pick from \"Folders\" the folder the job belongs in, or null when none fits.",
-        "Write every name exactly as it appears in the lists. Never invent one."
+        "Write every name exactly as it appears in the lists. Never invent one.",
+        // Spelled out in words because Ollama's cloud models cannot be held to `schemaJSON` the way Claude could.
+        #"Reply with JSON only, no other words, in this shape: {"jobs":[{"id":"j1","opens":"a name or null","folder":"a name or null"}]}"#
     ].joined(separator: " ")
 
     /// The most jobs sent at once, and the most names of things to open. Keeps one request small and cheap.
@@ -85,9 +87,7 @@ public enum Smart {
     /// Reads the reply text, only for jobs that were asked about, only with names that exist. Text that is not
     /// the expected JSON gives an empty list: nothing changes.
     public static func readReply(_ text: String, askedIDs: [String], catalog: [CatalogEntry], groups: [String]) -> [Suggestion] {
-        guard let data = text.data(using: .utf8),
-              let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let items = parsed["jobs"] as? [Any] else { return [] }
+        guard let parsed = parseLoosely(text), let items = parsed["jobs"] as? [Any] else { return [] }
         let names = candidates(catalog)
         let asked = Set(askedIDs)
         var seen = Set<String>()
@@ -103,19 +103,29 @@ public enum Smart {
         return out
     }
 
+    /// The whole text as JSON, or failing that the part from the first { to the last }: a model not held to the
+    /// schema sometimes wraps the JSON in a ```json fence or a sentence.
+    private static func parseLoosely(_ text: String) -> [String: Any]? {
+        if let data = text.data(using: .utf8), let whole = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            return whole
+        }
+        guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start < end,
+              let data = String(text[start...end]).data(using: .utf8) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
     /// The JSON body for one request. `effort` "low" keeps thinking (which is paid for) to a minimum; an empty
     /// string leaves it out, for older models that do not take it.
     public static func requestBody(prompt: Prompt, model: String, effort: String) throws -> Data {
-        let schema = try JSONSerialization.jsonObject(with: Data(schemaJSON.utf8))
-        var output: [String: Any] = ["format": ["type": "json_schema", "schema": schema]]
-        if !effort.isEmpty { output["effort"] = effort }
-        let body: [String: Any] = [
+        // No json_schema format: Ollama's cloud models do not take structured outputs, so the shape is asked
+        // for in `rules` and read loosely by `readReply`.
+        var body: [String: Any] = [
             "model": model,
             "max_tokens": maxTokens,
             "system": prompt.system,
-            "messages": [["role": "user", "content": prompt.user]],
-            "output_config": output
+            "messages": [["role": "user", "content": prompt.user]]
         ]
+        if !effort.isEmpty { body["output_config"] = ["effort": effort] }
         return try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
     }
 }

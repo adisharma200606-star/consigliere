@@ -267,24 +267,27 @@ public struct TunerConfig: Codable, Equatable {
 
 /// Settings for "Ask". The key itself is never stored here: it lives in the Mac's Keychain.
 public struct AskConfig: Codable, Equatable {
-    /// Which Claude model answers. The small fast one is the right default.
+    /// Which model answers, on Ollama's cloud (ollama.com). Since 24 November 2026; Claude before that.
+    /// The names are the ones `curl https://ollama.com/api/tags` lists, without the ":cloud" ending the
+    /// Ollama app uses. Gemma 4 (31b) is the one Ollama's own examples use.
     public var model: String
     /// The longest reply allowed, in tokens. Three sentences fit comfortably.
     public var maxTokens: Int
     /// A spending ceiling per calendar month, in US dollars. When it is reached he says so and stops asking.
+    /// Only counts anything while the two prices below are above zero.
     public var monthlyBudgetUSD: Double
     /// What the chosen model costs, in US dollars per million tokens. Only used to keep count against the
-    /// budget. Change these if you change `model`.
+    /// budget. Zero for Ollama, whose plans are paid by the month, not by the token.
     public var inputUSDPerMillionTokens: Double
     public var outputUSDPerMillionTokens: Double
-    /// How hard the model thinks before answering: "low", "medium" or "high". Thinking is paid for like
-    /// writing, so low keeps short answers cheap. Empty leaves it out, for older models that do not take it.
+    /// How hard a thinking model thinks first ("low", "medium", "high"). Empty leaves it out, which suits
+    /// Gemma; a name a model does not know falls back to its own default.
     public var effort: String
 
-    /// Claude Haiku 5.5: $0.10 per million tokens read and $0.50 per million written (November 2026).
-    /// `maxTokens` leaves room for a short thought before the three sentences.
-    public init(model: String = "claude-haiku-5-5", maxTokens: Int = 1024, monthlyBudgetUSD: Double = 2,
-                inputUSDPerMillionTokens: Double = 0.10, outputUSDPerMillionTokens: Double = 0.50, effort: String = "low") {
+    public static let ollamaModel = "gemma4:31b"
+
+    public init(model: String = AskConfig.ollamaModel, maxTokens: Int = 1024, monthlyBudgetUSD: Double = 2,
+                inputUSDPerMillionTokens: Double = 0, outputUSDPerMillionTokens: Double = 0, effort: String = "") {
         self.model = model
         self.maxTokens = maxTokens
         self.monthlyBudgetUSD = monthlyBudgetUSD
@@ -310,24 +313,17 @@ public struct AskConfig: Codable, Equatable {
         monthlyBudgetUSD = try c.decodeIfPresent(Double.self, forKey: .monthlyBudgetUSD) ?? d.monthlyBudgetUSD
         inputUSDPerMillionTokens = try c.decodeIfPresent(Double.self, forKey: .inputUSDPerMillionTokens) ?? d.inputUSDPerMillionTokens
         outputUSDPerMillionTokens = try c.decodeIfPresent(Double.self, forKey: .outputUSDPerMillionTokens) ?? d.outputUSDPerMillionTokens
-        let savedEffort = try c.decodeIfPresent(String.self, forKey: .effort)
+        effort = try c.decodeIfPresent(String.self, forKey: .effort) ?? d.effort
 
-        // A config saved with the old defaults (Haiku 4.5 at $1 and $5, 300 tokens) was never a choice, just what
-        // the app wrote. Move it to the new defaults: ten times cheaper and newer. A model chosen by hand stays.
-        if model == "claude-haiku-4-5" && inputUSDPerMillionTokens == 1 && outputUSDPerMillionTokens == 5 && savedEffort == nil {
+        // Asking moved from Claude to Ollama on 24 November 2026 (Adi: free, and something new to learn). A Claude
+        // model would only be refused by Ollama, so a config that still names one moves to the Ollama defaults,
+        // prices and effort included. The budget and the reply length are his and stay.
+        if model.hasPrefix("claude") {
             model = d.model
             inputUSDPerMillionTokens = d.inputUSDPerMillionTokens
             outputUSDPerMillionTokens = d.outputUSDPerMillionTokens
-            if maxTokens == 300 { maxTokens = d.maxTokens }
+            effort = d.effort
         }
-        // Models before the 4.6 family refuse an effort setting, so a hand-chosen older one gets none.
-        effort = savedEffort ?? (AskConfig.takesEffort(model) ? d.effort : "")
-    }
-
-    /// Haiku 4.5, Sonnet 4.5 and older answer an effort setting with an error.
-    public static func takesEffort(_ model: String) -> Bool {
-        let older = ["claude-haiku-4", "claude-sonnet-4-5", "claude-opus-4-1", "claude-opus-4-0", "claude-3", "claude-sonnet-4-0", "claude-opus-4-5"]
-        return !older.contains { model.hasPrefix($0) }
     }
 }
 

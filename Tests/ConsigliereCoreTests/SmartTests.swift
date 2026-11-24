@@ -66,10 +66,10 @@ final class SmartTests: XCTestCase {
         XCTAssertEqual(body?["system"] as? String, Smart.rules)
         let output = body?["output_config"] as? [String: Any]
         XCTAssertEqual(output?["effort"] as? String, "low")
-        XCTAssertEqual((output?["format"] as? [String: Any])?["type"] as? String, "json_schema")
+        XCTAssertNil(output?["format"], "Ollama's cloud models take no json_schema: the shape is asked for in the rules")
         XCTAssertNil(body?["temperature"], "newer models refuse sampling settings")
 
         let older = try JSONSerialization.jsonObject(with: Smart.requestBody(prompt: prompt, model: "claude-haiku-4-5", effort: "")) as? [String: Any]
-        XCTAssertNil((older?["output_config"] as? [String: Any])?["effort"], "an empty effort is left out")
+        XCTAssertNil(older?["output_config"], "an empty effort is left out")
     }
 }

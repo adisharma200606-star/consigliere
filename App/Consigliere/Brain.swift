@@ -283,7 +283,7 @@ final class Brain {
         model.isUnknown = decision.mode == .nothing
 
         if decision.mode == .ask {
-            model.rows = [NotchModel.Row(id: 0, title: "Ask: \(decision.query ?? "")", detail: "Claude")]
+            model.rows = [NotchModel.Row(id: 0, title: "Ask: \(decision.query ?? "")", detail: "Ollama")]
             return
         }
         model.rows = decision.results.enumerated().map { index, hit in
@@ -1104,7 +1104,7 @@ final class Brain {
         }
         let ids = jobDay.add(drafts, now: nowWall)
         saveJobs()
-        sortWithClaude(ids)
+        sortWithOllama(ids)
         sounds.play(.captured)
         // Say back what was understood, so a misread never goes unnoticed: "read · duolingo by 22:00".
         let said = drafts.map { draft in draft.title + (draft.dueWall.map { " by \(Jobs.clockText($0))" } ?? "") }
@@ -1165,7 +1165,7 @@ final class Brain {
         }
         let ids = jobDay.add(drafts, now: nowWall)
         saveJobs()
-        sortWithClaude(ids)
+        sortWithOllama(ids)
         sounds.play(.captured)
         model.jobDraft = ""
         refreshJobRows()
@@ -1177,11 +1177,11 @@ final class Brain {
     /// Jobs being asked about right now, so a quick second Enter does not ask (and pay) twice.
     private var sortingJobIDs = Set<String>()
 
-    /// Asks Claude what opens each new job and which folder it goes in, for the ones the plain rules could
+    /// Asks Ollama's cloud what opens each new job and which folder it goes in, for the ones the plain rules could
     /// not place. The job is already on the list (rule 1: nothing waits for the internet); the answer fills
     /// in a second or so later, and only fills what is still empty. Silent either way: he never speaks first,
     /// and a failure (no key, no internet, budget used up) just leaves the job as it was.
-    private func sortWithClaude(_ ids: [String]) {
+    private func sortWithOllama(_ ids: [String]) {
         guard config.jobs.smart else { return }
         let groups = config.jobs.groups
         let asking = Smart.needingHelp(jobDay, ids: ids, groups: groups).filter { !sortingJobIDs.contains($0.id) }

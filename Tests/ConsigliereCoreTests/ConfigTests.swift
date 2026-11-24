@@ -68,25 +68,24 @@ final class ConfigTests: XCTestCase {
         XCTAssertFalse(try JSONDecoder().decode(Config.self, from: Data(#"{ "menuBarIcon": false }"#.utf8)).menuBarIcon)
     }
 
-    func testAnOldDefaultAskModelMovesToTheNewOne() throws {
-        // What every config written before November 2026 holds: the old defaults, never chosen by hand.
-        let old = #"{ "ask": { "model": "claude-haiku-4-5", "maxTokens": 300, "monthlyBudgetUSD": 3, "inputUSDPerMillionTokens": 1, "outputUSDPerMillionTokens": 5 } }"#
+    func testAClaudeAskConfigMovesToOllama() throws {
+        // What Adi's config held on 24 November 2026, when asking moved from Claude to Ollama.
+        let old = #"{ "ask": { "model": "claude-haiku-5-5", "maxTokens": 1024, "monthlyBudgetUSD": 3, "inputUSDPerMillionTokens": 0.1, "outputUSDPerMillionTokens": 0.5, "effort": "low" } }"#
         let moved = try JSONDecoder().decode(Config.self, from: Data(old.utf8)).ask
-        XCTAssertEqual(moved.model, "claude-haiku-5-5")
-        XCTAssertEqual(moved.inputUSDPerMillionTokens, 0.10)
-        XCTAssertEqual(moved.outputUSDPerMillionTokens, 0.50)
-        XCTAssertEqual(moved.maxTokens, 1024)
-        XCTAssertEqual(moved.effort, "low")
+        XCTAssertEqual(moved.model, AskConfig.ollamaModel)
+        XCTAssertEqual(moved.inputUSDPerMillionTokens, 0)
+        XCTAssertEqual(moved.outputUSDPerMillionTokens, 0)
+        XCTAssertEqual(moved.effort, "")
         XCTAssertEqual(moved.monthlyBudgetUSD, 3, "his budget is his")
+        XCTAssertEqual(moved.maxTokens, 1024)
 
-        // Chosen by hand (different prices): left alone, and no effort setting, which that model would refuse.
-        let chosen = #"{ "ask": { "model": "claude-haiku-4-5", "inputUSDPerMillionTokens": 0.8, "outputUSDPerMillionTokens": 4 } }"#
+        // An Ollama model chosen by hand stays, with its effort.
+        let chosen = #"{ "ask": { "model": "gpt-oss:120b", "effort": "low" } }"#
         let kept = try JSONDecoder().decode(Config.self, from: Data(chosen.utf8)).ask
-        XCTAssertEqual(kept.model, "claude-haiku-4-5")
-        XCTAssertEqual(kept.effort, "")
-        XCTAssertEqual(AskConfig().model, "claude-haiku-5-5")
-        XCTAssertTrue(AskConfig.takesEffort("claude-sonnet-5-5"))
-        XCTAssertFalse(AskConfig.takesEffort("claude-haiku-4-5"))
+        XCTAssertEqual(kept.model, "gpt-oss:120b")
+        XCTAssertEqual(kept.effort, "low")
+        XCTAssertEqual(AskConfig().model, "gemma4:31b")
+        XCTAssertEqual(AskConfig().cost(inputTokens: 1_000_000, outputTokens: 1_000_000), 0, "Ollama is not counted per token")
     }
 
     func testABrokenConfigIsLeftAloneAndDefaultsAreUsed() throws {

@@ -1,5 +1,5 @@
 {
-  "rules": "You sort the jobs on one person's to-do list for an app on his Mac. For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell). Then pick from \"Folders\" the folder the job belongs in, or null when none fits. Write every name exactly as it appears in the lists. Never invent one.",
+  "rules": "You sort the jobs on one person's to-do list for an app on his Mac. For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell). Then pick from \"Folders\" the folder the job belongs in, or null when none fits. Write every name exactly as it appears in the lists. Never invent one. Reply with JSON only, no other words, in this shape: {\"jobs\":[{\"id\":\"j1\",\"opens\":\"a name or null\",\"folder\":\"a name or null\"}]}",
   "schema": {
     "type": "object",
     "properties": {
@@ -531,11 +531,11 @@
     "duolingo"
   ],
   "prompt": {
-    "system": "You sort the jobs on one person's to-do list for an app on his Mac. For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell). Then pick from \"Folders\" the folder the job belongs in, or null when none fits. Write every name exactly as it appears in the lists. Never invent one.",
+    "system": "You sort the jobs on one person's to-do list for an app on his Mac. For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell). Then pick from \"Folders\" the folder the job belongs in, or null when none fits. Write every name exactly as it appears in the lists. Never invent one. Reply with JSON only, no other words, in this shape: {\"jobs\":[{\"id\":\"j1\",\"opens\":\"a name or null\",\"folder\":\"a name or null\"}]}",
     "user": "Things to open:\nyoutube, youtube music, gmail, google, github, linkedin, claude, whatsapp, spotify, steam, vs code, downloads, desktop, books, duolingo\n\nFolders:\nwork, general\n\nJobs:\nj2: email the landlord\nj3: call dad\nj4: practice guitar"
   },
   "noGroupsPrompt": {
-    "system": "You sort the jobs on one person's to-do list for an app on his Mac. For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell). Then pick from \"Folders\" the folder the job belongs in, or null when none fits. Write every name exactly as it appears in the lists. Never invent one.",
+    "system": "You sort the jobs on one person's to-do list for an app on his Mac. For each job, pick from \"Things to open\" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell). Then pick from \"Folders\" the folder the job belongs in, or null when none fits. Write every name exactly as it appears in the lists. Never invent one. Reply with JSON only, no other words, in this shape: {\"jobs\":[{\"id\":\"j1\",\"opens\":\"a name or null\",\"folder\":\"a name or null\"}]}",
     "user": "Things to open:\nyoutube, youtube music, gmail, google, github, linkedin, claude, whatsapp, spotify, steam, vs code, downloads, desktop, books, duolingo\n\nFolders:\n(none, so folder is always null)\n\nJobs:\nj2: email the landlord\nj3: call dad\nj4: practice guitar"
   },
   "replies": [
@@ -573,6 +573,30 @@
           "group": "general"
         }
       ]
+    },
+    {
+      "text": "```json\n{\"jobs\":[{\"id\":\"j2\",\"opens\":\"gmail\",\"folder\":\"work\"}]}\n```",
+      "suggestions": [
+        {
+          "id": "j2",
+          "starter": "gmail",
+          "group": "work"
+        }
+      ]
+    },
+    {
+      "text": "Here you go: {\"jobs\":[{\"id\":\"j3\",\"opens\":null,\"folder\":\"general\"}]} Hope that helps.",
+      "suggestions": [
+        {
+          "id": "j3",
+          "starter": null,
+          "group": "general"
+        }
+      ]
+    },
+    {
+      "text": "{\"jobs\": [ broken",
+      "suggestions": []
     },
     {
       "text": "not json at all",

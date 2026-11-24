@@ -20,7 +20,9 @@
     'You sort the jobs on one person\'s to-do list for an app on his Mac.',
     'For each job, pick from "Things to open" the one thing he would open to do that job, or null when nothing clearly fits (a phone call, a chore away from the computer, a job too vague to tell).',
     'Then pick from "Folders" the folder the job belongs in, or null when none fits.',
-    'Write every name exactly as it appears in the lists. Never invent one.'
+    'Write every name exactly as it appears in the lists. Never invent one.',
+    // Spelled out in words because Ollama's cloud models cannot be held to SCHEMA the way Claude could.
+    'Reply with JSON only, no other words, in this shape: {"jobs":[{"id":"j1","opens":"a name or null","folder":"a name or null"}]}'
   ].join(' ');
 
   /** The most jobs sent at once, and the most names of things to open. Keeps one request small and cheap. */
@@ -92,10 +94,11 @@
   /**
    * Reads the reply text into [{ id, starter, group }], only for jobs that were asked about, only with names
    * that exist. Text that is not the expected JSON gives an empty list: nothing changes.
+   * A model not held to the schema sometimes wraps the JSON in a ```json fence or a sentence, so when the whole
+   * text is not JSON, the part from the first { to the last } is tried.
    */
   function readReply(text, askedIDs, catalog, groups) {
-    var parsed;
-    try { parsed = JSON.parse(text); } catch (e) { return []; }
+    var parsed = parseLoosely(text);
     if (!parsed || !Array.isArray(parsed.jobs)) return [];
     var names = candidates(catalog), seen = {};
     var out = [];
@@ -107,6 +110,13 @@
       out.push({ id: item.id, starter: starter, group: group });
     });
     return out;
+  }
+
+  function parseLoosely(text) {
+    try { return JSON.parse(text); } catch (e) { /* try the braces below */ }
+    var start = text.indexOf('{'), end = text.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+    try { return JSON.parse(text.slice(start, end + 1)); } catch (e) { return null; }
   }
 
   var api = { RULES: RULES, SCHEMA: SCHEMA, MAX_JOBS: MAX_JOBS, needingHelp: needingHelp, candidates: candidates,

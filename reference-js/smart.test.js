@@ -29,6 +29,10 @@ const REPLY_CASES = [
   ['{"jobs":[{"id":"j2","opens":"Outlook","folder":"errands"},{"id":"j1","opens":"youtube","folder":"work"},{"id":"j3","opens":"spotify","folder":null},{"id":"j3","opens":"gmail","folder":"work"}]}',
     [{ id: 'j3', starter: 'spotify', group: null }]],
   ['{"jobs":[{"id":"j4","opens":"timer","folder":"general"}]}', [{ id: 'j4', starter: null, group: 'general' }]],  // tools never start a job
+  // a model not held to the schema: a code fence, or a sentence around the JSON
+  ['```json\n{"jobs":[{"id":"j2","opens":"gmail","folder":"work"}]}\n```', [{ id: 'j2', starter: 'gmail', group: 'work' }]],
+  ['Here you go: {"jobs":[{"id":"j3","opens":null,"folder":"general"}]} Hope that helps.', [{ id: 'j3', starter: null, group: 'general' }]],
+  ['{"jobs": [ broken', []],
   ['not json at all', []],
   ['{"answer":"j2 is gmail"}', []],
   ['{"jobs":[{"id":5,"opens":"gmail"}]}', []]

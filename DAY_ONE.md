@@ -78,7 +78,7 @@ In the phone prototype open **Settings to copy** and copy. Then `settings` → *
 
 ## 9. The API key, for Ask
 
-Go to console.anthropic.com, add a few dollars of credit, and create a key. Then `settings` → **Ask** → paste it → **Save**. It goes into the Mac's Keychain.
+Sign in at ollama.com and make a key at ollama.com/settings/keys (the free tier is enough to start). Then `settings` → **Ask** → paste it into **Ollama API key** → **Save**. It goes into the Mac's Keychain.
 
 ## 10. Walk through everything
 

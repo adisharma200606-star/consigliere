@@ -352,7 +352,7 @@ While the screen is upside down the notch is at the bottom, so Consigliere appea
 
 ## 10. Ask
 
-**Status:** brain tested (recognising a question, what gets sent, splitting the answer) · working in the phone prototype through Claude itself · Mac app builds, never run · needs a Claude API key on the Mac
+**Status:** brain tested (recognising a question, what gets sent, splitting the answer) · on the Mac, answered by Ollama's cloud since 24 Nov 2026: builds, not yet tried with a real Ollama key · needs an Ollama API key (Claude answered it until then, confirmed working 15 Nov 2026)
 
 The box works like a browser's address bar. Type a name and it opens the thing. Type a question and it gets asked. There is nothing to switch and no command to learn.
 
@@ -374,19 +374,19 @@ Before you press Enter, the row under the box says **Ask: …**, so you always k
 
 **What it knows and does not know.** It answers from what the model already knows. It is very good at "how do I", "what is", "what does this error mean". It **cannot look things up**, so it does not know today's score, this week's news or current prices, and it is told to say so rather than guess. It can also simply be wrong, and a three-sentence answer has no sources. For anything that matters, check.
 
-Looking things up live is possible later (Claude's API has a web search tool). It costs more per question and takes several seconds, so it is not in the first version.
+Looking things up live is possible later (Ollama's cloud has a web search API). It takes several seconds, so it is not in the first version.
 
-**Cost and limits.** The model is Claude Haiku 5.5: $0.10 per million tokens read and $0.50 per million written (November 2026). A question and its three-sentence answer is roughly 200 tokens in and 300 out, so about $0.0002. A thousand questions cost about 20 cents. Settings, under `ask` in the config (or settings → *Ask*):
+**Who answers, and what it costs.** Since 24 November 2026 the answers come from **Ollama's cloud** (ollama.com), not Claude: Adi asked, to stop paying per question and to learn something new. Nothing runs on the Mac; the Ollama app is not used, so it takes no memory. Ollama's cloud has a free tier with usage limits, and paid plans by the month; when the free use runs out, the notch shows Ollama's own message ("Ollama said no: …"). Settings, under `ask` in the config (or settings → *Ask*):
 
-- `model` — which Claude model answers. Configs that still held the old default (Haiku 4.5, ten times dearer) move to Haiku 5.5 by themselves.
-- `effort` — how hard it thinks first, default `low`. Thinking is paid for like writing, so low keeps short answers cheap.
+- `model` — which model answers, default `gemma4:31b`. Any name from `curl https://ollama.com/api/tags` works (for example `gpt-oss:120b`, `kimi-k3`, `deepseek-v4.1-flash`), written **without** the `:cloud` ending the Ollama app uses. A config that still names a Claude model moves to the default by itself.
+- `effort` — for models that think before answering (`gpt-oss`): `low`, `medium` or `high`. Empty by default, which leaves it out.
 - `maxTokens` — the longest reply allowed, thinking included.
-- `inputUSDPerMillionTokens`, `outputUSDPerMillionTokens` — the prices, only used to keep count. Change them if you change the model.
-- `monthlyBudgetUSD` — a ceiling per month, default 2, shared with smart jobs (section 20). When it is reached he says so and stops asking until next month. Settings → *Ask* shows what this month has cost so far.
+- `inputUSDPerMillionTokens`, `outputUSDPerMillionTokens` — 0, because Ollama is not paid per token. Only set them to keep a count.
+- `monthlyBudgetUSD` — a ceiling per month, shared with smart jobs (section 20). With the prices at 0 it never fills.
 
-The API key is stored in the Mac's Keychain, never in the config file. Questions are sent to Anthropic and nowhere else. A question is only sent when you press Enter on an **Ask** row. The one other thing ever sent is a new job's title for smart jobs (section 20), which you can turn off.
+The API key is stored in the Mac's Keychain, never in the config file. Questions are sent to Ollama and nowhere else. A question is only sent when you press Enter on an **Ask** row. The one other thing ever sent is a new job's title for smart jobs (section 20), which you can turn off.
 
-**Connecting your key.** Make a key at console.anthropic.com → *API keys* (credits you bought there pay for it). Click the gear (or type `settings`), open *Ask*, paste it into *Claude API key*, and close the window. It goes into the Keychain. Ask `capital of italy` to check it works.
+**Connecting your key.** Sign in at ollama.com, then *Settings → Keys* (ollama.com/settings/keys) → *Add API key*. Click the gear (or type `settings`), open *Ask*, paste it into *Ollama API key*, and close the window. It goes into the Keychain. Ask `capital of italy` to check it works.
 
 **In the phone prototype** the same feature runs through your Claude account instead of an API key, so the first question asks your permission, and it may be a little slower than the Mac will be.
 
@@ -564,7 +564,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
     "voice":  { "voiceName": "", "rate": 0.95, "pitch": 0.9, "frequency": 0.6 }
   },
   "tuner": { "a4": 440, "toleranceCents": 5, "lastTuningID": "guitar-standard", "customTunings": [] },
-  "ask":   { "model": "claude-haiku-5-5", "effort": "low", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
+  "ask":   { "model": "gemma4:31b", "effort": "", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
   "feedback": { "sounds": true, "volume": 0.5, "haptics": true },
   "includeInstalledApps": true,
   "jobs": { "dayStart": "09:00", "bedtime": "00:30", "cooldownMinutes": 45, "laterMinutes": 30, "maxLevel": 3, "roamMinutes": 3, "openListAt": "10:00", "bindings": {} },
@@ -705,12 +705,12 @@ Shortcuts from the box, if you prefer them:
 - **⋯** (or right-click) → **Move to** changes a job's folder.
 - Jobs in no folder sit under **other** at the bottom.
 
-**Smart jobs (Claude).** When the plain rules cannot tell what opens a new job, or which folder it belongs in, he asks Claude: `email the landlord` gets Gmail and *work*, `practice guitar` gets *general* and nothing to open. The job appears at once; the answer fills in about a second later, and only fills what is still empty. Anything you typed or picked yourself always wins. Claude can only pick names that exist, so it can never invent an app.
+**Smart jobs (Ollama).** When the plain rules cannot tell what opens a new job, or which folder it belongs in, he asks Ollama's cloud (Claude until 24 November 2026): `email the landlord` gets Gmail and *work*, `practice guitar` gets *general* and nothing to open. The job appears at once; the answer fills in about a second later, and only fills what is still empty. Anything you typed or picked yourself always wins. The model can only pick names that exist, so it can never invent an app. Ollama's cloud models cannot be held to an exact reply format the way Claude could, so the shape is asked for in words, and a reply wrapped in a sentence or a code fence is still read.
 
-- It needs the Claude API key (settings → *Ask*). Without one, everything works as before.
+- It needs the Ollama API key (settings → *Ask*). Without one, everything works as before.
 - What is sent: the new job's title, the *names* of your apps and saved things, and your folder names. Never addresses, notes or anything else. Jobs the plain rules already placed (`read` → Books) are never sent.
-- It uses Ask's monthly budget. At Claude Haiku 5.5 prices ($0.10 per million tokens read, $0.50 per million written), one request costs about $0.0002. Twenty jobs a day comes to well under 10 cents a month.
-- Turn it off in settings (*Claude picks what opens a new job*), or `jobs.smart: false`.
+- It uses the same Ollama key and the same free allowance as Ask.
+- Turn it off in settings (*Ollama picks what opens a new job*), or `jobs.smart: false`.
 
 **Status (added 15 Nov 2026):** brain tested (folders, what is sent, how replies are checked) · Mac app builds · not yet confirmed on Adi's Mac, and never yet run against the real API.
 

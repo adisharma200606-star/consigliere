@@ -334,12 +334,12 @@ private struct AskTab: View {
 
     var body: some View {
         Form {
-            SecureField("Claude API key", text: $state.apiKey)
-            Text("From console.anthropic.com. It is kept in this Mac's Keychain, never in a file.")
+            SecureField("Ollama API key", text: $state.apiKey)
+            Text("From ollama.com/settings/keys. It is kept in this Mac's Keychain, never in a file. Answers come from Ollama's cloud; nothing runs on this Mac.")
                 .font(.caption).foregroundStyle(.secondary)
-            TextField("Model", text: $state.config.ask.model)
-            TextField("Effort (low, medium, high; empty for models before 4.6)", text: $state.config.ask.effort)
-            Text("Change the two prices below if you change the model.")
+            TextField("Model (one from ollama.com/search?c=cloud, e.g. gemma4:31b, gpt-oss:120b)", text: $state.config.ask.model)
+            TextField("Effort, for thinking models (low, medium, high; empty to leave it out)", text: $state.config.ask.effort)
+            Text("Ollama's plans are paid by the month, so the prices stay at 0 and the budget never fills. Set prices only to keep a count.")
                 .font(.caption).foregroundStyle(.secondary)
             TextField("Price per million tokens read, US dollars", value: $state.config.ask.inputUSDPerMillionTokens, format: .number)
             TextField("Price per million tokens written, US dollars", value: $state.config.ask.outputUSDPerMillionTokens, format: .number)
@@ -367,7 +367,7 @@ private struct JobsTab: View {
                 }
             Text("Type \"work: email the landlord\" to put a job in a folder. Right-click a job to move it.")
                 .font(.caption).foregroundStyle(.secondary)
-            Toggle("Claude picks what opens a new job, and its folder", isOn: $state.config.jobs.smart)
+            Toggle("Ollama picks what opens a new job, and its folder", isOn: $state.config.jobs.smart)
             Text("Only when the plain rules cannot tell. Sends the job's title, the names of your apps and sites, and the folder names; nothing else. Uses the key and the monthly budget under Ask.")
                 .font(.caption).foregroundStyle(.secondary)
 
