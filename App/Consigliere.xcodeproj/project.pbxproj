@@ -40,6 +40,7 @@
 		98F221955A77068055088085 /* ConsigliereApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FB2427280C3C4155327CB7 /* ConsigliereApp.swift */; };
 		A90DE0470E0A544216DC3E1E /* InputScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAEA2D3746BC7EDC22CFE3A0 /* InputScreen.swift */; };
 		AFDEF73AF8FA71C3492DCF12 /* pull.wav in Resources */ = {isa = PBXBuildFile; fileRef = 490A3B0678A1B430A8FED64F /* pull.wav */; };
+		B5E887387A66AD90750C47A6 /* MenuBarHead.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23768918D60DBC27330DE465 /* MenuBarHead.swift */; };
 		BD8A698CF66B2A83E61A0F80 /* IBMPlexMono-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A56DC127012607F761C22771 /* IBMPlexMono-OFL.txt */; };
 		BF94B73810D340837518FC09 /* Brain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B271650DA34C954249312DDD /* Brain.swift */; };
 		C60F05B81AD26F983AF39430 /* Opener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4D55D8E07A96E5FBDDEABB /* Opener.swift */; };
@@ -49,6 +50,7 @@
 		CB6B05836977EA5D0CDEB507 /* SoundPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A96B41F5526C21025BCA3F /* SoundPlayer.swift */; };
 		D0B53CD924C6E580C48D10C8 /* CharacterSprite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEF5EB8B2D697833D4E356B /* CharacterSprite.swift */; };
 		D2F0AABAF839EB161CEB66F3 /* grain.png in Resources */ = {isa = PBXBuildFile; fileRef = BD4B23494547C4F42876A123 /* grain.png */; };
+		D59CF8DBE12FA618976AD48E /* ClockTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E69DFB1CAD8338C18E54AA5 /* ClockTimer.swift */; };
 		D8AD4EADE241856F4A397516 /* dragon_fly_0.png in Resources */ = {isa = PBXBuildFile; fileRef = CC00FCBC2CF5870F03B536B1 /* dragon_fly_0.png */; };
 		D904DA1ACAC2AE0127A7F4BF /* open.wav in Resources */ = {isa = PBXBuildFile; fileRef = 4D39B4DC218994F241192AC8 /* open.wav */; };
 		D96A6A1C5F5CD64D2179E99D /* AppIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F26ED167FA8B4DB2EB101EC9 /* AppIndex.swift */; };
@@ -71,6 +73,7 @@
 		1D4D55D8E07A96E5FBDDEABB /* Opener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Opener.swift; sourceTree = "<group>"; };
 		20CFC682283177A7AE2AE8C9 /* nope.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = nope.wav; sourceTree = "<group>"; };
 		223A2E817352F1CA77FB0207 /* JobCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobCard.swift; sourceTree = "<group>"; };
+		23768918D60DBC27330DE465 /* MenuBarHead.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarHead.swift; sourceTree = "<group>"; };
 		29B42FED41D5583D84FE851C /* JobsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobsScreen.swift; sourceTree = "<group>"; };
 		2ABD1296F7F0D0B8DADDF1D6 /* Microphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Microphone.swift; sourceTree = "<group>"; };
 		2AEF5EB8B2D697833D4E356B /* CharacterSprite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSprite.swift; sourceTree = "<group>"; };
@@ -79,6 +82,7 @@
 		35C1A9974CD55C5BFBE6B0EB /* IBMPlexMono-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-Regular.ttf"; sourceTree = "<group>"; };
 		39E0D3EF4E9A61CC3D346B80 /* AnswerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerScreen.swift; sourceTree = "<group>"; };
 		3D228D3A29CB61ECF146F7A3 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		3E69DFB1CAD8338C18E54AA5 /* ClockTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockTimer.swift; sourceTree = "<group>"; };
 		3F841EC9E6BFBBF4895A9CDD /* FocusFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusFilter.swift; sourceTree = "<group>"; };
 		450447ED73AAACCD8D4E0CCF /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
 		47E50935C2DBF9BE8752AB1C /* CaptureWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureWriter.swift; sourceTree = "<group>"; };
@@ -143,6 +147,7 @@
 				12F2ADD1131D02B7263B7B4A /* AskClient.swift */,
 				B271650DA34C954249312DDD /* Brain.swift */,
 				47E50935C2DBF9BE8752AB1C /* CaptureWriter.swift */,
+				3E69DFB1CAD8338C18E54AA5 /* ClockTimer.swift */,
 				95FB2427280C3C4155327CB7 /* ConsigliereApp.swift */,
 				D3855D626E40F90E271974F1 /* Ears.swift */,
 				3F841EC9E6BFBBF4895A9CDD /* FocusFilter.swift */,
@@ -189,6 +194,7 @@
 			children = (
 				2AEF5EB8B2D697833D4E356B /* CharacterSprite.swift */,
 				223A2E817352F1CA77FB0207 /* JobCard.swift */,
+				23768918D60DBC27330DE465 /* MenuBarHead.swift */,
 				2F9730B8DFDE3E8F83D40867 /* Roamer.swift */,
 			);
 			path = Character;
@@ -380,6 +386,7 @@
 				BF94B73810D340837518FC09 /* Brain.swift in Sources */,
 				2719E8CF29AF54DB659029F3 /* CaptureWriter.swift in Sources */,
 				D0B53CD924C6E580C48D10C8 /* CharacterSprite.swift in Sources */,
+				D59CF8DBE12FA618976AD48E /* ClockTimer.swift in Sources */,
 				98F221955A77068055088085 /* ConsigliereApp.swift in Sources */,
 				5537ADBECEC700C2FE1CB2F0 /* Ears.swift in Sources */,
 				20600C644AC7E5DF56CFFBCE /* FocusFilter.swift in Sources */,
@@ -389,6 +396,7 @@
 				527CFF1A48F4E83968EC7009 /* JobCard.swift in Sources */,
 				C7EE24604BFDFD6D52FF27C4 /* JobsScreen.swift in Sources */,
 				325751A66BBD86BC94C351EC /* LineScreen.swift in Sources */,
+				B5E887387A66AD90750C47A6 /* MenuBarHead.swift in Sources */,
 				32B2807372C86E679714A6F2 /* MicTuner.swift in Sources */,
 				56F8401454D7E1F1B27CAB07 /* Microphone.swift in Sources */,
 				F38B584DFB2715B24DBEED25 /* Mouth.swift in Sources */,
