@@ -1,7 +1,7 @@
 /*
  * Consigliere key gestures: double-tap a modifier key, or hold one, instead of a typed-out hotkey.
  *
- *   double-tap Option   -> open the box
+ *   double-tap Command  -> open the box (Option until 6 December 2026: the Claude app uses it)
  *   double-tap Control  -> save the page in front
  *   hold right Option   -> talk; let go to run
  *

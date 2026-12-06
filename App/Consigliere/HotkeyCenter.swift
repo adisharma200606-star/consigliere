@@ -75,14 +75,17 @@ final class HotkeyCenter {
 
 // MARK: - Key gestures: double-tap and hold
 
-/// Double-tap Option, double-tap Control, hold right Option: shortcuts with nothing to type out or get wrong.
+/// Double-tap Command, double-tap Control, hold right Option: shortcuts with nothing to type out or get wrong.
+///
+/// The box used to open on double-tap Option, but the Claude app uses that same gesture, and both fired at once
+/// (Adi, 6 December 2026). Command was free.
 ///
 /// It listens only for modifier keys going down and up (which type nothing), plus the bare fact that some other
 /// key or mouse button was pressed, so that Option+E for an accent is never mistaken for a tap. What the other
 /// key was is never looked at. `TapDetector` in ConsigliereCore does the deciding and is tested there.
 @MainActor
 final class KeyGestures {
-    var onDoubleOption: () -> Void = {}
+    var onDoubleCommand: () -> Void = {}
     var onDoubleControl: () -> Void = {}
     var onHoldStart: () -> Void = {}
     var onHoldEnd: () -> Void = {}
@@ -171,7 +174,7 @@ final class KeyGestures {
     private func handle(_ event: TapEvent?) {
         guard let event = event else { return }
         switch event {
-        case .double(.option): onDoubleOption()
+        case .double(.command): onDoubleCommand()
         case .double(.control): onDoubleControl()
         case .double: break
         case .holdStart: onHoldStart()

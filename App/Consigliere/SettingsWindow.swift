@@ -452,7 +452,7 @@ private struct KeysTab: View {
     var body: some View {
         Form {
             Toggle("Tap shortcuts", isOn: $state.config.hotkeys.gestures)
-            Text("⌥ ⌥  tap Option twice: open the box\n⌃ ⌃  tap Control twice: save the page in front\nhold right ⌥  talk, let go when done")
+            Text("⌘ ⌘  tap Command twice: open the box\n⌃ ⌃  tap Control twice: save the page in front\nhold right ⌥  talk, let go when done")
                 .font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
 
             Divider()

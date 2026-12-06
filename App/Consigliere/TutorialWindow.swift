@@ -56,7 +56,7 @@ final class TutorialWindow {
     static func slides(_ hotkeys: Hotkeys) -> [Slide] {
         return [
             Slide(title: "Type a name.", lines: [
-                (hotkeys.gestures ? "⌥ ⌥" : symbols(hotkeys.openBox), "tap Option twice: opens the notch. Type yt, gmail, steam, any app on this Mac. Enter."),
+                (hotkeys.gestures ? "⌘ ⌘" : symbols(hotkeys.openBox), "tap Command twice: opens the notch. Type yt, gmail, steam, any app on this Mac. Enter."),
                 (hotkeys.gestures ? "hold right ⌥" : "hold " + symbols(hotkeys.talk), "and say it instead. Let go when you are done."),
                 ("yt berserk", "a site's name, then words, searches that site."),
                 ("what is…", "anything that reads like a question gets a short answer.")

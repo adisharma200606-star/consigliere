@@ -3,7 +3,7 @@ import Foundation
 // Key gestures: double-tap a modifier key, or hold one, instead of a typed-out hotkey.
 // Port of reference-js/taps.js: it must reproduce fixtures/taps.json exactly.
 //
-//   double-tap Option   -> open the box
+//   double-tap Command  -> open the box (Option until 6 December 2026: the Claude app uses it)
 //   double-tap Control  -> save the page in front
 //   hold right Option   -> talk; let go to run
 //

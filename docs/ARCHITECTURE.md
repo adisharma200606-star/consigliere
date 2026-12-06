@@ -72,7 +72,8 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `SoundPlayer.swift` | Plays the eight sounds and the trackpad taps. |
 | `Ears.swift` | Hold-to-talk speech recognition. |
 | `MicTuner.swift` | Microphone into the pitch detector, about twenty-three readings a second. |
-| `Microphone.swift` | Picks the microphone (the built-in one when the default is Bluetooth headphones, so music keeps its quality) and makes a fresh audio engine for each listen. |
+| `Microphone.swift` | `MicStream`: listens to one chosen microphone through `AVCaptureSession`, a fresh one per listen. Uses the default only when it is the Mac's own or a wired one; otherwise (Bluetooth, aggregate, virtual) the built-in microphone, so headphones never drop into muffled headset mode. Used by `Ears` and `MicTuner`. |
+| `ClockTimer.swift` | Hands timers to the Mac's Clock app by running two shortcuts (`Consigliere Timer`, `Consigliere Timer Stop`) with `/usr/bin/shortcuts`. Brain falls back to its own countdown when they are missing or fail. |
 | `CaptureWriter.swift` | Makes the note (AppleScript, keeping its id) or the reminder (EventKit); reads upcoming reminders and ticks them off; reopens a note by id; appends to the day's diary note. |
 | `ScreenRotator.swift` | `one eighty`: picks the screen (laptop when the lid is open, else main), asks `RotationBridge` to rotate it one way at a time, checks with `CGDisplayRotation` that it really turned before trying the next way, handles mirroring, and writes `~/.consigliere/flip.log`. |
 | `AppIndex.swift` | Finds installed apps so any of them opens by name. |
@@ -81,6 +82,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Character/CharacterSprite.swift` | The character's frames (from `~/.consigliere/character/`, else the bundled dragon) and the animated view. |
 | `Character/Roamer.swift` | The small window he flies around the screen in. The window *is* him, so every other click goes through. Paths per boldness level, flying out from and back into the notch. |
 | `Character/JobCard.swift` | The card beside him when he is clicked: the job, a line, two or three buttons. |
+| `Character/MenuBarHead.swift` | His head as a real menu bar item while a job is active, animated, click for the jobs list. A menu bar item gets its own slot, so it never covers other apps' icons. |
 | `FocusFilter.swift` | A Focus filter (AppIntents) that keeps him in the notch during the Focus modes Adi picks. |
 | `MusicPlayer.swift` | "play beabadoobee": Spotify's search (with a free key) or Apple Music's library, then AppleScript to play. Pause, next, volume. |
 | `SettingsWindow.swift` | The settings window: things, voice and sound, Ask, hotkeys and files. |

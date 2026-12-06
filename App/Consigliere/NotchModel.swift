@@ -117,7 +117,7 @@ final class NotchModel: ObservableObject {
 
     // the character: shown beside his lines, and flying around the screen when a job is due
     @Published var character = CharacterFrames.bundled
-    /// A job is due but he may not fly out (a Focus mode, or roaming switched off): his head sits beside the notch.
+    /// A job is active: his head shows in the menu bar (MenuBarHead).
     @Published var jobWaiting = false
     /// Replaces "hold to talk" in the box, for example "what opens it?" while a job is being given a starter.
     @Published var inputHint: String? = nil

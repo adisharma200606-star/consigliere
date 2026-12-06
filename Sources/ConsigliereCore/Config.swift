@@ -13,7 +13,7 @@ public struct Hotkeys: Codable, Equatable {
     public var saveTab: String
     /// Moves a living bookmark to the page in front. Config key "mark".
     public var markPlace: String
-    /// Key gestures, which need nothing typed: double-tap Option opens the box, double-tap Control saves the
+    /// Key gestures, which need nothing typed: double-tap Command opens the box, double-tap Control saves the
     /// page in front, holding right Option talks (see KeyTaps.swift). The hotkeys above keep working beside them.
     public var gestures: Bool
 

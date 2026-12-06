@@ -38,6 +38,8 @@ final class Brain {
     private let jobCard = JobCard()
     private let textReplacer = TextReplacer()
     private let gestures = KeyGestures()
+    /// His head in the menu bar while a job is active (it used to sit in a wing beside the notch).
+    private let menuBarHead = MenuBarHead()
 
     // What is going on right now.
     private var decision: Decision?
@@ -207,6 +209,8 @@ final class Brain {
         ears.setLocale(config.speechLocale)
         tunerSession.options.toleranceCents = config.tuner.toleranceCents
         model.character = CharacterFrames.load(folder: config.character.folder, facesLeft: config.character.facesLeft)
+        menuBarHead.use(model.character)
+        ClockTimer.refreshIfStale()
         textReplacer.apply(config.textReplacement)
         showMenuBarIcon(config.menuBarIcon)
 
@@ -219,8 +223,9 @@ final class Brain {
         ]
         if ok.contains(false) { NSLog("Consigliere: a hotkey in the config could not be understood: \(config.hotkeys)") }
 
-        // Gestures that need nothing typed: double-tap Option, double-tap Control, hold right Option.
-        gestures.onDoubleOption = { [weak self] in self?.toggleBox() }
+        // Gestures that need nothing typed: double-tap Command, double-tap Control, hold right Option.
+        // (Not double-tap Option: the Claude app owns that one.)
+        gestures.onDoubleCommand = { [weak self] in self?.toggleBox() }
         gestures.onDoubleControl = { [weak self] in self?.saveFrontTab() }
         gestures.onHoldStart = { [weak self] in self?.startTalking() }
         gestures.onHoldEnd = { [weak self] in self?.stopTalking() }
@@ -244,6 +249,7 @@ final class Brain {
         model.onGlanceTick = { [weak self] index in self?.tickGlanceItem(index) }
         model.onGlanceButton = { [weak self] index in self?.glanceButton(index) }
         model.onJobWaitingTap = { [weak self] in self?.showJobs() }
+        menuBarHead.onClick = { [weak self] in self?.showJobs() }
         model.onJobToggle = { [weak self] id in self?.toggleJob(id) }
         model.onJobStart = { [weak self] id in self?.startJob(id) }
         model.onJobDelete = { [weak self] id in self?.deleteJob(id) }
@@ -702,6 +708,15 @@ final class Brain {
         if CountdownTimer.isStopWord(words) {
             if countdown != nil {
                 stopTimer()
+            } else if ClockTimer.canStop {
+                // The timer is the Clock app's; Consigliere cannot see whether one is running, so it just asks.
+                ClockTimer.stop { _ in }
+                sounds.play(.close)
+                showLine(category: "timer_stopped", target: nil, hold: 1.8)
+            } else if ClockTimer.canStart {
+                // Timers go to the Clock app, but there is no stop shortcut (the Mac's Shortcuts may have no
+                // Cancel Timer action). Say where to stop it rather than wrongly saying none is running.
+                showLine(category: "open_tool", target: nil, text: "Stop it from the clock in the menu bar.", hold: 2.4)
             } else {
                 showLine(category: "open_tool", target: nil, text: "No timer running.", hold: 2)
             }
@@ -713,8 +728,22 @@ final class Brain {
             return
         }
 
-        beginCountdown(seconds: seconds)
+        startAnyTimer(seconds: seconds)
         showLine(category: "open_tool", target: entry)
+    }
+
+    /// The Clock app's timer when its shortcut exists (it shows in the menu bar and rings by itself); otherwise,
+    /// or if the shortcut fails, Consigliere's own timer beside the notch. See ClockTimer.swift.
+    private func startAnyTimer(seconds: Int) {
+        guard ClockTimer.canStart else {
+            beginCountdown(seconds: seconds)
+            return
+        }
+        // One timer at a time: a fallback timer still running gives way to the Clock one.
+        cancelTimer()
+        ClockTimer.start(seconds: seconds) { [weak self] ok in
+            if !ok { self?.beginCountdown(seconds: seconds) }
+        }
     }
 
     /// Starts the one timer. `job` is the job it belongs to, if any: its end then asks whether the job is done.
@@ -753,7 +782,7 @@ final class Brain {
         guard countdown == nil, model.screen == .timer else { return }
         let seconds = model.timerSetupSeconds
         UserDefaults.standard.set(seconds, forKey: "consigliere.lastTimerSeconds")
-        beginCountdown(seconds: seconds)
+        startAnyTimer(seconds: seconds)
         showLine(category: "open_tool", target: "timer")
     }
 
@@ -1408,13 +1437,15 @@ final class Brain {
         // time later today still counts. The only time the head is not shown is while he is out playing (`pet`),
         // because then he is already on the screen.
         let showHead = hasActiveJobs && !roamer.isOut
+        // Since 6 Dec 2026 the head is a menu bar item, not a wing beside the notch: the wing floated over the
+        // menu bar and covered other apps' icons. A menu bar item takes its own place among them.
         if model.jobWaiting != showHead || !wroteHeadLog {
             model.jobWaiting = showHead
-            controller.refreshClosed()
+            menuBarHead.show(showHead)
             writeHeadLog(showHead: showHead, now: now)
         }
-        // Every 30 seconds, check that he is really there. macOS can take the little window away (sleep, a screen
-        // plugged in or out) while the notch library still believes it is showing; this puts it back.
+        // Every 30 seconds, check that the timer beside the notch is really there. macOS can take the little window
+        // away (sleep, a screen plugged in or out) while the notch library still believes it is showing.
         controller.ensureClosedShowing()
 
         guard !roamer.isOut, !jobCard.isOpen, !controller.isOpen else { return }

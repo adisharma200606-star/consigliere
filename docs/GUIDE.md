@@ -113,7 +113,7 @@ If it is a single word he does not know, he shows `?`, says something like "Neve
 
 **Hold** the talk key, say the name, **let go**. Letting go is what tells it you have finished, which is why it is faster than a button you tap.
 
-**With Bluetooth headphones on**, it listens with the MacBook's own microphone, not the headphones'. Using the headphone microphone would drop them into muffled "call quality" sound while music plays. A wired or USB microphone you plugged in is still used as it is. (Added 15 Nov 2026, not yet confirmed by listening.)
+**With Bluetooth headphones on**, it listens with the MacBook's own microphone, not the headphones'. Using the headphone microphone would drop them into muffled "call quality" sound while music plays. The same goes for any mic that isn't the Mac's own or on a cable (an aggregate device, BlackHole). A wired or USB microphone you plugged in is still used as it is. (Added 15 Nov 2026; rebuilt 6 Dec 2026 after Adi still heard the sound go bad the moment he held the key. Not yet confirmed by listening.)
 
 - Speech is recognised on the Mac itself. Nothing is sent anywhere.
 - You do not say "Consigliere". Just say the thing: "YouTube", "open Steam", "timer ten minutes".
@@ -247,11 +247,22 @@ Add them under `tuner.customTunings` in the config (section 16). Notes are writt
 
 ## 8. The timer
 
-**Status:** brain tested · in use on Adi's Mac
+**Status:** brain tested · in use on Adi's Mac · handing timers to the Clock app: the shortcut confirmed on Adi's Mac 6 Dec 2026, the app side not yet
+
+**Timers run in the Mac's own Clock app (since 6 Dec 2026).** Once the two shortcuts below exist, `timer 10` and the timer face start a real Clock timer. Its countdown sits in the Mac's menu bar, where Clock's own pause and cancel work, and the Mac rings when it ends. Consigliere draws nothing beside the notch any more (that black wing used to cover other menu bar icons), and he no longer says a line at the end. `timer stop` cancels the Clock timer. Without the shortcuts, or if one fails, everything below still works as before with Consigliere's own timer.
+
+**Making the two shortcuts (once, about two minutes).** Open the **Shortcuts** app.
+
+1. **File → New Shortcut.** Name it exactly `Consigliere Timer` (click the name at the top).
+2. In the search box on the right, find **Get Numbers from Input** and drag it in. It should read *Get numbers from Shortcut Input*.
+3. Find **Start Timer** (from Clock) and drag it in under it. Click the duration, choose the **Numbers** variable, and set the unit to **seconds**.
+4. **File → New Shortcut** again, named exactly `Consigliere Timer Stop`, with one action: **Cancel Timer** (from Clock). Skip this one if your Mac's Shortcuts has no Cancel Timer action (Adi's did not show one on 6 Dec 2026): cancel from the timer in the menu bar instead, and `timer stop` will remind you of that.
+
+Consigliere notices new shortcuts within five minutes, or straight away after a restart. To test the first one without Consigliere, run `echo 30 > /tmp/t.txt && shortcuts run "Consigliere Timer" --input-path /tmp/t.txt` in Terminal. A 30-second timer should appear in the menu bar.
 
 **Picking a length without typing it (since 10 Nov 2026).** Type just `timer` and the notch shows a new timer: the length in big numbers, **−** and **+** (a minute each, or the ↑ ↓ arrows), a row of usual lengths (1, 5, 10, 15, 25, 45, 60 minutes) and **start** (or Enter). It remembers the last length you used. `timer 20` and the other typed forms still work.
 
-**While it runs**, click the time beside the notch: a ring that drains, the time left, when it ends, and **pause / resume**, **+1 min**, **+5 min**, **cancel**.
+**While it runs** (only with Consigliere's own timer, when the shortcuts are not there), click the time beside the notch: a ring that drains, the time left, when it ends, and **pause / resume**, **+1 min**, **+5 min**, **cancel**.
 
 Type `timer` and how long. The notch closes, and the time left shows beside it. When it ends, he tells you. (You asked him to, so rule 4 holds.)
 
@@ -516,11 +527,11 @@ On a screen with no notch (an external monitor, or while the screen is flipped),
 
 | Do this | It does |
 |---|---|
-| tap **Option** twice, quickly | opens the box (again to close it) |
+| tap **Command** twice, quickly | opens the box (again to close it). It was Option until 6 December 2026, but the Claude app uses that. |
 | tap **Control** twice, quickly | saves the page in front to the stash |
 | hold the **right Option** key | talk; let go to run it |
 
-A tap is the key pressed alone and let go. Using Option or Control normally (⌥E for an accent, ⌃C) never counts, because another key was pressed. Switch them off with **Tap shortcuts** in settings, or `hotkeys.gestures: false`.
+A tap is the key pressed alone and let go. Using Command, Option or Control normally (⌘C, ⌥E for an accent, ⌃C, ⌘-click) never counts, because another key was pressed. Switch them off with **Tap shortcuts** in settings, or `hotkeys.gestures: false`.
 
 **The older hotkeys still work beside them**, and are now set by pressing them: in **settings → Hotkeys and files**, click one and press the keys you want. Before this they were typed as text like `ctrl+opt+s`, and one typo silently switched that hotkey off.
 
@@ -537,7 +548,7 @@ Change them by typing `settings` in the notch → **Hotkeys and files**. They ta
 
 Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the highlight, **Escape** closes, and so does a click anywhere else.
 
-**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** Click the **gear icon in the menu bar** (always works), or right-click or control-click the notch. Right-clicking the notch can miss while his head shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Hotkeys and files* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
+**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** Click the **gear icon in the menu bar** (always works), or right-click or control-click the notch. Right-clicking the notch can miss while the timer shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Hotkeys and files* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
 
 **The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or press the **?** at the bottom of the settings window. The hotkeys on the slides are whatever yours are set to.
 
@@ -722,14 +733,14 @@ Shortcuts from the box, if you prefer them:
 
 **Status:** in use on Adi's Mac since 12 Oct 2026 (`pet`, the head beside the notch, a custom GIF) · head beside the notch confirmed again 4 Nov 2026, after the fly-out-setting fix · the timing of when he comes out is brain tested
 
-**His head beside the notch.** If there is any job not ticked off and not skipped, he sits beside the closed notch; when there is none, he is gone. A job you started, put off with **later**, or that has a time later today still counts. He is checked every 30 seconds, and put back after the Mac sleeps or wakes, a screen is plugged in or out, or an app goes full screen. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
+**His head in the menu bar.** If there is any job not ticked off and not skipped, his head sits in the menu bar as an icon of its own, among your other menu bar apps; when there is none, he is gone. He takes his own slot, so he never covers another app's icon (until 6 Dec 2026 he sat in a black wing beside the notch, which floated over the icons underneath). **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. A job you started, put off with **later**, or that has a time later today still counts. He is checked every 30 seconds. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
 
-He lives in the notch: he sits beside his lines when the notch opens. **He does not come out about jobs** (Adi turned that off on 13 October 2026: it was annoying). A waiting job shows his head beside the closed notch, always, whatever the fly-out switch says (since 29 October 2026; before that a stray fly-out setting could hide the head completely). Click the head for the list. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided. If `character.roam` is switched back on, he also flies out silently when a job is due, and a click opens a card with **start it · later · skip today**; while he is out, the head is not shown.
+He lives in the notch: he sits beside his lines when the notch opens. **He does not come out about jobs** (Adi turned that off on 13 October 2026: it was annoying). A waiting job shows his head in the menu bar, always, whatever the fly-out switch says (since 29 October 2026; before that a stray fly-out setting could hide the head completely). Click the head for the list. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided. If `character.roam` is switched back on, he also flies out silently when a job is due, and a click opens a card with **start it · later · skip today**; while he is out, the head is not shown.
 
 - **He gets bolder when ignored.** If nobody clicks him for three minutes he flies home, and next time he comes out bolder: first he bobs under the notch, then drifts along the top, then wanders the upper third bigger, then loops round the middle of the screen twice the size. Any click resets him.
 - **He never speaks first.** The voice only comes once you click.
 - **He leaves you alone** before `jobs.dayStart` (09:00), when nobody has touched the Mac for five minutes, for 45 minutes after each visit (10 for jobs with a time), during `quiet`, and in Focus modes you choose:
-  **System Settings → Focus → (say, Study) → Focus filters → Add filter → Consigliere → switch on "Stay in the notch".** In those Focus modes a small head peeks out beside the notch instead; click it for the list.
+  **System Settings → Focus → (say, Study) → Focus filters → Add filter → Consigliere → switch on "Stay in the notch".** In those Focus modes only his head shows, in the menu bar; click it for the list.
 - **Bedtime.** After `jobs.bedtime` (00:30) he comes out about one job only: bed. **going** closes the books (section 22) and he stops; **10 more** gives you ten minutes.
 - **Mouse clicks go through.** He is in a window exactly his size, so a click anywhere else lands on whatever is underneath.
 

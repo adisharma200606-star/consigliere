@@ -91,8 +91,8 @@ final class NotchController {
         isOpen = false
         let screen = NotchController.preferredScreen
         // The small timer beside the notch only exists on a screen with a notch (for example, not while the
-        // screen is flipped upside down). The same place shows his head when a job is waiting.
-        let showCompact = (model.timerText != nil || model.jobWaiting) && screen.consigliereNotchFrame != nil
+        // screen is flipped upside down). His head no longer lives here: it is a menu bar item (MenuBarHead).
+        let showCompact = model.timerText != nil && screen.consigliereNotchFrame != nil
         Task {
             if showCompact {
                 await notch.compact(on: screen)
@@ -107,10 +107,10 @@ final class NotchController {
         if !isOpen { close() }
     }
 
-    /// Whether the closed notch should be showing something beside it right now (a timer, or his head).
+    /// Whether the closed notch should be showing something beside it right now (a timer).
     private var closedShouldShow: Bool {
         let screen = NotchController.preferredScreen
-        return (model.timerText != nil || model.jobWaiting) && screen.consigliereNotchFrame != nil
+        return model.timerText != nil && screen.consigliereNotchFrame != nil
     }
 
     /// Makes sure what should be beside the closed notch is really on the screen.

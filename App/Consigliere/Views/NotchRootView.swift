@@ -37,14 +37,8 @@ struct CompactLeadingView: View {
     @ObservedObject var model: NotchModel
 
     var body: some View {
+        // His head used to sit here when a job was waiting; it is a menu bar item now (MenuBarHead).
         HStack(spacing: 6) {
-            // A job is waiting but he has been asked to stay in: only his head peeks out.
-            if model.jobWaiting {
-                CharacterView(frames: model.character)
-                    .frame(width: 18, height: 18)
-                    .contentShape(Rectangle())
-                    .onTapGesture { model.onJobWaitingTap() }
-            }
             Rectangle()
                 .fill(model.theme.accent)
                 .frame(width: 2, height: 10)

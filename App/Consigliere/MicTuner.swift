@@ -9,7 +9,7 @@ import ConsigliereCore
 /// screen can show that the microphone is hearing something even when there is no clear note.
 final class MicTuner {
     /// Made fresh each time the tuner opens and thrown away when it closes, so the microphone is really let go.
-    private var engine: AVAudioEngine?
+    private var mic: MicStream?
     private let queue = DispatchQueue(label: "consigliere.tuner", qos: .userInteractive)
     private var window = [Float]()
     private let windowSize = 4096
@@ -21,7 +21,7 @@ final class MicTuner {
     func start(onReading: @escaping (PitchReading?, Double) -> Void, onProblem: @escaping (String) -> Void) {
         guard !isRunning else { return }
 
-        // Without permission the engine starts happily and delivers pure silence, which looks like a broken tuner.
+        // Without permission the microphone starts happily and delivers pure silence, which looks like a broken tuner.
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .denied, .restricted:
             onProblem("microphone is off for Consigliere: System Settings › Privacy › Microphone")
@@ -41,21 +41,11 @@ final class MicTuner {
             break
         }
 
-        let engine = Microphone.makeEngine()
-        let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
-        let sampleRate = format.sampleRate
-        guard sampleRate > 0, format.channelCount > 0 else {
-            onProblem("no microphone found")
-            return
-        }
-
         let windowSize = self.windowSize
         let hop = self.hop
         queue.async { self.window.removeAll(keepingCapacity: true) }
-        input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
-            guard let self = self, let channel = buffer.floatChannelData?[0] else { return }
-            let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+        let mic = MicStream { [weak self] buffer in
+            guard let self = self, let (samples, sampleRate) = MicStream.samples(in: buffer), sampleRate > 0 else { return }
             self.queue.async {
                 self.window.append(contentsOf: samples)
                 // Never let a backlog grow if detection falls behind: keep only the newest sound.
@@ -71,24 +61,19 @@ final class MicTuner {
                 }
             }
         }
-
-        engine.prepare()
-        do {
-            try engine.start()
-            self.engine = engine
-            isRunning = true
-        } catch {
-            NSLog("Consigliere: the microphone would not start for the tuner: \(error)")
-            input.removeTap(onBus: 0)
-            onProblem("the microphone would not start")
+        guard let mic = mic else {
+            onProblem("no microphone found")
+            return
         }
+        mic.start()
+        self.mic = mic
+        isRunning = true
     }
 
     func stop() {
         guard isRunning else { return }
-        engine?.inputNode.removeTap(onBus: 0)
-        engine?.stop()
-        engine = nil
+        mic?.stop()
+        mic = nil
         isRunning = false
     }
 }
