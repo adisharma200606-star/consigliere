@@ -1,0 +1,526 @@
+{
+  "clean": [
+    {
+      "input": "slipknot on spotify",
+      "output": "slipknot"
+    },
+    {
+      "input": "slipknot spotify",
+      "output": "slipknot"
+    },
+    {
+      "input": "Slipknot from Spotify please",
+      "output": "Slipknot"
+    },
+    {
+      "input": "the song duality",
+      "output": "duality"
+    },
+    {
+      "input": "songs by deftones",
+      "output": "deftones"
+    },
+    {
+      "input": "something by beabadoobee on spotify",
+      "output": "beabadoobee"
+    },
+    {
+      "input": "duality by slipknot",
+      "output": "duality slipknot"
+    },
+    {
+      "input": "playlist gym heavy",
+      "output": "gym heavy"
+    },
+    {
+      "input": "some radiohead",
+      "output": "radiohead"
+    },
+    {
+      "input": "spotify",
+      "output": "spotify"
+    },
+    {
+      "input": "in rainbows",
+      "output": "in rainbows"
+    },
+    {
+      "input": "  weird fishes  ",
+      "output": "weird fishes"
+    }
+  ],
+  "library": [
+    {
+      "name": "gym, heavy",
+      "kind": "playlist",
+      "uri": "spotify:playlist:gym"
+    },
+    {
+      "name": "late night drive",
+      "kind": "playlist",
+      "uri": "spotify:playlist:night"
+    },
+    {
+      "name": "Slipknot",
+      "kind": "artist",
+      "uri": "spotify:artist:slip"
+    },
+    {
+      "name": "Slipknot",
+      "kind": "album",
+      "uri": "spotify:album:slip"
+    },
+    {
+      "name": "In Rainbows",
+      "kind": "album",
+      "uri": "spotify:album:rainbows"
+    },
+    {
+      "name": "Duality",
+      "kind": "track",
+      "uri": "spotify:track:duality",
+      "artist": "Slipknot"
+    },
+    {
+      "name": "Night",
+      "kind": "track",
+      "uri": "spotify:track:night",
+      "artist": "Someone"
+    },
+    {
+      "name": "Coffee",
+      "kind": "track",
+      "uri": "spotify:track:coffee",
+      "artist": "beabadoobee"
+    }
+  ],
+  "libraryCases": [
+    {
+      "query": "gym heavy",
+      "uri": "spotify:playlist:gym"
+    },
+    {
+      "query": "Gym, Heavy",
+      "uri": "spotify:playlist:gym"
+    },
+    {
+      "query": "slipknot",
+      "uri": "spotify:artist:slip"
+    },
+    {
+      "query": "late night",
+      "uri": "spotify:playlist:night"
+    },
+    {
+      "query": "in rainbows",
+      "uri": "spotify:album:rainbows"
+    },
+    {
+      "query": "duality",
+      "uri": "spotify:track:duality"
+    },
+    {
+      "query": "night",
+      "uri": "spotify:track:night"
+    },
+    {
+      "query": "ab",
+      "uri": null
+    },
+    {
+      "query": "metallica",
+      "uri": null
+    },
+    {
+      "query": "",
+      "uri": null
+    }
+  ],
+  "searchCases": [
+    {
+      "query": "slipknot",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": "spotify:artist:slip"
+    },
+    {
+      "query": "duality slipknot",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": "spotify:track:duality"
+    },
+    {
+      "query": "coffee",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": "spotify:track:coffee"
+    },
+    {
+      "query": "iowa",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": "spotify:album:iowa"
+    },
+    {
+      "query": "nu metal gym",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": "spotify:playlist:numetal"
+    },
+    {
+      "query": "psychosocial live",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": "spotify:track:psycho"
+    },
+    {
+      "query": "slipknot",
+      "results": {
+        "artists": [
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "B's On The Table",
+            "kind": "track",
+            "uri": "spotify:track:bs",
+            "artist": "Reble"
+          }
+        ]
+      },
+      "uri": null
+    },
+    {
+      "query": "",
+      "results": {
+        "artists": [
+          {
+            "name": "Slipknot",
+            "kind": "artist",
+            "uri": "spotify:artist:slip"
+          },
+          {
+            "name": "Reble",
+            "kind": "artist",
+            "uri": "spotify:artist:reble"
+          }
+        ],
+        "tracks": [
+          {
+            "name": "Psychosocial",
+            "kind": "track",
+            "uri": "spotify:track:psycho",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Duality",
+            "kind": "track",
+            "uri": "spotify:track:duality",
+            "artist": "Slipknot"
+          },
+          {
+            "name": "Coffee",
+            "kind": "track",
+            "uri": "spotify:track:coffee",
+            "artist": "beabadoobee"
+          }
+        ],
+        "albums": [
+          {
+            "name": "Iowa",
+            "kind": "album",
+            "uri": "spotify:album:iowa"
+          }
+        ],
+        "playlists": [
+          {
+            "name": "Nu Metal Gym",
+            "kind": "playlist",
+            "uri": "spotify:playlist:numetal"
+          }
+        ]
+      },
+      "uri": null
+    }
+  ]
+}

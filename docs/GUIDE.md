@@ -531,6 +531,8 @@ On a screen with no notch (an external monitor, or while the screen is flipped),
 | tap **Control** twice, quickly | saves the page in front to the stash |
 | hold the **right Option** key | talk; let go to run it |
 
+**They need the Accessibility permission** (System Settings → Privacy & Security → Accessibility → Consigliere). Without it macOS hides the other keys you press, so ⌘C then ⌘V would look like tapping Command twice. Since 6 Dec 2026 the taps simply stay off until it is allowed; Settings → Hotkeys says so and has an **Allow…** button. (Before that, copy-paste kept opening the notch.)
+
 A tap is the key pressed alone and let go. Using Command, Option or Control normally (⌘C, ⌥E for an accent, ⌃C, ⌘-click) never counts, because another key was pressed. Switch them off with **Tap shortcuts** in settings, or `hotkeys.gestures: false`.
 
 **The older hotkeys still work beside them**, and are now set by pressing them: in **settings → Hotkeys and files**, click one and press the keys you want. Before this they were typed as text like `ctrl+opt+s`, and one typo silently switched that hotkey off.
@@ -548,7 +550,7 @@ Change them by typing `settings` in the notch → **Hotkeys and files**. They ta
 
 Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the highlight, **Escape** closes, and so does a click anywhere else.
 
-**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** Click the **gear icon in the menu bar** (always works), or right-click or control-click the notch. Right-clicking the notch can miss while the timer shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Hotkeys and files* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
+**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** **Right-click his head in the menu bar** (while a job is active), click the **gear icon in the menu bar** if it is switched on (Adi switched it off on 6 Dec 2026), or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while the timer shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Hotkeys and files* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
 
 **The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or press the **?** at the bottom of the settings window. The hotkeys on the slides are whatever yours are set to.
 
@@ -733,7 +735,7 @@ Shortcuts from the box, if you prefer them:
 
 **Status:** in use on Adi's Mac since 12 Oct 2026 (`pet`, the head beside the notch, a custom GIF) · head beside the notch confirmed again 4 Nov 2026, after the fly-out-setting fix · the timing of when he comes out is brain tested
 
-**His head in the menu bar.** If there is any job not ticked off and not skipped, his head sits in the menu bar as an icon of its own, among your other menu bar apps; when there is none, he is gone. He takes his own slot, so he never covers another app's icon (until 6 Dec 2026 he sat in a black wing beside the notch, which floated over the icons underneath). **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. A job you started, put off with **later**, or that has a time later today still counts. He is checked every 30 seconds. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
+**His head in the menu bar.** If there is any job not ticked off and not skipped, his head sits in the menu bar as an icon of its own, among your other menu bar apps; when there is none, he is gone. He takes his own slot, so he never covers another app's icon (until 6 Dec 2026 he sat in a black wing beside the notch, which floated over the icons underneath). **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. In the menu bar he faces the other way from the notch. Click him for the jobs list; right-click him for Settings, Mute and Quit. A job you started, put off with **later**, or that has a time later today still counts. He is checked every 30 seconds. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
 
 He lives in the notch: he sits beside his lines when the notch opens. **He does not come out about jobs** (Adi turned that off on 13 October 2026: it was annoying). A waiting job shows his head in the menu bar, always, whatever the fly-out switch says (since 29 October 2026; before that a stray fly-out setting could hide the head completely). Click the head for the list. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided. If `character.roam` is switched back on, he also flies out silently when a job is due, and a click opens a card with **start it · later · skip today**; while he is out, the head is not shown.
 
@@ -779,25 +781,56 @@ Settings: **settings → Jobs and music**, or `character.size`, `character.roam`
 
 ## 23. Music
 
-**Status:** works on Adi's Mac with Spotify (11 Oct 2026) · Apple Music not yet tried · Spotify needs a free key to play rather than search
+**Status:** `play …` works on Adi's Mac with Spotify (11 Oct 2026) · the iPod (6 Dec 2026) built and seen on screen, not yet used with his account · Apple Music not yet tried
+
+### The iPod
+
+A black (or white) iPod classic that floats above your windows and plays your Spotify, without ever opening Spotify. Spotify itself runs hidden in the background.
+
+**Open it:** type `ipod` or `music` in the box · tap **Shift twice** · right-click Gengar → **iPod**. The same again, or **MENU** / **Esc** on the main menu, tucks it away; the music carries on. Drag it by its body anywhere; it remembers the spot.
+
+| Do this | It does |
+|---|---|
+| drag around the wheel · two-finger scroll · ↑ ↓ | move through a list (with the iPod's click) |
+| centre button · Enter · → | open, or play what is highlighted |
+| **MENU** (top of the wheel) · Esc · ← | back one screen |
+| ⏮ ⏭ ▶︎❙❙ on the wheel · Space | previous, next, play or pause, on any screen |
+| on **Now Playing**: the wheel | volume |
+| on **Now Playing**: centre, then the wheel | scrub through the song; it jumps there when the wheel rests |
+
+The main menu: **Now Playing, Recently Played, Playlists, Liked Songs, Artists, Shuffle Liked Songs, Settings.** Inside a playlist or album, the first row is **Shuffle**. The main menu, Playlists, Artists and Recently Played show the cover of what is highlighted (on the main menu, what is playing) on the right half of the screen; Now Playing shows it big. Its **Settings** has Log in / Log out, Refresh library, Start Spotify hidden, Body (black or white) and Clicker.
+
+**Why it is fast:** Spotify is started hidden a few seconds after Consigliere starts (switch: *Start Spotify hidden with Consigliere* in settings, or `music.startSpotifyHidden`), so nothing waits for it to launch. Your library is kept in `~/.consigliere/spotify-library.json` and refreshed in the background (at launch, every 15 minutes, and when the iPod opens if it is more than two minutes old), so the iPod opens instantly. Buttons go straight to the Spotify app; whole albums, playlists, artists and Liked Songs in order go through Spotify's Web API (needs Premium, which Adi has). Spotify announces every song change, so Now Playing follows along by itself.
+
+**One limit:** Spotify does not let apps read its own made-for-you mixes (Discover Weekly, Daily Mix) song by song. They can be played, not browsed.
+
+### Logging in (once)
+
+1. On **developer.spotify.com → Dashboard → your app → Settings → Redirect URIs**, add `http://127.0.0.1:8973/callback` and save.
+2. Make sure the **Client ID** is in **settings → Jobs and music** (press Save).
+3. **Log in…** there, or **Log in to Spotify** on the iPod. Spotify's own page opens in the browser; say yes. The tab then says *Consigliere is connected to Spotify*.
+
+No password passes through Consigliere. What it keeps is a "refresh token", in the Keychain, never in a file. **Log out** forgets it and the saved library.
+
+### From the box
 
 | You say or type | What happens |
 |---|---|
-| `play beabadoobee` · `music beabadoobee` · `lofi music` | plays it |
+| `play slipknot` · `music deftones` · `play gym heavy` | plays it |
 | `pause` (or `resume`) | pauses or carries on |
 | `next` · `skip` | next song |
 | `louder` · `quieter` · `volume up` | the Mac's volume, by a tenth |
 | `volume 30` | the Mac's volume, out of 100 |
 
-`play me some youtube` still opens YouTube: *play* only means music when what follows is not one of your things.
+Since 6 Dec 2026, `play …` first takes off the words that only say how ("on spotify", "the song", "by"), then looks in **your own** playlists, artists, albums and songs (so `play gym heavy` finds your playlist), and only then searches Spotify, playing a result only if its name really matches. Before, `play slipknot on spotify` searched for those exact words and played someone else, after a long wait for Spotify to start. `play me some youtube` still opens YouTube.
 
-**Spotify** can only be told to play something it has an address for, and finding the address from words needs Spotify's search. That needs a free key: **developer.spotify.com → Dashboard → Create app**, then paste the **Client ID** and **Client secret** into **settings → Jobs and music**. They are kept in the Keychain. Without them, `play beabadoobee` opens Spotify's search for it, one click short.
+Not logged in, it still works the older way with the Client ID and secret: it searches and plays the best song.
 
-**Apple Music**: set **Music plays in** to Apple Music. It searches your library and plays the first match. No key needed.
+**Apple Music**: set **Music plays in** to Apple Music. It searches your library and plays the first match. No key needed; no iPod.
 
 The first time, macOS asks whether Consigliere may control Spotify (or Music). Say yes once.
 
-**If it does not play**, the notch says why, and `cat ~/.consigliere/music.log` shows every step of the last try (never the keys). "Invalid client secret" there means the secret in settings is wrong: copy it again from the dashboard (**View client secret**) and paste it into an empty box.
+**If it does not play**, the notch or the iPod says why, and `cat ~/.consigliere/music.log` shows every step of the last `play …` (never a key or token).
 
 ---
 

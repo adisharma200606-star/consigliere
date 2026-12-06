@@ -40,6 +40,8 @@ final class Brain {
     private let gestures = KeyGestures()
     /// His head in the menu bar while a job is active (it used to sit in a wing beside the notch).
     private let menuBarHead = MenuBarHead()
+    /// The floating iPod for Spotify (6 Dec 2026). Opened with "ipod" or "music", double-tap Shift, or Gengar's menu.
+    private let ipod = IPodWindow()
 
     // What is going on right now.
     private var decision: Decision?
@@ -153,6 +155,7 @@ final class Brain {
         }
         startJobs()
         refreshInstalledApps()
+        startMusic()
         if !TutorialWindow.hasBeenSeen {
             // A moment after launch, so it does not fight the permission prompts.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.showTutorial() }
@@ -227,6 +230,7 @@ final class Brain {
         // (Not double-tap Option: the Claude app owns that one.)
         gestures.onDoubleCommand = { [weak self] in self?.toggleBox() }
         gestures.onDoubleControl = { [weak self] in self?.saveFrontTab() }
+        gestures.onDoubleShift = { [weak self] in self?.toggleIPod() }
         gestures.onHoldStart = { [weak self] in self?.startTalking() }
         gestures.onHoldEnd = { [weak self] in self?.stopTalking() }
         gestures.apply(on: config.hotkeys.gestures)
@@ -250,6 +254,7 @@ final class Brain {
         model.onGlanceButton = { [weak self] index in self?.glanceButton(index) }
         model.onJobWaitingTap = { [weak self] in self?.showJobs() }
         menuBarHead.onClick = { [weak self] in self?.showJobs() }
+        menuBarHead.rightClickMenu = { [weak self] in self?.contextMenu() }
         model.onJobToggle = { [weak self] id in self?.toggleJob(id) }
         model.onJobStart = { [weak self] id in self?.startJob(id) }
         model.onJobDelete = { [weak self] id in self?.deleteJob(id) }
@@ -321,6 +326,7 @@ final class Brain {
             case "quiet": return "until tomorrow"
             case "music": return searching ? "music" : "play"
             case "playpause", "next": return "music"
+            case "ipod": return "your music"
             case "louder", "quieter", "volume": return "volume"
             case "pet": return "your dragon"
             case "home": return "back in the notch"
@@ -380,7 +386,17 @@ final class Brain {
             case "done": doneCommand(argument)
             case "diary": diary(argument)
             case "quiet": quietForToday()
-            case "music": playMusic(argument)
+            case "music":
+                // "music" alone opens the iPod; "music slipknot" (or "play slipknot") plays.
+                if (argument ?? "").trimmingCharacters(in: .whitespaces).isEmpty && config.music.player == "spotify" {
+                    close()
+                    toggleIPod()
+                } else {
+                    playMusic(argument)
+                }
+            case "ipod":
+                close()
+                toggleIPod()
             case "playpause", "next", "louder", "quieter", "volume": musicControl(tool, argument)
             case "pet": pet()
             case "home": sendHome()
@@ -1709,6 +1725,49 @@ final class Brain {
         }
     }
 
+    // MARK: The iPod
+
+    /// At launch: listen for what Spotify plays, start it hidden if asked (a few seconds in, so Consigliere itself
+    /// starts quickly), and refresh his library in the background.
+    private func startMusic() {
+        ipod.model.onSettings = { [weak self] in self?.openSettings() }
+        ipod.model.startsHidden = { [weak self] in self?.config.music.startSpotifyHidden ?? true }
+        ipod.model.setStartsHidden = { [weak self] on in
+            guard let self = self else { return }
+            var updated = self.config
+            updated.music.startSpotifyHidden = on
+            self.update(updated)
+        }
+        guard config.music.player == "spotify" else { return }
+        SpotifyLocal.shared.observe()
+        if config.music.startSpotifyHidden {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { SpotifyLocal.shared.startHidden() }
+        }
+        SpotifyLibrary.shared.start()
+        // For testing a build: launching with `-openIPod YES` opens the iPod straight away.
+        if UserDefaults.standard.bool(forKey: "openIPod") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.ipod.show() }
+            if let path = UserDefaults.standard.string(forKey: "ipodSnapshot") {
+                // The main menu, then its last row opened (Settings), one picture each. It changes nothing.
+                let steps: [(Double, String, () -> Void)] = [
+                    (3, "-main.png", {}),
+                    (4, "-next.png", { [weak self] in self?.ipod.model.turn(99); self?.ipod.model.centre() })
+                ]
+                for (delay, suffix, action) in steps {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                        action()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.ipod.snapshot(to: path + suffix) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func toggleIPod() {
+        if controller.isOpen { close() }
+        ipod.toggle()
+    }
+
     /// Pause, next, louder, quieter, volume 30. No line: the music answering is the feedback.
     private func musicControl(_ tool: String, _ argument: String?) {
         let player = config.music.player
@@ -1760,6 +1819,7 @@ final class Brain {
 
     private func contextMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.addItem(MenuAction("iPod") { [weak self] in self?.toggleIPod() })
         menu.addItem(MenuAction("Settings…") { [weak self] in self?.openSettings() })
         menu.addItem(MenuAction(mouth.isMuted ? "Let him talk" : "Mute him") { [weak self] in
             guard let self = self else { return }

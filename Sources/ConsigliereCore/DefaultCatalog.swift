@@ -31,6 +31,7 @@ public enum DefaultCatalog {
         CatalogEntry(name: "diary", display: "Diary", aliases: ["dear diary", "journal"], kind: .tool, target: "diary", profile: nil, searchTemplate: nil, takesWords: true, living: false),
         CatalogEntry(name: "quiet", display: "Quiet for today", aliases: ["hush", "be quiet", "leave me alone"], kind: .tool, target: "quiet", profile: nil, searchTemplate: nil, takesWords: false, living: false),
         CatalogEntry(name: "music", display: "Play music", aliases: [], kind: .tool, target: "music", profile: nil, searchTemplate: nil, takesWords: true, living: false),
+        CatalogEntry(name: "ipod", display: "iPod", aliases: ["walkman"], kind: .tool, target: "ipod", profile: nil, searchTemplate: nil, takesWords: false, living: false),
         CatalogEntry(name: "pause", display: "Pause or resume", aliases: ["resume", "pause music"], kind: .tool, target: "playpause", profile: nil, searchTemplate: nil, takesWords: false, living: false),
         CatalogEntry(name: "next song", display: "Next song", aliases: ["next", "skip", "skip song"], kind: .tool, target: "next", profile: nil, searchTemplate: nil, takesWords: false, living: false),
         CatalogEntry(name: "louder", display: "Louder", aliases: ["volume up", "turn it up"], kind: .tool, target: "louder", profile: nil, searchTemplate: nil, takesWords: false, living: false),

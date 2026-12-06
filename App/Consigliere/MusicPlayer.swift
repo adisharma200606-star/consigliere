@@ -29,7 +29,8 @@ enum MusicPlayer {
     // MARK: playing something by name
 
     static func play(_ words: String, player: String) async -> Outcome {
-        let query = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        // "slipknot on spotify" → "slipknot" (MusicQuery in ConsigliereCore, tested against reference-js/music.js).
+        let query = MusicQuery.clean(words)
         var log = MusicLog(query: query, player: player)
         defer { log.write() }
 
@@ -37,6 +38,39 @@ enum MusicPlayer {
             return playPause(player: player) ? .playing("") : .failed("Nothing to play.")
         }
         if player == "music" { return playFromLibrary(query) }
+
+        // Since 6 Dec 2026: Spotify must be running before anything talks to it. Asking an app that is not
+        // running makes macOS launch it and wait, and that wait is what timed out.
+        guard await SpotifyLocal.shared.ensureRunning() else {
+            log.add("spotify would not start")
+            return .failed("Spotify would not start.")
+        }
+
+        // Logged in to his account: his own library first, then a search whose answer must really match.
+        if SpotifyAuth.shared.isLoggedIn {
+            let library = SpotifyLibrary.shared.everything
+            if let mine = MusicQuery.pickFromLibrary(query, library.map(\.item)),
+               let entry = library.first(where: { $0.item == mine }) {
+                log.add("library: \(mine.kind.rawValue) \(mine.name)")
+                if await SpotifyPlayer.play(entry) { log.add("played"); return .playing(mine.name) }
+                log.add("play failed")
+                return .failed("Spotify would not play \(mine.name).")
+            }
+            do {
+                let (results, all) = try await SpotifyWeb.search(query)
+                guard let pick = MusicQuery.pickSearchResult(query, results), let entry = all[pick.uri] else {
+                    log.add("search: nothing matching")
+                    return .failed("Nothing on Spotify called \(query).")
+                }
+                log.add("search: \(pick.kind.rawValue) \(pick.name)")
+                if await SpotifyPlayer.play(entry) { log.add("played"); return .playing(pick.name) }
+                log.add("play failed")
+                return .failed("Spotify would not play \(pick.name).")
+            } catch {
+                log.add("search failed: \(error)")
+                // Fall through to the older way below.
+            }
+        }
 
         let id = AskClient.Keychain.read(account: clientIDAccount) ?? ""
         let secret = AskClient.Keychain.read(account: clientSecretAccount) ?? ""

@@ -444,16 +444,21 @@ public struct CharacterConfig: Codable, Equatable {
 public struct MusicConfig: Codable, Equatable {
     /// "spotify" or "music" (Apple Music).
     public var player: String
+    /// Start Spotify hidden when Consigliere starts, so playing never waits for it to launch (6 Dec 2026: a cold
+    /// launch was why "play slipknot" timed out). It costs some memory; Adi chose that for speed.
+    public var startSpotifyHidden: Bool
 
-    public init(player: String = "spotify") {
+    public init(player: String = "spotify", startSpotifyHidden: Bool = true) {
         self.player = player
+        self.startSpotifyHidden = startSpotifyHidden
     }
 
-    private enum CodingKeys: String, CodingKey { case player }
+    private enum CodingKeys: String, CodingKey { case player, startSpotifyHidden }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         player = try c.decodeIfPresent(String.self, forKey: .player) ?? MusicConfig().player
+        startSpotifyHidden = try c.decodeIfPresent(Bool.self, forKey: .startSpotifyHidden) ?? MusicConfig().startSpotifyHidden
     }
 }
 

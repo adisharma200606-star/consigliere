@@ -87,6 +87,7 @@ final class HotkeyCenter {
 final class KeyGestures {
     var onDoubleCommand: () -> Void = {}
     var onDoubleControl: () -> Void = {}
+    var onDoubleShift: () -> Void = {}
     var onHoldStart: () -> Void = {}
     var onHoldEnd: () -> Void = {}
 
@@ -120,6 +121,14 @@ final class KeyGestures {
             return event
         }
         monitors = [globalFlags, globalOthers, localFlags, localOthers].compactMap { $0 }
+    }
+
+    /// Written to ~/.consigliere/debug.log once per launch, so "the taps do nothing" has an answer.
+    private static var reportedMissingPermission = false
+    static func noteMissingPermission() {
+        guard !reportedMissingPermission else { return }
+        reportedMissingPermission = true
+        NSLog("Consigliere: tap shortcuts are off until Accessibility is allowed (System Settings → Privacy & Security → Accessibility)")
     }
 
     private func stop() {
@@ -173,9 +182,17 @@ final class KeyGestures {
 
     private func handle(_ event: TapEvent?) {
         guard let event = event else { return }
+        // Without the Accessibility permission macOS hides other apps' key presses from Consigliere, so ⌘C then ⌘V
+        // looks exactly like "Command tapped twice" and the notch opened in the middle of Adi's work (6 Dec 2026).
+        // Guessing wrong is worse than doing nothing: no permission, no gestures. A hold already started may end.
+        if event != .holdEnd && !AXIsProcessTrusted() {
+            KeyGestures.noteMissingPermission()
+            return
+        }
         switch event {
         case .double(.command): onDoubleCommand()
         case .double(.control): onDoubleControl()
+        case .double(.shift): onDoubleShift()
         case .double: break
         case .holdStart: onHoldStart()
         case .holdEnd: onHoldEnd()
@@ -261,11 +278,16 @@ final class TextReplacer {
         buffer.reset()
     }
 
-    /// Shows macOS's own "allow Consigliere to control this computer" prompt once per launch, then checks every
+    /// Shows macOS's own "allow Consigliere to control this computer" prompt **once ever**, then checks every
     /// two seconds and starts by itself the moment the switch is turned on.
+    ///
+    /// Why once ever: it used to ask on every launch, and Adi found the popup annoying (6 Dec 2026). After the
+    /// first time, Settings → Hotkeys has an "Allow…" button that opens the right page of System Settings.
     private func askForPermission() {
-        if !promptedThisLaunch {
+        let askedKey = "consigliere.askedAccessibility"
+        if !promptedThisLaunch && !UserDefaults.standard.bool(forKey: askedKey) {
             promptedThisLaunch = true
+            UserDefaults.standard.set(true, forKey: askedKey)
             let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
             _ = AXIsProcessTrustedWithOptions(options)
         }
@@ -278,6 +300,13 @@ final class TextReplacer {
                 self.permissionTimer = nil
                 self.start()
             }
+        }
+    }
+
+    /// Opens System Settings at Privacy & Security → Accessibility, for the button in Settings.
+    static func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
         }
     }
 

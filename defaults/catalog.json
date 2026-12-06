@@ -27,6 +27,7 @@
   {"name": "diary", "display": "Diary", "aliases": ["dear diary", "journal"], "kind": "tool", "target": "diary", "takesWords": true},
   {"name": "quiet", "display": "Quiet for today", "aliases": ["hush", "be quiet", "leave me alone"], "kind": "tool", "target": "quiet"},
   {"name": "music", "display": "Play music", "aliases": [], "kind": "tool", "target": "music", "takesWords": true},
+  {"name": "ipod", "display": "iPod", "aliases": ["walkman"], "kind": "tool", "target": "ipod"},
   {"name": "pause", "display": "Pause or resume", "aliases": ["resume", "pause music"], "kind": "tool", "target": "playpause"},
   {"name": "next song", "display": "Next song", "aliases": ["next", "skip", "skip song"], "kind": "tool", "target": "next"},
   {"name": "louder", "display": "Louder", "aliases": ["volume up", "turn it up"], "kind": "tool", "target": "louder"},

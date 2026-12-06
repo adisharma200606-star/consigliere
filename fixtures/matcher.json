@@ -286,6 +286,15 @@
       "takesWords": true
     },
     {
+      "name": "ipod",
+      "display": "iPod",
+      "aliases": [
+        "walkman"
+      ],
+      "kind": "tool",
+      "target": "ipod"
+    },
+    {
       "name": "pause",
       "display": "Pause or resume",
       "aliases": [
@@ -659,6 +668,10 @@
         {
           "name": "whatsapp",
           "band": "exact"
+        },
+        {
+          "name": "ipod",
+          "band": "prefix"
         }
       ],
       "plan": {

@@ -13,6 +13,8 @@ import AppKit
 final class MenuBarHead {
     /// Clicking him: opens the jobs list.
     var onClick: () -> Void = {}
+    /// Right-clicking him: the same menu as the gear icon (Settings, Mute, Quit), so the gear can be switched off.
+    var rightClickMenu: () -> NSMenu? = { nil }
 
     private var item: NSStatusItem?
     private var frames: [NSImage] = []
@@ -49,12 +51,24 @@ final class MenuBarHead {
         item.button?.setAccessibilityLabel("Consigliere: jobs waiting")
         item.button?.target = self
         item.button?.action = #selector(clicked)
+        // Hear right clicks as well as left ones, so `clicked` can tell them apart.
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         self.item = item
         return item
     }
 
     @objc private func clicked() {
-        onClick()
+        let event = NSApp.currentEvent
+        let rightClick = event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true
+        guard rightClick, let item = item, let menu = rightClickMenu() else {
+            onClick()
+            return
+        }
+        // The usual way to pop a menu from a menu bar item: attach it, click, take it off again, so an
+        // ordinary left click keeps opening the jobs list.
+        item.menu = menu
+        item.button?.performClick(nil)
+        item.menu = nil
     }
 
     /// Changes the picture every `interval` seconds: the same idle animation as in the notch. Swapping an image
@@ -78,6 +92,7 @@ final class MenuBarHead {
     }
 
     /// 18 points tall (the height of menu bar icons), drawn with hard pixel edges so the sprite is not blurred.
+    /// Mirrored, so he faces the other way from the notch (Adi, 6 Dec 2026).
     /// The drawing is redone at the screen's own resolution, so it stays sharp on a Retina screen.
     private static func menuBarSized(_ picture: NSImage) -> NSImage {
         let height: CGFloat = 18
@@ -85,6 +100,11 @@ final class MenuBarHead {
         let size = NSSize(width: min(height * aspect, 24), height: height)
         let image = NSImage(size: size, flipped: false) { rect in
             NSGraphicsContext.current?.imageInterpolation = .none
+            // Flip left to right: move the origin to the right edge, then draw with the x axis reversed.
+            let flip = NSAffineTransform()
+            flip.translateX(by: rect.width, yBy: 0)
+            flip.scaleX(by: -1, yBy: 1)
+            flip.concat()
             let fit = min(rect.width / max(picture.size.width, 1), rect.height / max(picture.size.height, 1))
             let drawn = NSSize(width: picture.size.width * fit, height: picture.size.height * fit)
             picture.draw(in: NSRect(x: (rect.width - drawn.width) / 2, y: (rect.height - drawn.height) / 2,

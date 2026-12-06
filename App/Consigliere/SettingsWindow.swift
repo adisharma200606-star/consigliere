@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import UniformTypeIdentifiers
 import ConsigliereCore
 import SwiftUI
@@ -397,8 +398,10 @@ private struct JobsTab: View {
             }
             TextField("Spotify Client ID", text: $state.spotifyID)
             SecureField("Spotify Client secret", text: $state.spotifySecret)
-            Text("Optional. From developer.spotify.com → Dashboard → Create app. Without them, \"play\" opens Spotify's search instead of playing. Kept in the Keychain.")
+            Text("From developer.spotify.com → Dashboard → your app. Kept in the Keychain. The secret is only used when not logged in.")
                 .font(.caption).foregroundStyle(.secondary)
+            SpotifyLoginRow()
+            Toggle("Start Spotify hidden with Consigliere", isOn: $state.config.music.startSpotifyHidden)
         }
     }
 }
@@ -452,6 +455,14 @@ private struct KeysTab: View {
     var body: some View {
         Form {
             Toggle("Tap shortcuts", isOn: $state.config.hotkeys.gestures)
+            if state.config.hotkeys.gestures && !AXIsProcessTrusted() {
+                HStack {
+                    Text("Off until Accessibility is allowed: without it, ⌘C then ⌘V looks like tapping Command twice.")
+                        .font(.caption).foregroundStyle(.orange)
+                    Spacer()
+                    Button("Allow…") { TextReplacer.openAccessibilitySettings() }
+                }
+            }
             Text("⌘ ⌘  tap Command twice: open the box\n⌃ ⌃  tap Control twice: save the page in front\nhold right ⌥  talk, let go when done")
                 .font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
 
@@ -462,6 +473,19 @@ private struct KeysTab: View {
             HotkeyField(title: "Mark my place", text: $state.config.hotkeys.markPlace)
             Text("These work as well as the taps. To change one, click it and press the keys you want (hold ⌃, ⌥, ⇧ or ⌘ and press a letter, a number or space). Escape cancels.")
                 .font(.caption).foregroundStyle(.secondary)
+
+            Divider()
+            Toggle("Text replacements in Brave", isOn: $state.config.textReplacement.on)
+            if state.config.textReplacement.on {
+                HStack {
+                    Text(AXIsProcessTrusted() ? "Allowed." : "Needs Accessibility permission. It asks only once; this button gets you there any time.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    if !AXIsProcessTrusted() {
+                        Button("Allow…") { TextReplacer.openAccessibilitySettings() }
+                    }
+                }
+            }
 
             Divider()
             Toggle("Icon in the menu bar (Settings, Mute, Quit)", isOn: $state.config.menuBarIcon)
@@ -479,6 +503,45 @@ private struct KeysTab: View {
             Button("Show the config file in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([ConsiglierePaths.configFile])
             }
+        }
+    }
+}
+
+// MARK: Spotify login
+
+/// Logging in to his own Spotify account, for the iPod and for "play …" to know his library (SpotifyAuth).
+/// Save the Client ID first (the window's Save), because the login reads it from the Keychain.
+private struct SpotifyLoginRow: View {
+    @State private var loggedIn = SpotifyAuth.shared.isLoggedIn
+    @State private var status: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(loggedIn ? "Spotify account: connected" : "Spotify account: not connected")
+                Spacer()
+                if loggedIn {
+                    Button("Log out") {
+                        SpotifyAuth.shared.logOut()
+                        SpotifyLibrary.shared.forget()
+                        loggedIn = false
+                    }
+                } else {
+                    Button("Log in…") {
+                        status = "Finish in your browser…"
+                        SpotifyAuth.shared.logIn { problem in
+                            status = problem
+                            loggedIn = SpotifyAuth.shared.isLoggedIn
+                            if problem == nil { SpotifyLibrary.shared.refresh() }
+                        }
+                    }
+                }
+            }
+            if let status = status {
+                Text(status).font(.caption).foregroundStyle(.orange)
+            }
+            Text("Once, on developer.spotify.com → your app → Settings → Redirect URIs, add \(SpotifyAuth.redirectURI)")
+                .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
         }
     }
 }
