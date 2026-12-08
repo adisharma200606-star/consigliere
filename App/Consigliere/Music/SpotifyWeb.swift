@@ -111,7 +111,17 @@ enum SpotifyWeb {
     /// Follows "next" links up to `pages` pages, so a long list arrives whole without asking forever.
     private static func pages<T: Decodable>(_ type: T.Type, _ path: String, query: [String: String], pages: Int) async throws -> [T] {
         var out: [T] = []
-        var page = try await get(Page<T>.self, path, query: query)
+        var page: Page<T>
+        do {
+            page = try await get(Page<T>.self, path, query: query)
+        } catch where "\(error)".contains("Invalid limit") && query["limit"] != "10" {
+            // Spotify lowered the most an app may ask for at once in 2026 (an artist's albums now stop at 10), and says
+            // only "Invalid limit". Ask again in tens, with more pages, rather than failing the whole list.
+            var smaller = query
+            smaller["limit"] = "10"
+            let more = pages * max(1, (Int(query["limit"] ?? "10") ?? 10) / 10)
+            return try await self.pages(type, path, query: smaller, pages: more)
+        }
         out += page.items.compactMap { $0 }
         var count = 1
         while let next = page.next, count < pages {
@@ -186,7 +196,7 @@ enum SpotifyWeb {
 
     /// An artist's albums and singles, newest first.
     static func albums(ofArtist uri: String) async throws -> [LibraryItem] {
-        let list = try await pages(Album.self, "/artists/\(id(uri))/albums", query: ["include_groups": "album,single", "limit": "50"], pages: 1)
+        let list = try await pages(Album.self, "/artists/\(id(uri))/albums", query: ["include_groups": "album,single", "limit": "10"], pages: 5)
         return list.map(item)
     }
 

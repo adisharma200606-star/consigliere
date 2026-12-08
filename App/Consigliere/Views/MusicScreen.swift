@@ -1,119 +1,179 @@
 import AppKit
 import SwiftUI
 
-/// The music player in the notch (design "A", 9 December 2026): the cover, the song and the buttons on the left;
-/// Recent, Playlists, Liked and Artists on the right, with a search field over them. It only draws `MusicDeck`
-/// and hands every click back to it.
+/// The music player in the notch, narrow and straight under it (9 December 2026). The first page is only what is
+/// playing: the cover, the song, the heart, the progress line and the buttons, with a small menu underneath. A
+/// menu item turns the same panel into that list (Recent, Playlists, Liked, Albums, Artists, Search), with a way
+/// back at the top. It only draws `MusicDeck` and hands every click back to it.
 struct MusicScreen: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var deck: MusicDeck
     @FocusState private var searchFocused: Bool
 
-    static let width: CGFloat = 660
+    static let width: CGFloat = 272
+    private static let inner: CGFloat = 256
+
+    /// The height there is to fill. The notch window is half the screen tall (DynamicNotchKit), less the notch itself
+    /// and a margin; anything taller is cut off at the bottom (it was, on 9 December 2026, on a 14-inch MacBook).
+    static var room: CGFloat {
+        let screen = NotchController.preferredScreen
+        return screen.frame.height / 2 - max(screen.safeAreaInsets.top, 32) - 24
+    }
+    /// The cover is as big as the room allows, up to the full width: everything under it needs about 212 points.
+    private var coverSize: CGFloat { max(150, min(MusicScreen.inner, MusicScreen.room - 212)) }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 22) {
-            nowPlaying.frame(width: 196)
-            library
+        Group {
+            switch deck.page {
+            case .now: nowPage.transition(.opacity)
+            case .browse: browsePage.transition(.opacity)
+            }
         }
-        .padding(.horizontal, 6)
+        .frame(width: MusicScreen.inner)
+        .padding(.horizontal, 2)
         .padding(.top, 4)
-        .padding(.bottom, 6)
-        .onAppear { searchFocused = true }
-        .onChange(of: model.focusToken) { _ in searchFocused = true }
+        .padding(.bottom, 8)
+        .animation(.easeOut(duration: 0.16), value: deck.page)
+        .onChange(of: model.focusToken) { _ in if deck.page == .browse { searchFocused = true } }
+        .onChange(of: deck.page) { page in searchFocused = page == .browse && deck.tab == .search }
     }
 
-    // MARK: Left: what is playing
+    // MARK: Page one: what is playing, and the menu
 
-    private var nowPlaying: some View {
+    private var nowPage: some View {
         let now = deck.now
-        return VStack(alignment: .leading, spacing: 10) {
-            Cover(image: deck.local.art, size: 196, radius: 14, placeholder: "music.note")
-            HStack(alignment: .top, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 9) {
+            Cover(image: deck.local.art, size: coverSize, radius: 16, placeholder: "music.note")
+                .frame(maxWidth: .infinity)
+            HStack(alignment: .center, spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(now.isEmpty ? "Nothing playing" : now.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(NotchTheme.text)
                         .lineLimit(1)
-                    Text(now.isEmpty ? "Pick something on the right" : now.artist)
-                        .font(.system(size: 13))
+                    Text(now.isEmpty ? "Pick something below" : now.artist)
+                        .font(.system(size: 14))
                         .foregroundStyle(NotchTheme.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if !now.isEmpty {
-                    IconButton(symbol: deck.nowIsLiked ? "heart.fill" : "heart", size: 15,
+                    IconButton(symbol: deck.nowIsLiked ? "heart.fill" : "heart", size: 18,
                                color: deck.nowIsLiked ? model.theme.accent : NotchTheme.secondary) { deck.toggleLike() }
                 }
             }
             ProgressLine(now: now, accent: model.theme.accent) { deck.seek(toFraction: $0) }
-            HStack(spacing: 18) {
+            HStack(spacing: 26) {
                 Spacer(minLength: 0)
-                IconButton(symbol: "backward.fill", size: 18, color: NotchTheme.text) { deck.previous() }
+                IconButton(symbol: "backward.fill", size: 20, color: NotchTheme.text) { deck.previous() }
                 Button { deck.playPause() } label: {
                     Image(systemName: now.playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 19, weight: .bold))
+                        .font(.system(size: 21, weight: .bold))
                         .foregroundStyle(Color.black)
-                        .frame(width: 46, height: 46)
+                        .frame(width: 50, height: 50)
                         .background(Circle().fill(NotchTheme.text))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .help(now.playing ? "Pause" : "Play")
-                IconButton(symbol: "forward.fill", size: 18, color: NotchTheme.text) { deck.next() }
+                IconButton(symbol: "forward.fill", size: 20, color: NotchTheme.text) { deck.next() }
                 Spacer(minLength: 0)
+            }
+            menu
+            note
+        }
+    }
+
+    /// Six ways in, in one row: an icon with its name under it.
+    private var menu: some View {
+        HStack(spacing: 4) {
+            ForEach(MusicDeck.Tab.allCases, id: \.self) { tab in
+                Button { deck.show(tab) } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.symbol).font(.system(size: 13, weight: .semibold))
+                        Text(tab.rawValue).font(.system(size: 9, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(NotchTheme.text.opacity(0.88))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(0.07)))
+                    .contentShape(RoundedRectangle(cornerRadius: 9))
+                }
+                .buttonStyle(.plain)
+                .help(tab.rawValue)
             }
         }
     }
 
-    // MARK: Right: the library
+    // MARK: Page two: one list
 
-    private var library: some View {
+    private var browsePage: some View {
         let rows = deck.rows
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+            // Back: out of a playlist or artist, or to what is playing. The little cover says where "back" goes.
+            Button { deck.back() } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.left").font(.system(size: 12, weight: .bold)).foregroundStyle(model.theme.accent)
+                    if let name = deck.insideName {
+                        Text(name).font(.system(size: 14, weight: .semibold)).foregroundStyle(NotchTheme.text).lineLimit(1)
+                    } else {
+                        Cover(image: deck.local.art, size: 26, radius: 5)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(deck.now.isEmpty ? "Now playing" : deck.now.title)
+                                .font(.system(size: 13, weight: .semibold)).foregroundStyle(NotchTheme.text).lineLimit(1)
+                            Text(deck.tab.rawValue).font(.system(size: 11)).foregroundStyle(NotchTheme.secondary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if !deck.now.isEmpty {
+                        Image(systemName: deck.now.playing ? "pause.fill" : "play.fill")
+                            .font(.system(size: 12, weight: .bold)).foregroundStyle(NotchTheme.text)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(Color.white.opacity(0.08)))
+                            .contentShape(Circle())
+                            .onTapGesture { deck.playPause() }
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            // The lists, as small icons, to hop between them without going back.
+            HStack(spacing: 4) {
                 ForEach(MusicDeck.Tab.allCases, id: \.self) { tab in
-                    let on = deck.tab == tab && deck.query.isEmpty && deck.path.isEmpty
+                    let on = deck.tab == tab && deck.path.isEmpty
                     Button { deck.show(tab) } label: {
-                        Text(tab.rawValue)
-                            .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundStyle(on ? Color.black : NotchTheme.text.opacity(0.8))
-                            .padding(.horizontal, 12)
-                            .frame(height: 28)
-                            .background(Capsule().fill(on ? NotchTheme.text : Color.white.opacity(0.07)))
+                        Image(systemName: tab.symbol)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(on ? Color.black : NotchTheme.text.opacity(0.75))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 26)
+                            .background(Capsule().fill(on ? NotchTheme.text : Color.white.opacity(0.06)))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                }
-                Spacer(minLength: 0)
-            }
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .semibold)).foregroundStyle(NotchTheme.secondary)
-                TextField("Search your library and Spotify", text: $deck.query)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 13))
-                    .foregroundStyle(NotchTheme.text)
-                    .tint(model.theme.accent)
-                    .focused($searchFocused)
-                    .disableAutocorrection(true)
-                if !deck.query.isEmpty {
-                    IconButton(symbol: "xmark.circle.fill", size: 12, color: NotchTheme.secondary) { deck.query = "" }
+                    .help(tab.rawValue)
                 }
             }
-            .padding(.horizontal, 10)
-            .frame(height: 32)
-            .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(0.06)))
 
-            if let name = deck.insideName {
-                Button { deck.back() } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "chevron.left").font(.system(size: 11, weight: .bold))
-                        Text(name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+            if deck.tab == .search || !deck.query.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .semibold)).foregroundStyle(NotchTheme.secondary)
+                    TextField("Search your library and Spotify", text: $deck.query)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 13))
+                        .foregroundStyle(NotchTheme.text)
+                        .tint(model.theme.accent)
+                        .focused($searchFocused)
+                        .disableAutocorrection(true)
+                    if !deck.query.isEmpty {
+                        IconButton(symbol: "xmark.circle.fill", size: 12, color: NotchTheme.secondary) { deck.query = "" }
                     }
-                    .foregroundStyle(model.theme.accent)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .padding(.horizontal, 10)
+                .frame(height: 32)
+                .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(0.06)))
+                .onAppear { searchFocused = true }
             }
 
             ScrollViewReader { scroller in
@@ -126,19 +186,23 @@ struct MusicScreen: View {
                         }
                     }
                 }
-                .frame(height: deck.insideName == nil ? 292 : 266)
+                // What is left under the back row (34), the icons (26) and the search field (42, when shown).
+                .frame(height: max(160, MusicScreen.room - 84 - (deck.tab == .search || !deck.query.isEmpty ? 42 : 0)))
                 .onChange(of: deck.selection) { index in
                     guard rows.indices.contains(index) else { return }
                     withAnimation(.easeOut(duration: 0.12)) { scroller.scrollTo(rows[index].id) }
                 }
             }
+            note
+        }
+    }
 
-            if let text = deck.message ?? deck.problem {
-                Text(text)
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(model.theme.accent)
-                    .lineLimit(2)
-            }
+    @ViewBuilder private var note: some View {
+        if let text = deck.message ?? deck.problem {
+            Text(text)
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(model.theme.accent)
+                .lineLimit(2)
         }
     }
 }
@@ -220,7 +284,7 @@ private struct ProgressLine: View {
                     Spacer()
                     Text(MusicTime.text(duration))
                 }
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.system(size: 12, design: .monospaced))
                 .foregroundStyle(NotchTheme.secondary)
             }
         }

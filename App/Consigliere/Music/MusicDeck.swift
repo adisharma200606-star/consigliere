@@ -3,8 +3,12 @@ import Combine
 import ConsigliereCore
 import Foundation
 
-/// What the music player in the notch shows and what each click does (design "A", chosen by Adi on
-/// 9 December 2026: the cover and buttons on the left, his library on the right).
+/// What the music player in the notch shows and what each click does.
+///
+/// Two pages, one narrow panel under the notch (Adi, 9 December 2026: "one screen that shows just the current
+/// playing, and then a menu wherein I can choose album, artist, etc."): `.now` is the cover, the song and the
+/// buttons with a small menu under them; `.browse` is one list from that menu (Recent, Playlists, Liked, Albums,
+/// Artists, or a search). It started the same day as design "A", cover on the left and library on the right.
 ///
 /// It replaces the floating iPod of 6 December, which he found too big, hard to close and slow to answer.
 /// The view (`MusicScreen`) only draws this; every click comes back here. Nothing here waits for the
@@ -14,8 +18,22 @@ import Foundation
 final class MusicDeck: ObservableObject {
 
     enum Tab: String, CaseIterable {
-        case recent = "Recent", playlists = "Playlists", liked = "Liked", artists = "Artists"
+        case recent = "Recent", playlists = "Playlists", liked = "Liked", albums = "Albums", artists = "Artists", search = "Search"
+        var symbol: String {
+            switch self {
+            case .recent: return "clock"
+            case .playlists: return "music.note.list"
+            case .liked: return "heart"
+            case .albums: return "square.stack"
+            case .artists: return "music.mic"
+            case .search: return "magnifyingglass"
+            }
+        }
     }
+
+    enum Page { case now, browse }
+    /// Which page shows. Every opening starts on `.now`.
+    @Published var page: Page = .now
 
     struct Row: Identifiable, Equatable {
         enum Shape: Equatable { case square, round, icon(String) }
@@ -71,6 +89,7 @@ final class MusicDeck: ObservableObject {
 
     /// Called each time the player opens: back to the top, fresh enough data, the keyboard in the search field.
     func opened() {
+        page = .now
         path = []
         query = ""
         selection = 0
@@ -132,8 +151,15 @@ final class MusicDeck: ObservableObject {
             guard !saved.liked.isEmpty else { return note(library.refreshing ? "Loading…" : "No liked songs") }
             let shuffle: (Row, () -> Void) = (Row(id: "shuffle", title: "Shuffle Liked Songs", shape: .icon("shuffle")), { [weak self] in self?.shuffle(saved.liked, context: nil, liked: true) })
             return [shuffle] + saved.liked.map { song($0, in: saved.liked, liked: true) }
+        case .albums:
+            // Albums he has songs from (his liked and recent songs), by name. Spotify's saved-albums list would need
+            // another permission at login; these are the ones he actually plays.
+            let albums = library.everything.filter { $0.item.kind == .album }.sorted { $0.item.name.lowercased() < $1.item.name.lowercased() }
+            return albums.isEmpty ? note(library.refreshing ? "Loading…" : "No albums yet") : albums.map { folder($0) }
         case .artists:
             return saved.artists.isEmpty ? note(library.refreshing ? "Loading…" : "No artists") : saved.artists.map { folder($0, detail: "Artist") }
+        case .search:
+            return note("Type a song, album, artist or playlist")
         }
     }
 
@@ -165,14 +191,16 @@ final class MusicDeck: ObservableObject {
 
     /// A tab pressed: its list from the top, even when it was already the tab (a way out of a playlist).
     func show(_ next: Tab) {
+        page = .browse
         tab = next
         path = []
         query = ""
         selection = 0
     }
 
+    /// Out of a playlist or artist; from the top of a list, back to what is playing.
     func back() {
-        guard !path.isEmpty else { return }
+        guard !path.isEmpty else { page = .now; query = ""; return }
         path.removeLast()
         selection = 0
     }

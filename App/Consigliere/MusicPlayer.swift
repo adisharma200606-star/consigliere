@@ -105,12 +105,10 @@ enum MusicPlayer {
                 // Fall through to the search page, which still gets him there.
             }
         }
-        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? query
-        log.add("opening spotify:search:\(encoded)")
-        if let url = URL(string: "spotify:search:\(encoded)"), NSWorkspace.shared.open(url) {
-            return .searching(query)
-        }
-        return .failed("Spotify is not installed.")
+        // It used to open Spotify's own search page here, which brought Spotify to the front. Adi never wants to see
+        // the Spotify app (9 December 2026), so it says so in the notch instead.
+        log.add("nothing found to play")
+        return .failed("Couldn't find \(query) on Spotify.")
     }
 
     private static func playFromLibrary(_ query: String) -> Outcome {

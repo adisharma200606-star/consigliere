@@ -59,8 +59,25 @@ final class SpotifyLocal: ObservableObject {
         configuration.hides = true
         configuration.addsToRecentItems = false
         NSWorkspace.shared.openApplication(at: url, configuration: configuration) { app, _ in
-            // Spotify sometimes shows its window anyway once it has loaded; hide it again a moment later.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { app?.hide() }
+            guard let app = app else { return }
+            DispatchQueue.main.async { SpotifyLocal.shared.keepHidden(app) }
+        }
+    }
+
+    /// Spotify shows its window by itself while it loads, sometimes more than once and several seconds in (Adi,
+    /// 9 December 2026: "I never want to open it again, I just want it running in the background"). For 20 seconds
+    /// after Consigliere starts it, every time it shows up, it is hidden again. After that it is left alone, so
+    /// clicking it in the Dock still opens it normally.
+    private var hideWatch: Timer?
+    private func keepHidden(_ app: NSRunningApplication) {
+        hideWatch?.invalidate()
+        let until = Date().addingTimeInterval(20)
+        app.hide()
+        hideWatch = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] timer in
+            Task { @MainActor in
+                if Date() > until || app.isTerminated { timer.invalidate(); self?.hideWatch = nil; return }
+                if !app.isHidden || app.isActive { app.hide() }
+            }
         }
     }
 

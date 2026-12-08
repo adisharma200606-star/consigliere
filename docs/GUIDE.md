@@ -791,16 +791,23 @@ Your Spotify, inside the notch, without ever opening Spotify. Spotify itself run
 
 **Open it:** type `music` (or `ipod`) in the box · tap **Shift twice** · right-click Gengar → **Music** · while music plays, click the little cover beside the notch. **Esc**, a click anywhere else, or the same again closes it; the music carries on.
 
-It has two looks; **settings → Jobs and music → "music" and double-tap Shift open** chooses which one opens:
+It has two looks; **settings → Music → "music" and ⇧ ⇧ open** chooses which one opens:
 
-**The player** (the usual one). The cover, the song, ♥, a progress bar you can click to jump, and ⏮ ▶︎ ⏭ on the left; **Recent, Playlists, Liked, Artists** on the right, with a search field over them that has the keyboard as soon as it opens.
+**The player** (the usual one; made narrow on 9 December 2026). It opens on **what is playing and nothing else**, straight under the notch: the cover, the song, ♥, a progress bar you can click to jump, and ⏮ ▶︎ ⏭. Under the buttons, one row of six: **Recent, Playlists, Liked, Albums, Artists, Search**. Pressing one turns the same panel into that list; the row at the top (‹, the little cover, the song) takes you back. The cover is as large as the screen allows: the notch window can only be half the screen tall.
 
 | Do this | It does |
 |---|---|
+| Return · Space (on what is playing) | play or pause |
+| ← → (on what is playing) | previous, next song |
+| ↓ (on what is playing) | opens Recent |
 | click a song · ↑ ↓ then Return | plays it, carrying on in its playlist, album or Liked Songs |
-| click a playlist or artist | goes inside; **‹ name** or ← goes back out |
-| type in the search field | your own playlists, artists and songs at once; Spotify's search fills in under them a moment later |
+| click a playlist, album or artist | goes inside; the top row or ← goes back out, and ← again back to what is playing |
+| **Search**, then type | your own playlists, artists and songs at once; Spotify's search fills in under them a moment later |
 | ♥ | adds the song to Liked Songs, or takes it out |
+
+**Albums** are the albums of songs you have liked or played lately, A to Z.
+
+**Spotify stays out of sight.** It is started hidden. Spotify likes to show its window while it loads, so for 20 seconds after Consigliere starts it, any time it appears it is hidden again; after that, clicking it in the Dock opens it normally. `play …` no longer falls back to opening Spotify's search page when nothing matches; the notch says "Couldn't find … on Spotify" instead.
 
 **The click-wheel player.** A small white player that hangs out of the notch, with menus like the classic ones. `ipod` always opens this one.
 

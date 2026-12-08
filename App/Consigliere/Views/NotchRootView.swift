@@ -53,9 +53,11 @@ struct CompactLeadingView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { model.onTimerTap() }
             } else if model.musicBesideNotch {
-                Cover(image: local.art, size: 20, radius: 5)
-                    .padding(.vertical, 5)
-                    .padding(.horizontal, 6)
+                // 16 pt with room on both sides (9 Dec 2026: at 20 pt it sat jammed against the notch's edge).
+                Cover(image: local.art, size: 16, radius: 4)
+                    .padding(.vertical, 7)
+                    .padding(.leading, 8)
+                    .padding(.trailing, 12)
                     .contentShape(Rectangle())
                     .onTapGesture { model.onMusicTap() }
             }
@@ -79,7 +81,8 @@ struct CompactTrailingView: View {
         } else if model.musicBesideNotch {
             PlayingBars(color: model.theme.accent)
                 .padding(.vertical, 8)
-                .padding(.horizontal, 6)
+                .padding(.leading, 12)
+                .padding(.trailing, 8)
                 .contentShape(Rectangle())
                 .onTapGesture { model.onMusicTap() }
         }

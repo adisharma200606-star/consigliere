@@ -1757,11 +1757,11 @@ final class Brain {
             if let path = UserDefaults.standard.string(forKey: "musicSnapshot") {
                 let steps: [(Double, String, () -> Void)] = [
                     (3, "-main.png", {}),
-                    (4, "-playlists.png", { [weak self] in
+                    (5, "-playlists.png", { [weak self] in
                         if wheel { self?.model.wheel.turn(2); self?.model.wheel.centre() } else { self?.model.music.show(.playlists) }
                     }),
-                    (6, "-inside.png", { [weak self] in if wheel { self?.model.wheel.centre() } else { self?.model.music.choose(0) } }),
-                    (10, "-later.png", { [weak self] in
+                    (7, "-inside.png", { [weak self] in if wheel { self?.model.wheel.centre() } else { self?.model.music.choose(0) } }),
+                    (11, "-later.png", { [weak self] in
                         // `-musicPlayTest YES`: also press the first song, to check playing end to end.
                         if UserDefaults.standard.bool(forKey: "musicPlayTest") && !wheel { self?.model.music.choose(1) }
                     })

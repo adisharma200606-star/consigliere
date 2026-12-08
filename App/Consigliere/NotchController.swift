@@ -193,6 +193,19 @@ final class NotchController {
             case 124 where self.model.screen == .wheel:   // right arrow: next song
                 self.model.wheel.next()
                 return nil
+            // The player's first page (only what is playing): Return or Space plays and pauses, ← → skip, ↓ opens the menu.
+            case 36, 76, 49 where self.model.screen == .music && self.model.music.page == .now:
+                self.model.music.playPause()
+                return nil
+            case 123 where self.model.screen == .music && self.model.music.page == .now:
+                self.model.music.previous()
+                return nil
+            case 124 where self.model.screen == .music && self.model.music.page == .now:
+                self.model.music.next()
+                return nil
+            case 125 where self.model.screen == .music && self.model.music.page == .now:
+                self.model.music.show(.recent)
+                return nil
             case 36, 76 where self.model.screen == .music:
                 self.model.music.chooseSelected()
                 return nil
@@ -202,8 +215,8 @@ final class NotchController {
             case 126 where self.model.screen == .music:   // up arrow
                 self.model.music.moveSelection(-1)
                 return nil
-            case 123 where self.model.screen == .music && self.model.music.query.isEmpty && !self.model.music.path.isEmpty:
-                self.model.music.back()   // left arrow, out of a playlist or artist
+            case 123 where self.model.screen == .music && self.model.music.query.isEmpty:
+                self.model.music.back()   // left arrow: out of a playlist or artist, or back to what is playing
                 return nil
             case 36, 76:  // Return, and the numeric-keypad Enter. On the jobs list it adds what was typed.
                 // On the timer's setting face (no timer running yet), Enter starts it.

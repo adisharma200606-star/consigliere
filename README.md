@@ -16,8 +16,8 @@ Type the name of a thing and it opens. Drop a link on the notch and it is saved.
 </div>
 
 <p align="center">
-  <img src="assets/demo.gif" width="880" alt="A 27-second walkthrough: double-tap Command, type yt, YouTube opens; double-tap Shift for the music player in the notch; the jobs list; the character waiting in the menu bar">
-  <br><sub>27 seconds, no sound. <a href="assets/demo.mp4">Full-quality MP4</a>. Names and music in it are made up.</sub>
+  <a href="assets/demo.mp4"><img src="assets/demo.gif" width="880" alt="A 36-second walkthrough: double-tap Command, type yt and the page opens while he says his line; double-tap Shift for the music player under the notch, pick a playlist and a song, and it shrinks to a cover and bars beside the notch; tick off a job; his head waits in the menu bar for the rest"></a>
+  <br><sub>36 seconds, no sound. <a href="assets/demo.mp4">1080p60 MP4</a>. Every name, song and job in it is made up.</sub>
 </p>
 
 ---
@@ -148,7 +148,7 @@ Left alone for 12 seconds he goes home; after 45 seconds he goes home regardless
 
 ### Music, diary, and the rest
 
-- **A Spotify player in the notch.** Double-tap Shift (or type `music`) and the notch opens into a player: the cover, your playlists, liked songs, artists and recent plays, and a search box that shows your own library instantly and Spotify's catalogue a moment later. Everything plays through the Spotify app by AppleScript, off the main thread, in about 0.3 s, which is faster than switching to Spotify. While music plays, a tiny cover and moving bars sit beside the closed notch. A second look, a click wheel, is one setting away (or type `ipod`).
+- **A Spotify player in the notch.** Double-tap Shift (or type `music`) and a narrow player drops out of the notch: the cover, the song, ♥ and the buttons, and under them Recent, Playlists, Liked, Albums, Artists and Search, each turning the same panel into that list. Search shows your own library instantly and Spotify's catalogue a moment later. Spotify itself stays hidden in the background. Everything plays through the Spotify app by AppleScript, off the main thread, in about 0.3 s, which is faster than switching to Spotify. While music plays, a tiny cover and moving bars sit beside the closed notch. A second look, a click wheel, is one setting away (or type `ipod`).
 - `play beabadoobee` resolves the name through the **Spotify Web API** (your own login, tokens in the Keychain) and plays it via AppleScript. `pause`, `next`, `louder`, `volume 30` work too. Apple Music searches the local library instead.
 - `diary long day, good one` appends a timestamped line to one Apple Note per day; at bedtime the day's jobs (done, skipped, owed) are written into the same note.
 - `180` rotates the built-in display upside down through a private macOS framework (see [below](#the-screen-would-not-turn)).
