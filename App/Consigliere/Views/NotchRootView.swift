@@ -20,9 +20,12 @@ struct NotchRootView: View {
             case .timer: TimerScreen(model: model)
             case .glance: GlanceScreen(model: model)
             case .jobs: JobsScreen(model: model)
+            case .music: MusicScreen(model: model, deck: model.music)
+            case .wheel: WheelScreen(model: model, menu: model.wheel)
             }
         }
-        .frame(width: NotchRootView.width, alignment: .leading)
+        .frame(width: model.screen == .music ? MusicScreen.width : model.screen == .wheel ? WheelScreen.width : NotchRootView.width,
+               alignment: .leading)
         .padding(.top, 6)
         .padding(.bottom, 4)
         .foregroundStyle(NotchTheme.text)
@@ -32,36 +35,71 @@ struct NotchRootView: View {
     }
 }
 
-/// Shown to the left of the closed notch while a timer runs: a small dot in the glow colour.
+/// Left of the closed notch: a small dot in the glow colour while a timer runs; otherwise, while music plays,
+/// the song's cover. A click opens the timer or the music player.
 struct CompactLeadingView: View {
     @ObservedObject var model: NotchModel
+    @ObservedObject private var local = SpotifyLocal.shared
 
     var body: some View {
         // His head used to sit here when a job was waiting; it is a menu bar item now (MenuBarHead).
-        HStack(spacing: 6) {
-            Rectangle()
-                .fill(model.theme.accent)
-                .frame(width: 2, height: 10)
-                .shadow(color: model.theme.accent, radius: 4)
-                .opacity(model.timerText == nil ? 0 : 1)
-                .contentShape(Rectangle())
-                .onTapGesture { model.onTimerTap() }
+        Group {
+            if model.timerText != nil {
+                Rectangle()
+                    .fill(model.theme.accent)
+                    .frame(width: 2, height: 10)
+                    .shadow(color: model.theme.accent, radius: 4)
+                    .padding(8)
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.onTimerTap() }
+            } else if model.musicBesideNotch {
+                Cover(image: local.art, size: 20, radius: 5)
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 6)
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.onMusicTap() }
+            }
         }
-        .padding(8)
     }
 }
 
-/// Shown to the right of the closed notch while a timer runs: the time left.
+/// Right of the closed notch: the time left on a timer, or small moving bars while music plays.
 struct CompactTrailingView: View {
     @ObservedObject var model: NotchModel
 
     var body: some View {
-        Text(model.timerText ?? "")
-            .font(model.theme.mono(12))
-            .monospacedDigit()
-            .foregroundStyle(NotchTheme.text)
-            .padding(.vertical, 6)
-            .contentShape(Rectangle())
-            .onTapGesture { model.onTimerTap() }
+        if let time = model.timerText {
+            Text(time)
+                .font(model.theme.mono(12))
+                .monospacedDigit()
+                .foregroundStyle(NotchTheme.text)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+                .onTapGesture { model.onTimerTap() }
+        } else if model.musicBesideNotch {
+            PlayingBars(color: model.theme.accent)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 6)
+                .contentShape(Rectangle())
+                .onTapGesture { model.onMusicTap() }
+        }
+    }
+}
+
+/// Four little bars going up and down, the sign that music is playing.
+struct PlayingBars: View {
+    let color: Color
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 12)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(0..<4, id: \.self) { i in
+                    let wave = (sin(t * 5.5 + Double(i) * 1.7) + 1) / 2
+                    Capsule().fill(color).frame(width: 3, height: 4 + 10 * wave)
+                }
+            }
+            .frame(height: 14, alignment: .bottom)
+        }
     }
 }

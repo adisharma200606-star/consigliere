@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" width="148" alt="Consigliere's icon: the MacBook notch as a fedora, two eyes in its shadow">
+
 # Consigliere
 
 **A notch-native Mac assistant: it lives in the MacBook notch and answers in an Italian accent.**
@@ -13,15 +15,10 @@ Type the name of a thing and it opens. Drop a link on the notch and it is saved.
 
 </div>
 
-```
-                      ╭──────────────────────────────────────────────╮
-                      │  yt▌                                         │
-                      │  ┃ 01  youtube  ················ brave / personal
-                      │    02  youtube music  ·········· brave / personal
-                      │    03  steam  ··························· app
-                      ╰──────────────────────────────────────────────╯
-                                   — it's done. don't ask how.
-```
+<p align="center">
+  <img src="assets/demo.gif" width="880" alt="A 27-second walkthrough: double-tap Command, type yt, YouTube opens; double-tap Shift for the music player in the notch; the jobs list; the character waiting in the menu bar">
+  <br><sub>27 seconds, no sound. <a href="assets/demo.mp4">Full-quality MP4</a>. Names and music in it are made up.</sub>
+</p>
 
 ---
 
@@ -151,10 +148,11 @@ Left alone for 12 seconds he goes home; after 45 seconds he goes home regardless
 
 ### Music, diary, and the rest
 
-- `play beabadoobee` resolves the artist through the **Spotify Web API** (client-credentials flow, keys in Keychain) and plays it via AppleScript. `pause`, `next`, `louder`, `volume 30` work too. Apple Music searches the local library instead.
+- **A Spotify player in the notch.** Double-tap Shift (or type `music`) and the notch opens into a player: the cover, your playlists, liked songs, artists and recent plays, and a search box that shows your own library instantly and Spotify's catalogue a moment later. Everything plays through the Spotify app by AppleScript, off the main thread, in about 0.3 s, which is faster than switching to Spotify. While music plays, a tiny cover and moving bars sit beside the closed notch. A second look, a click wheel, is one setting away (or type `ipod`).
+- `play beabadoobee` resolves the name through the **Spotify Web API** (your own login, tokens in the Keychain) and plays it via AppleScript. `pause`, `next`, `louder`, `volume 30` work too. Apple Music searches the local library instead.
 - `diary long day, good one` appends a timestamped line to one Apple Note per day; at bedtime the day's jobs (done, skipped, owed) are written into the same note.
 - `180` rotates the built-in display upside down through a private macOS framework (see [below](#the-screen-would-not-turn)).
-- A settings window with **Add the page I'm on**, an app picker, a three-slide tutorial, eight generated interface sounds and trackpad haptics.
+- A dark settings window in the notch's colours, pages down the side, everyday settings first and rare ones folded away; changes save themselves. **Add the page I'm on**, an app picker, a three-slide tutorial, eight generated interface sounds and trackpad haptics.
 
 ### Text replacement in Brave
 
@@ -352,7 +350,7 @@ git clone https://github.com/adisharma200606-star/consigliere.git ~/Code/consigl
 
 That builds a Release copy, signs it, installs it in `/Applications` and starts it. From a fresh Mac, [`DAY_ONE.md`](DAY_ONE.md) walks through every step, including Xcode's command-line tools. Run the same script again to update.
 
-Then press `⌥Space` and type `help`.
+Then double-tap `⌘` (or press `⌥Space`) and type `help`. The double tap needs Accessibility permission; it starts working the moment you allow it.
 
 To run the tests without a Mac UI:
 
@@ -361,7 +359,7 @@ node --test reference-js/*.test.js   # the specification
 swift test                           # the Swift brain against the golden fixtures
 ```
 
-Notes for anyone else running it: sites open in **Brave** with `personal` / `work` profiles (change the entries in settings), Ask needs your own Claude API key, and Spotify playback needs a free Spotify developer key. All keys go into the Keychain from the settings window.
+Notes for anyone else running it: sites open in **Brave** with `personal` / `work` profiles (change the entries in settings), Ask needs your own Ollama API key, and Spotify playback needs a free Spotify developer key. All keys go into the Keychain from the settings window.
 
 ---
 

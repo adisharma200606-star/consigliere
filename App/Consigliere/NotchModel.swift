@@ -15,6 +15,8 @@ final class NotchModel: ObservableObject {
         case timer      // the running timer, with Stop and more time
         case glance     // recent notes, or upcoming reminders
         case jobs       // today's jobs: a checklist you add to, tick and start right here
+        case music      // the Spotify player (9 December 2026)
+        case wheel      // the same player as a click-wheel player
     }
 
     /// One job on the checklist.
@@ -65,6 +67,12 @@ final class NotchModel: ObservableObject {
     }
 
     @Published var screen: Screen = .input
+    /// The music player's own model; the notch shows it when `screen` is `.music`.
+    let music = MusicDeck()
+    /// The click-wheel look of the same player, shown when `screen` is `.wheel`.
+    let wheel = WheelMenu()
+    /// True while Spotify plays and the small form beside the closed notch is wanted (`music.showBesideNotch`).
+    @Published var musicBesideNotch = false
     @Published var theme: NotchTheme
 
     // input
@@ -147,6 +155,7 @@ final class NotchModel: ObservableObject {
     var onTuningStep: (Int) -> Void = { _ in }
     var onCopyCommand: () -> Void = {}
     var onTimerTap: () -> Void = {}
+    var onMusicTap: () -> Void = {}
     var onStopTimer: () -> Void = {}
     var onAddTime: (Int) -> Void = { _ in }
     var onTimerSet: (Int) -> Void = { _ in }

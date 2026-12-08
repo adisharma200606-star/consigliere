@@ -45,7 +45,7 @@ targets:
         LSUIElement: true
         NSMicrophoneUsageDescription: "Consigliere listens while you hold the talk key, and while the tuner is open."
         NSSpeechRecognitionUsageDescription: "Consigliere turns what you say into the name of the thing to open. It happens on this Mac."
-        NSAppleEventsUsageDescription: "Consigliere asks your browser which page is in front so it can save it, and asks Notes to make a note."
+        NSAppleEventsUsageDescription: "Consigliere asks your browser which page is in front so it can save it, asks Notes to make a note, and tells Spotify what to play."
         NSRemindersUsageDescription: "Consigliere adds the reminders you type into the notch."
         NSRemindersFullAccessUsageDescription: "Consigliere adds the reminders you type into the notch."
     settings:
@@ -61,3 +61,5 @@ targets:
         ENABLE_HARDENED_RUNTIME: NO
         ENABLE_APP_SANDBOX: NO
         GENERATE_INFOPLIST_FILE: NO
+        # The logo (9 Dec 2026): the notch as a fedora. Drawn in assets/logo.svg; the sizes live in Assets.xcassets.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

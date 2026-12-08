@@ -38,7 +38,15 @@ final class SpotifyAuth {
     private var refreshing: Task<String?, Never>?
 
     var clientID: String { AskClient.Keychain.read(account: MusicPlayer.clientIDAccount) ?? "" }
-    var isLoggedIn: Bool { !(AskClient.Keychain.read(account: SpotifyAuth.refreshAccount) ?? "").isEmpty }
+    /// Read from the Keychain once and then remembered: the player asks on every redraw, and a Keychain read
+    /// each time was slow (and, from a differently signed test build, froze waiting for a password).
+    private var knownLoggedIn: Bool?
+    var isLoggedIn: Bool {
+        if let known = knownLoggedIn { return known }
+        let value = !(AskClient.Keychain.read(account: SpotifyAuth.refreshAccount) ?? "").isEmpty
+        knownLoggedIn = value
+        return value
+    }
 
     // MARK: Logging in
 
@@ -84,6 +92,7 @@ final class SpotifyAuth {
 
     func logOut() {
         AskClient.Keychain.write("", account: SpotifyAuth.refreshAccount)
+        knownLoggedIn = false
         accessToken = nil
         expiresAt = .distantPast
     }
@@ -133,6 +142,7 @@ final class SpotifyAuth {
         // Spotify sometimes hands out a new refresh token; the old one then stops working.
         if let refresh = tokens.refresh_token, !refresh.isEmpty {
             AskClient.Keychain.write(refresh, account: SpotifyAuth.refreshAccount)
+            knownLoggedIn = true
         }
     }
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#343a46"/>
+      <stop offset="1" stop-color="#16181d"/>
+    </linearGradient>
+    <linearGradient id="crown" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#050506"/>
+      <stop offset="0.55" stop-color="#121317"/>
+      <stop offset="1" stop-color="#050506"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe3a3"/>
+      <stop offset="0.55" stop-color="#f5b642"/>
+      <stop offset="1" stop-color="#f5b642" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="0.5" cy="0.15" r="0.75">
+      <stop offset="0" stop-color="#000" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101114"/>
+      <stop offset="1" stop-color="#050506"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <g clip-path="url(#tile)">
+    <!-- the notch, hanging from the top edge: the crown of the hat -->
+    <path d="M300 100 H724 V372 Q724 420 676 420 H348 Q300 420 300 372 Z" fill="url(#crown)"/>
+    <!-- the pinch in the crown -->
+    <path d="M512 160 Q500 230 512 300" stroke="#23262d" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <!-- hat band -->
+    <rect x="300" y="340" width="424" height="46" fill="#b3352c"/>
+    <rect x="300" y="340" width="424" height="8" fill="#d2483d"/>
+    <!-- shadow under the brim, soft -->
+    <ellipse cx="512" cy="520" rx="300" ry="150" fill="url(#shade)"/>
+    <!-- brim -->
+    <path d="M176 452 Q512 370 848 452 Q868 476 838 490 Q512 428 186 490 Q156 476 176 452 Z" fill="#050506"/>
+    <path d="M200 452 Q512 384 824 452" stroke="#2a2d35" stroke-width="5" fill="none"/>
+    <!-- the suit: shoulders, lapels, shirt and tie -->
+    <path d="M150 924 Q170 760 330 720 L512 800 L694 720 Q854 760 874 924 Z" fill="url(#suit)"/>
+    <path d="M300 724 L448 744 L500 924 L392 924 Z" fill="#1b1d22"/>
+    <path d="M724 724 L576 744 L524 924 L632 924 Z" fill="#1b1d22"/>
+    <path d="M448 744 L512 800 L576 744 L540 924 L484 924 Z" fill="#e9e5dc"/>
+    <path d="M512 800 L538 830 L524 924 L500 924 L486 830 Z" fill="#b3352c"/>
+    <path d="M494 790 L530 790 L512 812 Z" fill="#8e2a23"/>
+    <!-- the eyes, glinting in the shadow -->
+    <ellipse cx="420" cy="560" rx="70" ry="22" fill="url(#eye)"/>
+    <ellipse cx="604" cy="560" rx="70" ry="22" fill="url(#eye)"/>
+    <path d="M362 556 Q420 536 478 552 Q420 570 362 556 Z" fill="#ffd27a"/>
+    <path d="M546 552 Q604 536 662 556 Q604 570 546 552 Z" fill="#ffd27a"/>
+    <circle cx="430" cy="553" r="8" fill="#1a1209"/>
+    <circle cx="594" cy="553" r="8" fill="#1a1209"/>
+  </g>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4"/>
+</svg>

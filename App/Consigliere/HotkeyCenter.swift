@@ -94,10 +94,29 @@ final class KeyGestures {
     private var detector = TapDetector()
     private var monitors: [Any] = []
     private var holdTimer: Timer?
+    private var permissionWatch: Timer?
 
     func apply(on: Bool) {
         stop()
+        permissionWatch?.invalidate()
+        permissionWatch = nil
         guard on else { return }
+        // Why this watch: macOS decides once, when a global listener is set up, whether it may hear other apps'
+        // keys. Set up before Accessibility is allowed, it stays deaf for good, even after he allows it, so the
+        // taps did nothing until Consigliere was restarted (8 December 2026). Until the permission is there, look
+        // every two seconds; the moment it is, set the listeners up again so they can hear.
+        let trusted = AXIsProcessTrusted()
+        KeyGestures.writeLog(trusted ? "listening (Accessibility allowed)" : "waiting for Accessibility; listeners will restart when it is allowed")
+        if !trusted {
+            permissionWatch = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self = self, AXIsProcessTrusted() else { return }
+                    self.permissionWatch?.invalidate()
+                    self.permissionWatch = nil
+                    self.apply(on: true)
+                }
+            }
+        }
         let others: NSEvent.EventTypeMask = [.keyDown, .leftMouseDown, .rightMouseDown]
         // Global monitors see other apps; local ones see our own windows (the box, settings). Both are needed.
         let globalFlags = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
@@ -129,6 +148,19 @@ final class KeyGestures {
         guard !reportedMissingPermission else { return }
         reportedMissingPermission = true
         NSLog("Consigliere: tap shortcuts are off until Accessibility is allowed (System Settings → Privacy & Security → Accessibility)")
+    }
+
+    /// One line per change in ~/.consigliere/keys.log, so "the taps do nothing" has an answer. Never a key.
+    static func writeLog(_ text: String) {
+        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".consigliere/keys.log")
+        let line = "\(ISO8601DateFormatter().string(from: Date())) \(text)\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
     }
 
     private func stop() {
@@ -189,6 +221,7 @@ final class KeyGestures {
             KeyGestures.noteMissingPermission()
             return
         }
+        if case .double(let key) = event { KeyGestures.writeLog("double tap: \(key)") }
         switch event {
         case .double(.command): onDoubleCommand()
         case .double(.control): onDoubleControl()
@@ -266,6 +299,19 @@ final class TextReplacer {
         }
         reloadListIfStale()
         writeLog("on, permission granted")
+    }
+
+    /// One line per change in ~/.consigliere/keys.log, so "the taps do nothing" has an answer. Never a key.
+    static func writeLog(_ text: String) {
+        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".consigliere/keys.log")
+        let line = "\(ISO8601DateFormatter().string(from: Date())) \(text)\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
     }
 
     private func stop() {

@@ -112,7 +112,7 @@ final class SpotifyLocal: ObservableObject {
         if changedSong || now.artURL == nil { refresh() }
     }
 
-    /// Asks the app for everything at once. Fast (a few milliseconds) when Spotify is running; skipped when not,
+    /// Asks the app for everything at once. A few milliseconds when Spotify is running; skipped when it is not,
     /// so this never starts Spotify by itself.
     func refresh() {
         guard isRunning else { return }
@@ -124,23 +124,25 @@ final class SpotifyLocal: ObservableObject {
             return (name of t) & sep & (artist of t) & sep & (album of t) & sep & (id of t) & sep & (duration of t) & sep & (player position as text) & sep & (player state as text) & sep & (artwork url of t) & sep & (sound volume as text) & sep & (shuffling as text)
         end tell
         """
-        guard let answer = SpotifyLocal.runForString(script), answer != "stopped" else { return }
-        let parts = answer.components(separatedBy: "\u{1F}")
-        guard parts.count >= 10 else { return }
-        var next = NowPlaying()
-        next.title = parts[0]
-        next.artist = parts[1]
-        next.album = parts[2]
-        next.uri = parts[3]
-        next.durationMs = Int(parts[4]) ?? 0
-        next.position = Double(parts[5].replacingOccurrences(of: ",", with: ".")) ?? 0
-        next.at = Date()
-        next.playing = parts[6] == "playing"
-        next.artURL = parts[7].isEmpty ? nil : parts[7]
-        next.volume = Int(parts[8]) ?? now.volume
-        next.shuffling = parts[9] == "true"
-        now = next
-        loadArt(next.artURL)
+        Task {
+            guard let answer = await SpotifyLocal.script(script), answer != "stopped" else { return }
+            let parts = answer.components(separatedBy: "\u{1F}")
+            guard parts.count >= 10 else { return }
+            var next = NowPlaying()
+            next.title = parts[0]
+            next.artist = parts[1]
+            next.album = parts[2]
+            next.uri = parts[3]
+            next.durationMs = Int(parts[4]) ?? 0
+            next.position = Double(parts[5].replacingOccurrences(of: ",", with: ".")) ?? 0
+            next.at = Date()
+            next.playing = parts[6] == "playing"
+            next.artURL = parts[7].isEmpty ? nil : parts[7]
+            next.volume = Int(parts[8]) ?? now.volume
+            next.shuffling = parts[9] == "true"
+            now = next
+            loadArt(next.artURL)
+        }
     }
 
     private func loadArt(_ address: String?) {
@@ -164,34 +166,39 @@ final class SpotifyLocal: ObservableObject {
 
     // MARK: Buttons
 
-    func playPause() { run("playpause"); bump { $0.position = $0.positionNow(); $0.playing.toggle() } }
-    func next() { run("next track") }
-    /// Like an iPod: back to the start of the song, or to the one before if it has only just begun.
+    // Each button changes what the screen shows at once ("bump") and sends the order in the background, so the
+    // panel never waits for Spotify. Spotify's own announcement then confirms it a moment later.
+    func playPause() { send("playpause"); bump { $0.position = $0.positionNow(); $0.playing.toggle() } }
+    func next() { send("next track") }
+    /// Back to the start of the song, or to the one before if it has only just begun.
     func previous() {
-        if now.positionNow() > 3 { seek(to: 0) } else { run("previous track") }
+        if now.positionNow() > 3 { seek(to: 0) } else { send("previous track") }
     }
     func setVolume(_ level: Int) {
         let v = max(0, min(100, level))
-        run("set sound volume to \(v)")
+        send("set sound volume to \(v)")
         bump { $0.volume = v }
     }
     func seek(to seconds: Double) {
-        run("set player position to \(Int(seconds))")
+        send("set player position to \(Int(seconds))")
         bump { $0.position = seconds }
     }
     func toggleShuffle() {
-        run("set shuffling to not shuffling")
+        send("set shuffling to not shuffling")
         bump { $0.shuffling.toggle() }
     }
 
-    /// A song inside the playlist or album it belongs to, straight through the app. False if the app refused.
-    func play(track: String, in context: String?) -> Bool {
+    /// Plays `track` inside `context` (a playlist, album, or his Liked Songs), straight through the app.
+    /// `track` may itself be a playlist, album or artist address: the app then plays it from the top.
+    /// Measured on Adi's Mac (9 Dec 2026): about 0.3 seconds, with no internet involved. False if it refused.
+    func play(track: String, in context: String?) async -> Bool {
         var line = "play track \"\(SpotifyLocal.escaped(track))\""
         if let context = context { line += " in context \"\(SpotifyLocal.escaped(context))\"" }
-        return run(line)
+        let ok = await run(line)
+        if ok { bump { $0.playing = true } }
+        return ok
     }
 
-    /// Shows the change at once instead of waiting for Spotify's announcement, so the iPod feels instant.
     private func bump(_ change: (inout NowPlaying) -> Void) {
         var next = now
         change(&next)
@@ -199,26 +206,87 @@ final class SpotifyLocal: ObservableObject {
         now = next
     }
 
-    // MARK: AppleScript
+    // MARK: Permission to control Spotify
 
-    @discardableResult
-    private func run(_ line: String) -> Bool {
-        guard isRunning else { return false }
-        return SpotifyLocal.runForString("tell application \"Spotify\" to \(line)") != nil
+    /// Why Spotify cannot be controlled right now, in words for the screen. Nil when all is well.
+    @Published private(set) var problem: String?
+
+    /// macOS asks "Consigliere wants to control Spotify" the first time. Asked here, at launch, rather than
+    /// in the middle of a script: a script waiting on that question used to time out after four seconds, which
+    /// is how "play slipknot" once failed with "AppleEvent timed out" (3 Dec 2026).
+    func askPermission() {
+        Task {
+            guard await ensureRunning() else { return }
+            let status = await Task.detached { SpotifyLocal.automationStatus(ask: true) }.value
+            SpotifyLog.write("permission to control Spotify: \(status == 0 ? "allowed" : "not allowed (\(status))")")
+            problem = status == -1743 ? SpotifyLocal.blockedText : nil
+        }
     }
 
-    /// Runs a script with a four-second limit, so a busy Spotify can never freeze Consigliere for long.
-    static func runForString(_ source: String) -> String? {
-        var error: NSDictionary?
-        let result = NSAppleScript(source: "with timeout of 4 seconds\n\(source)\nend timeout")?.executeAndReturnError(&error)
-        if let error = error {
-            NSLog("Consigliere: Spotify script failed: \(error)")
-            return nil
+    static let blockedText = "Allow Consigliere to control Spotify: System Settings → Privacy & Security → Automation"
+
+    /// 0 = allowed; -1743 = he said no; -1744 = not asked yet; -600 = Spotify not running.
+    nonisolated static func automationStatus(ask: Bool) -> OSStatus {
+        var target = AEAddressDesc()
+        let id = "com.spotify.client"
+        let made = id.withCString { AECreateDesc(typeApplicationBundleID, $0, id.utf8.count, &target) }
+        guard made == noErr else { return OSStatus(made) }
+        defer { AEDisposeDesc(&target) }
+        return AEDeterminePermissionToAutomateTarget(&target, typeWildCard, typeWildCard, ask)
+    }
+
+    // MARK: AppleScript, off the main thread
+
+    private func send(_ line: String) { Task { await run(line) } }
+
+    @discardableResult
+    private func run(_ line: String) async -> Bool {
+        guard isRunning else { return false }
+        return await SpotifyLocal.script("tell application \"Spotify\" to \(line)") != nil
+    }
+
+    /// Every script runs on this one queue, in order, never on the main thread: a slow Spotify can make the
+    /// music wait, but never the notch. Four seconds at most each.
+    private static let queue = DispatchQueue(label: "consigliere.spotify-scripts", qos: .userInitiated)
+
+    static func script(_ source: String) async -> String? {
+        let answer: (String?, Int?) = await withCheckedContinuation { done in
+            queue.async {
+                var error: NSDictionary?
+                let result = NSAppleScript(source: "with timeout of 4 seconds\n\(source)\nend timeout")?.executeAndReturnError(&error)
+                if let error = error {
+                    NSLog("Consigliere: Spotify script failed: \(error)")
+                    done.resume(returning: (nil, error[NSAppleScript.errorNumber] as? Int))
+                } else {
+                    done.resume(returning: (result?.stringValue ?? "", nil))
+                }
+            }
         }
-        return result?.stringValue ?? ""
+        if let code = answer.1 {
+            SpotifyLog.write("Spotify script failed (\(code)): \(source.prefix(120))")
+            if code == -1743 { SpotifyLocal.shared.problem = blockedText }
+        } else if SpotifyLocal.shared.problem != nil {
+            SpotifyLocal.shared.problem = nil
+        }
+        return answer.0
     }
 
     static func escaped(_ text: String) -> String {
         return text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+    }
+}
+
+/// ~/.consigliere/music.log: one line per thing worth knowing when music misbehaves. Never a token.
+enum SpotifyLog {
+    static func write(_ text: String) {
+        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".consigliere/music.log")
+        let line = "\(ISO8601DateFormatter().string(from: Date())) \(text)\n"
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
     }
 }

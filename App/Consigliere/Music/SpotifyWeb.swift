@@ -124,9 +124,11 @@ enum SpotifyWeb {
 
     // MARK: His library
 
-    static func myName() async throws -> String {
+    /// His name to show, and his Spotify user id: the id names his Liked Songs to the app
+    /// ("spotify:user:<id>:collection"), which is how a liked song plays on into his other likes.
+    static func me() async throws -> (name: String, id: String) {
         let me = try await get(Me.self, "/me")
-        return me.display_name ?? me.id
+        return (me.display_name ?? me.id, me.id)
     }
 
     /// The last 50 things played, newest first, each song once. A song keeps the playlist or album it was
@@ -162,7 +164,15 @@ enum SpotifyWeb {
     // MARK: Inside one thing
 
     static func tracks(ofPlaylist uri: String) async throws -> [LibraryItem] {
-        let rows = try await pages(PlaylistRow.self, "/playlists/\(id(uri))/tracks", query: ["limit": "100"], pages: 5)
+        // Spotify renamed this list from /tracks to /items in 2026 and limits the old name for new apps;
+        // the new one is asked first, the old one only if it is refused.
+        let rows: [PlaylistRow]
+        do {
+            rows = try await pages(PlaylistRow.self, "/playlists/\(id(uri))/items", query: ["limit": "100"], pages: 5)
+        } catch {
+            SpotifyLog.write("playlist items refused (\(error)); trying /tracks")
+            rows = try await pages(PlaylistRow.self, "/playlists/\(id(uri))/tracks", query: ["limit": "100"], pages: 5)
+        }
         return rows.compactMap { row in (row.track ?? row.item).flatMap { item($0, context: uri) } }
     }
 
@@ -231,9 +241,9 @@ enum SpotifyWeb {
         }
     }
 
-    /// Adds a song to Liked Songs.
-    static func like(_ uri: String) async throws {
-        _ = try await request("PUT", "/me/tracks", query: ["ids": id(uri)])
+    /// Adds a song to Liked Songs, or takes it out.
+    static func like(_ uri: String, _ on: Bool = true) async throws {
+        _ = try await request(on ? "PUT" : "DELETE", "/me/tracks", query: ["ids": id(uri)])
     }
 }
 

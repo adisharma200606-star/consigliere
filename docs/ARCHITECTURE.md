@@ -78,7 +78,8 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Music/SpotifyWeb.swift` | Spotify's Web API as him: recently played, playlists, liked songs, artists, what is inside a playlist/album/artist, search, and play (Premium). Turns answers into `LibraryItem`s. |
 | `Music/SpotifyLocal.swift` | The Spotify app on this Mac: starts it hidden, the buttons by AppleScript (with a 4 s limit), and Now Playing from Spotify's PlaybackStateChanged announcements plus covers. |
 | `Music/SpotifyLibrary.swift` | His library cached in `~/.consigliere/spotify-library.json`, refreshed in the background. `SpotifyPlayer` is the one place deciding how to play something (app first for a song in its context, Web API for whole things and Liked Songs). |
-| `IPod/IPodModel.swift`, `IPodView.swift`, `IPodWindow.swift` | The floating iPod: the screen stack and what each control does; the drawing (body, split-screen cover, Now Playing, click wheel); the borderless floating window with keyboard and trackpad. |
+| `Music/MusicDeck.swift`, `Views/MusicScreen.swift` | The music player in the notch (design A, 9 Dec 2026): tabs, going inside playlists and artists, search (own library first, then Spotify), the keys; and its drawing. `NotchModel.screen == .music`. |
+| `Music/WheelMenu.swift`, `Views/WheelScreen.swift` | The same player as a click-wheel player (design E): the menu stack, the wheel (drag, trackpad via `NotchController`'s scroll monitor, arrow keys) and its drawing. `NotchModel.screen == .wheel`. |
 | `CaptureWriter.swift` | Makes the note (AppleScript, keeping its id) or the reminder (EventKit); reads upcoming reminders and ticks them off; reopens a note by id; appends to the day's diary note. |
 | `ScreenRotator.swift` | `one eighty`: picks the screen (laptop when the lid is open, else main), asks `RotationBridge` to rotate it one way at a time, checks with `CGDisplayRotation` that it really turned before trying the next way, handles mirroring, and writes `~/.consigliere/flip.log`. |
 | `AppIndex.swift` | Finds installed apps so any of them opens by name. |
@@ -90,7 +91,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Character/MenuBarHead.swift` | His head as a real menu bar item while a job is active, animated, click for the jobs list. A menu bar item gets its own slot, so it never covers other apps' icons. |
 | `FocusFilter.swift` | A Focus filter (AppIntents) that keeps him in the notch during the Focus modes Adi picks. |
 | `MusicPlayer.swift` | "play beabadoobee": Spotify's search (with a free key) or Apple Music's library, then AppleScript to play. Pause, next, volume. |
-| `SettingsWindow.swift` | The settings window: things, voice and sound, Ask, hotkeys and files. |
+| `SettingsWindow.swift` | The settings window: a dark sidebar of pages (General, Things, Music, Jobs, Voice and sound, Ask, Advanced) built from small `Card`, `Row` and `More` pieces. `SettingsState` saves every change through the Brain half a second after it is made. |
 | `Resources/` | `lines.json` (copied from `defaults/` by `scripts/sync_app_resources.py`), `sounds/*.wav` (made by `scripts/make_sounds.py`), `fonts/` (IBM Plex Mono) and `textures/grain.png`. Xcode flattens all of these into the top of the app's Resources folder. |
 
 ## Why an existing config.json needs a migration

@@ -447,18 +447,28 @@ public struct MusicConfig: Codable, Equatable {
     /// Start Spotify hidden when Consigliere starts, so playing never waits for it to launch (6 Dec 2026: a cold
     /// launch was why "play slipknot" timed out). It costs some memory; Adi chose that for speed.
     public var startSpotifyHidden: Bool
+    /// While music plays, a tiny cover left of the closed notch and moving bars right of it; a click opens the
+    /// player (9 Dec 2026, design A). Off if they ever crowd the menu bar.
+    public var showBesideNotch: Bool
+    /// Which look "music" and double-tap Shift open: "panel" (cover and library side by side) or "wheel"
+    /// (the click-wheel player). "ipod" always opens the wheel.
+    public var look: String
 
-    public init(player: String = "spotify", startSpotifyHidden: Bool = true) {
+    public init(player: String = "spotify", startSpotifyHidden: Bool = true, showBesideNotch: Bool = true, look: String = "panel") {
         self.player = player
         self.startSpotifyHidden = startSpotifyHidden
+        self.showBesideNotch = showBesideNotch
+        self.look = look
     }
 
-    private enum CodingKeys: String, CodingKey { case player, startSpotifyHidden }
+    private enum CodingKeys: String, CodingKey { case player, startSpotifyHidden, showBesideNotch, look }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         player = try c.decodeIfPresent(String.self, forKey: .player) ?? MusicConfig().player
         startSpotifyHidden = try c.decodeIfPresent(Bool.self, forKey: .startSpotifyHidden) ?? MusicConfig().startSpotifyHidden
+        showBesideNotch = try c.decodeIfPresent(Bool.self, forKey: .showBesideNotch) ?? MusicConfig().showBesideNotch
+        look = try c.decodeIfPresent(String.self, forKey: .look) ?? MusicConfig().look
     }
 }
 

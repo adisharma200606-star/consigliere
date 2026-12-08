@@ -11,6 +11,7 @@ final class NotchController {
     private let model: NotchModel
     private let notch: DynamicNotch<NotchRootView, CompactLeadingView, CompactTrailingView>
     private var keyMonitor: Any?
+    private var scrollMonitor: Any?
     private var clickMonitor: Any?
 
     private(set) var isOpen = false
@@ -92,7 +93,7 @@ final class NotchController {
         let screen = NotchController.preferredScreen
         // The small timer beside the notch only exists on a screen with a notch (for example, not while the
         // screen is flipped upside down). His head no longer lives here: it is a menu bar item (MenuBarHead).
-        let showCompact = model.timerText != nil && screen.consigliereNotchFrame != nil
+        let showCompact = (model.timerText != nil || model.musicBesideNotch) && screen.consigliereNotchFrame != nil
         Task {
             if showCompact {
                 await notch.compact(on: screen)
@@ -110,7 +111,7 @@ final class NotchController {
     /// Whether the closed notch should be showing something beside it right now (a timer).
     private var closedShouldShow: Bool {
         let screen = NotchController.preferredScreen
-        return model.timerText != nil && screen.consigliereNotchFrame != nil
+        return (model.timerText != nil || model.musicBesideNotch) && screen.consigliereNotchFrame != nil
     }
 
     /// Makes sure what should be beside the closed notch is really on the screen.
@@ -177,6 +178,33 @@ final class NotchController {
             case 53:    // Escape
                 self.onDismiss()
                 return nil
+            case 36, 76, 49 where self.model.screen == .wheel:   // Return, Enter or Space: the centre button
+                self.model.wheel.centre()
+                return nil
+            case 125 where self.model.screen == .wheel:   // down arrow: one click clockwise
+                self.model.wheel.turn(1)
+                return nil
+            case 126 where self.model.screen == .wheel:   // up arrow
+                self.model.wheel.turn(-1)
+                return nil
+            case 123, 51 where self.model.screen == .wheel:   // left arrow or Delete: MENU
+                self.model.wheel.menu()
+                return nil
+            case 124 where self.model.screen == .wheel:   // right arrow: next song
+                self.model.wheel.next()
+                return nil
+            case 36, 76 where self.model.screen == .music:
+                self.model.music.chooseSelected()
+                return nil
+            case 125 where self.model.screen == .music:   // down arrow
+                self.model.music.moveSelection(1)
+                return nil
+            case 126 where self.model.screen == .music:   // up arrow
+                self.model.music.moveSelection(-1)
+                return nil
+            case 123 where self.model.screen == .music && self.model.music.query.isEmpty && !self.model.music.path.isEmpty:
+                self.model.music.back()   // left arrow, out of a playlist or artist
+                return nil
             case 36, 76:  // Return, and the numeric-keypad Enter. On the jobs list it adds what was typed.
                 // On the timer's setting face (no timer running yet), Enter starts it.
                 let settingTimer = self.model.screen == .timer && self.model.timerText == nil
@@ -202,6 +230,13 @@ final class NotchController {
             default:
                 return event
             }
+        }
+        // The trackpad over the click-wheel player turns the wheel: two fingers down is clockwise.
+        scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            guard let self = self, self.isOpen, self.model.screen == .wheel else { return event }
+            let amount = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 12
+            self.model.wheel.rotate(-amount * 0.9)
+            return nil
         }
         // A click anywhere outside our own windows. Global monitors only ever see other apps' events.
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import ApplicationServices
 import UniformTypeIdentifiers
 import ConsigliereCore
@@ -10,14 +11,28 @@ import SwiftUI
 @MainActor
 final class SettingsWindow {
     private var window: NSWindow?
+    private(set) var state: SettingsState?
+
+    /// For checking a build: saves a picture of the window.
+    func snapshot(to path: String) {
+        guard let view = window?.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+    }
 
     func show(brain: Brain) {
         if window == nil {
-            let host = NSHostingController(rootView: SettingsView(state: SettingsState(brain: brain)))
+            let state = SettingsState(brain: brain)
+            self.state = state
+            let host = NSHostingController(rootView: SettingsView(state: state))
             let window = NSWindow(contentViewController: host)
             window.title = "Consigliere"
-            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            window.setContentSize(NSSize(width: 720, height: 520))
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.appearance = NSAppearance(named: .darkAqua)
+            window.backgroundColor = NSColor(red: 0.05, green: 0.055, blue: 0.07, alpha: 1)
+            window.setContentSize(NSSize(width: 860, height: 600))
             window.isReleasedWhenClosed = false
             window.center()
             self.window = window
@@ -28,9 +43,13 @@ final class SettingsWindow {
     }
 }
 
-/// A working copy of the config. "Save" writes it back through the Brain, which re-applies everything.
+/// A working copy of the config. Every change is written back through the Brain (which re-applies everything)
+/// half a second after the last one, so dragging a slider saves once, not on every step.
 @MainActor
 final class SettingsState: ObservableObject {
+    private var saving: [AnyCancellable] = []
+    var accent: Color { NotchTheme(config.theme).accent }
+
     let brain: Brain
     @Published var config: Config
     @Published var selection: String? = nil
@@ -38,6 +57,7 @@ final class SettingsState: ObservableObject {
     @Published var spotifyID: String = ""
     @Published var spotifySecret: String = ""
     @Published var note: String = ""
+    @Published var page: SettingsPage = .general
 
     init(brain: Brain) {
         self.brain = brain
@@ -45,6 +65,24 @@ final class SettingsState: ObservableObject {
         self.apiKey = AskClient.Keychain.read() ?? ""
         self.spotifyID = AskClient.Keychain.read(account: MusicPlayer.clientIDAccount) ?? ""
         self.spotifySecret = AskClient.Keychain.read(account: MusicPlayer.clientSecretAccount) ?? ""
+        saving = [
+            $config.dropFirst().debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+                .sink { [weak self] config in self?.brain.update(config); self?.saidSaved() },
+            $apiKey.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
+                .sink { [weak self] key in AskClient.Keychain.write(key); self?.saidSaved() },
+            // Pasted keys often bring a space or a line break along; Spotify then rejects them.
+            $spotifyID.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
+                .sink { [weak self] id in AskClient.Keychain.write(id.filter { !$0.isWhitespace }, account: MusicPlayer.clientIDAccount); self?.saidSaved() },
+            $spotifySecret.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
+                .sink { [weak self] secret in AskClient.Keychain.write(secret.filter { !$0.isWhitespace }, account: MusicPlayer.clientSecretAccount); self?.saidSaved() }
+        ]
+    }
+
+    private var noteTask: Task<Void, Never>?
+    private func saidSaved() {
+        note = "saved"
+        noteTask?.cancel()
+        noteTask = Task { try? await Task.sleep(nanoseconds: 1_500_000_000); if !Task.isCancelled { note = "" } }
     }
 
     var selectedIndex: Int? {
@@ -117,83 +155,478 @@ final class SettingsState: ObservableObject {
         return nil
     }
 
-    func save() {
-        AskClient.Keychain.write(apiKey)
-        // Pasted keys often bring a space or a line break along; Spotify then rejects them.
-        AskClient.Keychain.write(spotifyID.filter { !$0.isWhitespace }, account: MusicPlayer.clientIDAccount)
-        AskClient.Keychain.write(spotifySecret.filter { !$0.isWhitespace }, account: MusicPlayer.clientSecretAccount)
-        brain.update(config)
-        note = "Saved."
+}
+
+// MARK: - The window's layout
+
+/// The pages down the side. Everyday things first; what is set once and forgotten lives under Advanced.
+enum SettingsPage: String, CaseIterable, Identifiable {
+    case general = "General", things = "Things", music = "Music", jobs = "Jobs", voice = "Voice and sound", ask = "Ask", advanced = "Advanced"
+    var id: String { rawValue }
+    var symbol: String {
+        switch self {
+        case .general: return "switch.2"
+        case .things: return "square.grid.2x2"
+        case .music: return "music.note"
+        case .jobs: return "checklist"
+        case .voice: return "waveform"
+        case .ask: return "sparkles"
+        case .advanced: return "slider.horizontal.3"
+        }
     }
 }
 
+/// Redesigned on 9 December 2026 (Adi: plain, hard to find things in, too many options): a dark window in the
+/// notch's colours, pages down the side, the everyday settings first, the rare ones folded away under "More".
+/// Changes save themselves a moment after they are made, so there is no Save button to forget.
 struct SettingsView: View {
     @ObservedObject var state: SettingsState
+    private var page: SettingsPage { state.page }
 
     var body: some View {
-        TabView {
-            ThingsTab(state: state).tabItem { Text("Things") }
-            VoiceTab(state: state).tabItem { Text("Voice and sound") }
-            AskTab(state: state).tabItem { Text("Ask") }
-            JobsTab(state: state).tabItem { Text("Jobs and music") }
-            KeysTab(state: state).tabItem { Text("Hotkeys and files") }
-        }
-        .padding(16)
-        .safeAreaInset(edge: .bottom) {
-            HStack {
-                Button {
-                    state.brain.showTutorial()
-                } label: {
-                    Image(systemName: "questionmark")
-                        .font(.system(size: 13, weight: .semibold))
-                        .frame(width: 22, height: 22)
+        HStack(spacing: 0) {
+            sidebar
+            Rectangle().fill(Color.white.opacity(0.06)).frame(width: 1)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(page.rawValue).font(.system(size: 24, weight: .bold)).foregroundStyle(NotchTheme.text)
+                    content
                 }
-                .buttonStyle(.bordered)
-                .clipShape(Circle())
-                .help("How Consigliere works")
-                Text(state.note).foregroundStyle(.secondary)
-                Spacer()
-                Button("Save") { state.save() }
-                    .keyboardShortcut("s", modifiers: .command)
+                .padding(28)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 12)
+        }
+        .ignoresSafeArea()
+        .background(Color(red: 0.05, green: 0.055, blue: 0.07))
+        .preferredColorScheme(.dark)
+        .tint(state.accent)
+        .frame(minWidth: 820, minHeight: 560)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 36, height: 36)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Consigliere").font(.system(size: 15, weight: .bold)).foregroundStyle(NotchTheme.text)
+                    Text(state.note.isEmpty ? "at your service" : state.note).font(.system(size: 11)).foregroundStyle(NotchTheme.secondary)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 18)
+            ForEach(SettingsPage.allCases) { item in
+                let on = item == page
+                Button { state.page = item } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: item.symbol).frame(width: 18)
+                        Text(item.rawValue)
+                        Spacer()
+                    }
+                    .font(.system(size: 13, weight: on ? .semibold : .regular))
+                    .foregroundStyle(on ? Color.black : NotchTheme.text.opacity(0.85))
+                    .padding(.horizontal, 10)
+                    .frame(height: 30)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(on ? NotchTheme.text : Color.clear))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer()
+            Button { state.brain.showTutorial() } label: {
+                Label("How it works", systemImage: "questionmark.circle").font(.system(size: 12)).foregroundStyle(NotchTheme.secondary)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 10)
+        }
+        .padding(.top, 44)
+        .padding(.bottom, 20)
+        .padding(.horizontal, 10)
+        .frame(width: 200)
+        .background(Color.white.opacity(0.025))
+    }
+
+    @ViewBuilder private var content: some View {
+        switch page {
+        case .general: GeneralPage(state: state)
+        case .things: ThingsPage(state: state)
+        case .music: MusicPage(state: state)
+        case .jobs: JobsPage(state: state)
+        case .voice: VoicePage(state: state)
+        case .ask: AskPage(state: state)
+        case .advanced: AdvancedPage(state: state)
         }
     }
 }
 
-// MARK: Things
+// MARK: - Pieces every page uses
 
-private struct ThingsTab: View {
+/// A rounded panel with a small heading, holding rows.
+private struct Card<Content: View>: View {
+    let title: String
+    var footnote: String? = nil
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased()).font(.system(size: 10.5, weight: .semibold)).kerning(1).foregroundStyle(NotchTheme.secondary)
+            VStack(alignment: .leading, spacing: 12) { content }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.045)))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white.opacity(0.06)))
+            if let footnote = footnote {
+                Text(footnote).font(.system(size: 11)).foregroundStyle(NotchTheme.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// One setting: what it is (and a line saying more, if needed) on the left, its control on the right.
+private struct Row<Control: View>: View {
+    let title: String
+    var detail: String? = nil
+    @ViewBuilder let control: Control
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 13)).foregroundStyle(NotchTheme.text)
+                if let detail = detail {
+                    Text(detail).font(.system(size: 11)).foregroundStyle(NotchTheme.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 12)
+            control
+        }
+    }
+}
+
+private struct ToggleRow: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var on: Bool
+    var body: some View {
+        Row(title: title, detail: detail) { Toggle("", isOn: $on).toggleStyle(.switch).labelsHidden() }
+    }
+}
+
+/// The rarely needed settings of a page, folded away until opened.
+private struct More<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).rotationEffect(.degrees(open ? 90 : 0))
+                    Text(title).font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(NotchTheme.secondary)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if open {
+                VStack(alignment: .leading, spacing: 12) { content }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.03)))
+            }
+        }
+    }
+}
+
+private struct FieldRow: View {
+    let title: String
+    var detail: String? = nil
+    var placeholder = ""
+    @Binding var text: String
+    var width: CGFloat = 220
+    var body: some View {
+        Row(title: title, detail: detail) { TextField(placeholder, text: $text).textFieldStyle(.roundedBorder).frame(width: width) }
+    }
+}
+
+private struct NumberRow: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var value: Double
+    var body: some View {
+        Row(title: title, detail: detail) { TextField("", value: $value, format: .number).textFieldStyle(.roundedBorder).frame(width: 90) }
+    }
+}
+
+private struct IntRow: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var value: Int
+    var body: some View {
+        Row(title: title, detail: detail) { TextField("", value: $value, format: .number).textFieldStyle(.roundedBorder).frame(width: 90) }
+    }
+}
+
+// MARK: - General
+
+private struct GeneralPage: View {
+    @ObservedObject var state: SettingsState
+    @State private var trusted = AXIsProcessTrusted()
+    private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Card(title: "Shortcuts") {
+                ToggleRow(title: "Tap shortcuts", on: $state.config.hotkeys.gestures)
+                if state.config.hotkeys.gestures {
+                    HStack(spacing: 8) {
+                        Circle().fill(trusted ? Color.green : Color.orange).frame(width: 8, height: 8)
+                        Text(trusted ? "Listening." : "Off until Accessibility is allowed (without it, ⌘C then ⌘V would look like a double tap).")
+                            .font(.system(size: 12)).foregroundStyle(trusted ? NotchTheme.secondary : Color.orange)
+                        Spacer()
+                        if !trusted { Button("Allow…") { TextReplacer.openAccessibilitySettings() } }
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        shortcut("⌘ ⌘", "open the box")
+                        shortcut("⇧ ⇧", "open the music player")
+                        shortcut("⌃ ⌃", "save the page in front")
+                        shortcut("hold right ⌥", "talk; let go when done")
+                        shortcut(TutorialWindow.symbols(state.config.hotkeys.openBox), "also opens the box, always (no permission needed)")
+                    }
+                }
+            }
+            Card(title: "Everyday") {
+                ToggleRow(title: "He speaks", detail: "A short line in his voice after you do something.", on: $state.config.speak)
+                ToggleRow(title: "Interface sounds", on: $state.config.feedback.sounds)
+                Row(title: "Open web pages in") {
+                    Picker("", selection: $state.config.browser) {
+                        Text("Search").tag(Config.searchBrowser)
+                        Text("Brave").tag(Config.braveBrowser)
+                    }
+                    .labelsHidden().frame(width: 160)
+                }
+                ToggleRow(title: "Text replacements in Brave", detail: "Your Text Replacements from System Settings, working in Brave too. Needs Accessibility.",
+                          on: $state.config.textReplacement.on)
+                ToggleRow(title: "Every app on this Mac opens by name", on: $state.config.includeInstalledApps)
+            }
+        }
+        .onReceive(timer) { _ in trusted = AXIsProcessTrusted() }
+    }
+
+    private func shortcut(_ keys: String, _ what: String) -> some View {
+        HStack(spacing: 12) {
+            Text(keys).font(.system(size: 12, weight: .semibold, design: .monospaced)).foregroundStyle(NotchTheme.text)
+                .padding(.horizontal, 8).frame(minWidth: 110, alignment: .leading).frame(height: 24)
+                .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.07)))
+            Text(what).font(.system(size: 12)).foregroundStyle(NotchTheme.secondary)
+        }
+    }
+}
+
+// MARK: - Things
+
+private struct ThingsPage: View {
     @ObservedObject var state: SettingsState
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                List(state.config.catalog, id: \.name, selection: $state.selection) { entry in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(entry.shownName)
-                        Text(entry.keys.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Everything the box opens by name. Pick one to change it.").font(.system(size: 12)).foregroundStyle(NotchTheme.secondary)
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    List(state.config.catalog, id: \.name, selection: $state.selection) { entry in
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(entry.shownName)
+                            Text(entry.keys.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.045)))
+                    .frame(height: 360)
+                    HStack {
+                        Menu("Add") {
+                            Button("The page I'm on") { state.addFrontPage() }
+                            Button("A web page") { state.addEntry() }
+                            Button("An app…") { state.addApp() }
+                        }
+                        .frame(width: 80)
+                        Spacer()
+                        Button("Delete") { state.deleteSelected() }.disabled(state.selectedIndex == nil)
                     }
                 }
-                HStack {
-                    Button("Add a page") { state.addEntry() }
-                    Button("Add an app") { state.addApp() }
-                    Spacer()
-                    Button("Delete") { state.deleteSelected() }.disabled(state.selectedIndex == nil)
-                }
-                Button("Add the page I'm on") { state.addFrontPage() }
-                Toggle("Every app on this Mac opens by name too", isOn: $state.config.includeInstalledApps)
-                    .font(.caption)
-            }
-            .frame(width: 270)
+                .frame(width: 250)
 
-            if let index = state.selectedIndex {
-                EntryForm(entry: $state.config.catalog[index], selection: $state.selection, clash: state.clash(for: state.config.catalog[index]))
-            } else {
-                Text("Pick a thing on the left, or add one.")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let index = state.selectedIndex {
+                    EntryForm(entry: $state.config.catalog[index], selection: $state.selection, clash: state.clash(for: state.config.catalog[index]))
+                        .padding(14)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.045)))
+                } else {
+                    Text("Pick a thing on the left, or add one.")
+                        .foregroundStyle(NotchTheme.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 200)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Music
+
+private struct MusicPage: View {
+    @ObservedObject var state: SettingsState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Card(title: "Player") {
+                Row(title: "Music plays in") {
+                    Picker("", selection: $state.config.music.player) {
+                        Text("Spotify").tag("spotify")
+                        Text("Apple Music").tag("music")
+                    }
+                    .labelsHidden().frame(width: 160)
+                }
+                if state.config.music.player == "spotify" {
+                    SpotifyLoginRow()
+                    Row(title: "\"music\" and ⇧ ⇧ open", detail: "Typing \"ipod\" always opens the click-wheel player.") {
+                        Picker("", selection: $state.config.music.look) {
+                            Text("The player").tag("panel")
+                            Text("The click wheel").tag("wheel")
+                        }
+                        .labelsHidden().frame(width: 160)
+                    }
+                    ToggleRow(title: "Show what's playing beside the notch", detail: "A tiny cover and moving bars while music plays. Click to open the player.",
+                              on: $state.config.music.showBesideNotch)
+                    ToggleRow(title: "Start Spotify hidden with Consigliere", detail: "So playing never waits for Spotify to start. Costs some memory.",
+                              on: $state.config.music.startSpotifyHidden)
+                }
+            }
+            if state.config.music.player == "spotify" {
+                More(title: "Spotify developer keys") {
+                    FieldRow(title: "Client ID", text: $state.spotifyID, width: 300)
+                    Row(title: "Client secret", detail: "Only used when not logged in.") {
+                        SecureField("", text: $state.spotifySecret).textFieldStyle(.roundedBorder).frame(width: 300)
+                    }
+                    Text("From developer.spotify.com → Dashboard → your app. Kept in the Keychain.").font(.system(size: 11)).foregroundStyle(NotchTheme.secondary)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Jobs
+
+private struct JobsPage: View {
+    @ObservedObject var state: SettingsState
+    /// The folders as typed, kept apart so a comma being typed is not tidied away mid-word.
+    @State private var foldersText: String = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Card(title: "The list", footnote: "Type \"work: email the landlord\" to put a job in a folder. Right-click a job to move it.") {
+                FieldRow(title: "Folders", detail: "Separated by commas. Empty: one plain list.", text: $foldersText, width: 260)
+                    .onAppear { foldersText = state.config.jobs.groups.joined(separator: ", ") }
+                    .onChange(of: foldersText) { text in
+                        state.config.jobs.groups = JobsConfig.cleanGroups(text.split(separator: ",").map(String.init))
+                    }
+                FieldRow(title: "The list opens by itself at", detail: "HH:MM. Empty: never.", text: $state.config.jobs.openListAt, width: 90)
+                ToggleRow(title: "Ollama sorts new jobs", detail: "Only when the plain rules can't tell what a job opens or which folder it goes in. Sends the job's title and the names of your things and folders.",
+                          on: $state.config.jobs.smart)
+            }
+            More(title: "Gengar's timing") {
+                FieldRow(title: "He comes out from", detail: "HH:MM", text: $state.config.jobs.dayStart, width: 90)
+                FieldRow(title: "Bedtime", detail: "HH:MM; before 04:00 means after midnight", text: $state.config.jobs.bedtime, width: 90)
+                IntRow(title: "Minutes between visits", value: $state.config.jobs.cooldownMinutes)
+                IntRow(title: "Minutes \"later\" waits", value: $state.config.jobs.laterMinutes)
+                Row(title: "How bold he gets when ignored") {
+                    Stepper("\(state.config.jobs.maxLevel)", value: $state.config.jobs.maxLevel, in: 0...3)
+                }
+                ToggleRow(title: "He may fly out of the notch", on: $state.config.character.roam)
+            }
+        }
+    }
+}
+
+// MARK: - Voice and sound
+
+private struct VoicePage: View {
+    @ObservedObject var state: SettingsState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Card(title: "His voice", footnote: "More Italian voices: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → Italian.") {
+                ToggleRow(title: "He speaks", on: $state.config.speak)
+                Row(title: "Voice") {
+                    Picker("", selection: $state.config.theme.voice.voiceName) {
+                        Text("Best Italian voice installed").tag("")
+                        ForEach(Mouth.italianVoiceNames, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden().frame(width: 220)
+                }
+                Row(title: "How often he talks") { Slider(value: $state.config.theme.voice.frequency, in: 0...1).frame(width: 220) }
+                Row(title: "Speed") { Slider(value: $state.config.theme.voice.rate, in: 0.6...1.4).frame(width: 220) }
+                Row(title: "Pitch") { Slider(value: $state.config.theme.voice.pitch, in: 0.5...1.5).frame(width: 220) }
+                HStack { Spacer(); Button("Say a line") { state.brain.sayTestLine(with: state.config.theme.voice) } }
+            }
+            Card(title: "Sounds") {
+                ToggleRow(title: "Interface sounds", on: $state.config.feedback.sounds)
+                Row(title: "Volume") { Slider(value: $state.config.feedback.volume, in: 0...1).frame(width: 220) }
+                ToggleRow(title: "Trackpad taps", on: $state.config.feedback.haptics)
+            }
+        }
+    }
+}
+
+// MARK: - Ask
+
+private struct AskPage: View {
+    @ObservedObject var state: SettingsState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Card(title: "Ollama", footnote: "Answers come from Ollama's cloud; nothing runs on this Mac. The key stays in this Mac's Keychain.") {
+                Row(title: "API key", detail: "From ollama.com/settings/keys") {
+                    SecureField("", text: $state.apiKey).textFieldStyle(.roundedBorder).frame(width: 260)
+                }
+                FieldRow(title: "Model", detail: "One from ollama.com/search?c=cloud", placeholder: "gpt-oss:120b", text: $state.config.ask.model)
+            }
+            More(title: "Effort, prices and budget") {
+                FieldRow(title: "Effort", detail: "For thinking models: low, medium or high. Empty leaves it out.", text: $state.config.ask.effort, width: 120)
+                NumberRow(title: "Price per million tokens read (USD)", value: $state.config.ask.inputUSDPerMillionTokens)
+                NumberRow(title: "Price per million tokens written (USD)", value: $state.config.ask.outputUSDPerMillionTokens)
+                NumberRow(title: "Monthly budget (USD)", detail: "Ollama's plans are monthly, so prices stay at 0 unless you want a count.", value: $state.config.ask.monthlyBudgetUSD)
+                Text(String(format: "Spent this month: $%.4f", AskClient.Spending.thisMonth())).font(.system(size: 12)).foregroundStyle(NotchTheme.secondary)
+            }
+        }
+    }
+}
+
+// MARK: - Advanced
+
+private struct AdvancedPage: View {
+    @ObservedObject var state: SettingsState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            Card(title: "Hotkeys", footnote: "These work as well as the taps. Click one and press the keys you want (hold ⌃, ⌥, ⇧ or ⌘ and press a letter, a number or space). Escape cancels.") {
+                HotkeyField(title: "Open the box", text: $state.config.hotkeys.openBox)
+                HotkeyField(title: "Hold to talk", text: $state.config.hotkeys.talk)
+                HotkeyField(title: "Save the page in front", text: $state.config.hotkeys.saveTab)
+                HotkeyField(title: "Mark my place", text: $state.config.hotkeys.markPlace)
+            }
+            Card(title: "Character", footnote: "An animated idle.gif, or PNG frames named idle_0.png, idle_1.png… and fly_0.png…. An empty folder means the little dragon.") {
+                FieldRow(title: "Character folder", text: $state.config.character.folder, width: 260)
+                NumberRow(title: "Size in points", value: $state.config.character.size)
+                ToggleRow(title: "The pictures face left", on: $state.config.character.facesLeft)
+            }
+            Card(title: "Mac") {
+                ToggleRow(title: "Icon in the menu bar", detail: "Settings, Mute, Quit. Right-clicking Gengar does the same.", on: $state.config.menuBarIcon)
+                FieldRow(title: "Language for talking", detail: "en-IN, en-US, en-GB", text: $state.config.speechLocale, width: 90)
+                if state.config.usesBrave {
+                    FieldRow(title: "Brave personal profile folder", text: $state.config.brave.personalProfileDir)
+                    FieldRow(title: "Brave work profile folder", text: $state.config.brave.workProfileDir)
+                }
+                HStack {
+                    Spacer()
+                    Button("Show the config file in Finder") { NSWorkspace.shared.activateFileViewerSelecting([ConsiglierePaths.configFile]) }
+                }
             }
         }
     }
@@ -300,113 +733,6 @@ private struct EntryForm: View {
     }
 }
 
-// MARK: Voice and sound
-
-private struct VoiceTab: View {
-    @ObservedObject var state: SettingsState
-
-    var body: some View {
-        Form {
-            Toggle("He speaks", isOn: $state.config.speak)
-            Picker("Voice", selection: $state.config.theme.voice.voiceName) {
-                Text("Best Italian voice installed").tag("")
-                ForEach(Mouth.italianVoiceNames, id: \.self) { Text($0).tag($0) }
-            }
-            Slider(value: $state.config.theme.voice.frequency, in: 0...1) { Text("How often he talks") }
-            Slider(value: $state.config.theme.voice.rate, in: 0.6...1.4) { Text("Speed") }
-            Slider(value: $state.config.theme.voice.pitch, in: 0.5...1.5) { Text("Pitch") }
-            Button("Say a line") { state.brain.sayTestLine(with: state.config.theme.voice) }
-
-            Divider()
-            Toggle("Interface sounds", isOn: $state.config.feedback.sounds)
-            Slider(value: $state.config.feedback.volume, in: 0...1) { Text("Volume") }
-            Toggle("Trackpad taps", isOn: $state.config.feedback.haptics)
-
-            Text("More and better Italian voices: System Settings, Accessibility, Spoken Content, System Voice, Manage Voices, Italian.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-    }
-}
-
-// MARK: Ask
-
-private struct AskTab: View {
-    @ObservedObject var state: SettingsState
-
-    var body: some View {
-        Form {
-            SecureField("Ollama API key", text: $state.apiKey)
-            Text("From ollama.com/settings/keys. It is kept in this Mac's Keychain, never in a file. Answers come from Ollama's cloud; nothing runs on this Mac.")
-                .font(.caption).foregroundStyle(.secondary)
-            TextField("Model (one from ollama.com/search?c=cloud, e.g. gemma4:31b, gpt-oss:120b)", text: $state.config.ask.model)
-            TextField("Effort, for thinking models (low, medium, high; empty to leave it out)", text: $state.config.ask.effort)
-            Text("Ollama's plans are paid by the month, so the prices stay at 0 and the budget never fills. Set prices only to keep a count.")
-                .font(.caption).foregroundStyle(.secondary)
-            TextField("Price per million tokens read, US dollars", value: $state.config.ask.inputUSDPerMillionTokens, format: .number)
-            TextField("Price per million tokens written, US dollars", value: $state.config.ask.outputUSDPerMillionTokens, format: .number)
-            TextField("Monthly budget in US dollars", value: $state.config.ask.monthlyBudgetUSD, format: .number)
-            Text(String(format: "Spent this month: $%.4f", AskClient.Spending.thisMonth()))
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-// MARK: Jobs, the character, music
-
-private struct JobsTab: View {
-    @ObservedObject var state: SettingsState
-    /// The folders as typed. Kept separately so a comma or space being typed is not tidied away mid-word;
-    /// the cleaned list goes into the config as you type.
-    @State private var foldersText: String = ""
-
-    var body: some View {
-        Form {
-            TextField("Folders on the list, separated by commas (empty: one plain list)", text: $foldersText)
-                .onAppear { foldersText = state.config.jobs.groups.joined(separator: ", ") }
-                .onChange(of: foldersText) { text in
-                    state.config.jobs.groups = JobsConfig.cleanGroups(text.split(separator: ",").map(String.init))
-                }
-            Text("Type \"work: email the landlord\" to put a job in a folder. Right-click a job to move it.")
-                .font(.caption).foregroundStyle(.secondary)
-            Toggle("Ollama picks what opens a new job, and its folder", isOn: $state.config.jobs.smart)
-            Text("Only when the plain rules cannot tell. Sends the job's title, the names of your apps and sites, and the folder names; nothing else. Uses the key and the monthly budget under Ask.")
-                .font(.caption).foregroundStyle(.secondary)
-
-            Divider()
-
-            TextField("He comes out from (HH:MM)", text: $state.config.jobs.dayStart)
-            TextField("Bedtime (HH:MM; before 04:00 means after midnight)", text: $state.config.jobs.bedtime)
-            TextField("Minutes between visits", value: $state.config.jobs.cooldownMinutes, format: .number)
-            TextField("Minutes \"later\" waits", value: $state.config.jobs.laterMinutes, format: .number)
-            Stepper("How bold he gets when ignored: \(state.config.jobs.maxLevel)", value: $state.config.jobs.maxLevel, in: 0...3)
-            TextField("The list opens by itself from (HH:MM; empty: never)", text: $state.config.jobs.openListAt)
-            Toggle("He may fly out of the notch", isOn: $state.config.character.roam)
-            Text("To keep him in during some Focus modes: System Settings → Focus → a Focus → Focus filters → Consigliere.")
-                .font(.caption).foregroundStyle(.secondary)
-
-            Divider()
-            TextField("Character folder", text: $state.config.character.folder)
-            TextField("Size in points", value: $state.config.character.size, format: .number)
-            Toggle("The pictures face left", isOn: $state.config.character.facesLeft)
-            Text("An animated idle.gif, or PNG frames named idle_0.png, idle_1.png… and fly_0.png…. An empty folder means the little dragon.")
-                .font(.caption).foregroundStyle(.secondary)
-
-            Divider()
-            Picker("Music plays in", selection: $state.config.music.player) {
-                Text("Spotify").tag("spotify")
-                Text("Apple Music").tag("music")
-            }
-            TextField("Spotify Client ID", text: $state.spotifyID)
-            SecureField("Spotify Client secret", text: $state.spotifySecret)
-            Text("From developer.spotify.com → Dashboard → your app. Kept in the Keychain. The secret is only used when not logged in.")
-                .font(.caption).foregroundStyle(.secondary)
-            SpotifyLoginRow()
-            Toggle("Start Spotify hidden with Consigliere", isOn: $state.config.music.startSpotifyHidden)
-        }
-    }
-}
-
-// MARK: Hotkeys and files
 
 /// One hotkey, set by pressing it. Nothing is typed out, so nothing can be misspelled.
 @MainActor
@@ -418,7 +744,7 @@ private struct HotkeyField: View {
 
     var body: some View {
         HStack {
-            Text(title)
+            Text(title).font(.system(size: 13)).foregroundStyle(NotchTheme.text)
             Spacer()
             Button(recording ? "press the keys…" : TutorialWindow.symbols(text)) {
                 if recording { stopRecording() } else { startRecording() }
@@ -449,67 +775,10 @@ private struct HotkeyField: View {
     }
 }
 
-private struct KeysTab: View {
-    @ObservedObject var state: SettingsState
-
-    var body: some View {
-        Form {
-            Toggle("Tap shortcuts", isOn: $state.config.hotkeys.gestures)
-            if state.config.hotkeys.gestures && !AXIsProcessTrusted() {
-                HStack {
-                    Text("Off until Accessibility is allowed: without it, ⌘C then ⌘V looks like tapping Command twice.")
-                        .font(.caption).foregroundStyle(.orange)
-                    Spacer()
-                    Button("Allow…") { TextReplacer.openAccessibilitySettings() }
-                }
-            }
-            Text("⌘ ⌘  tap Command twice: open the box\n⌃ ⌃  tap Control twice: save the page in front\nhold right ⌥  talk, let go when done")
-                .font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
-
-            Divider()
-            HotkeyField(title: "Open the box", text: $state.config.hotkeys.openBox)
-            HotkeyField(title: "Hold to talk", text: $state.config.hotkeys.talk)
-            HotkeyField(title: "Save the page in front", text: $state.config.hotkeys.saveTab)
-            HotkeyField(title: "Mark my place", text: $state.config.hotkeys.markPlace)
-            Text("These work as well as the taps. To change one, click it and press the keys you want (hold ⌃, ⌥, ⇧ or ⌘ and press a letter, a number or space). Escape cancels.")
-                .font(.caption).foregroundStyle(.secondary)
-
-            Divider()
-            Toggle("Text replacements in Brave", isOn: $state.config.textReplacement.on)
-            if state.config.textReplacement.on {
-                HStack {
-                    Text(AXIsProcessTrusted() ? "Allowed." : "Needs Accessibility permission. It asks only once; this button gets you there any time.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Spacer()
-                    if !AXIsProcessTrusted() {
-                        Button("Allow…") { TextReplacer.openAccessibilitySettings() }
-                    }
-                }
-            }
-
-            Divider()
-            Toggle("Icon in the menu bar (Settings, Mute, Quit)", isOn: $state.config.menuBarIcon)
-            Picker("Open web pages in", selection: $state.config.browser) {
-                Text("Search").tag(Config.searchBrowser)
-                Text("Brave").tag(Config.braveBrowser)
-            }
-            if state.config.usesBrave {
-                TextField("Brave personal profile folder", text: $state.config.brave.personalProfileDir)
-                TextField("Brave work profile folder", text: $state.config.brave.workProfileDir)
-            }
-            TextField("Language for talking (en-IN, en-US, en-GB)", text: $state.config.speechLocale)
-
-            Divider()
-            Button("Show the config file in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([ConsiglierePaths.configFile])
-            }
-        }
-    }
-}
 
 // MARK: Spotify login
 
-/// Logging in to his own Spotify account, for the iPod and for "play …" to know his library (SpotifyAuth).
+/// Logging in to his own Spotify account, for the music player and for "play …" to know his library (SpotifyAuth).
 /// Save the Client ID first (the window's Save), because the login reads it from the Keychain.
 private struct SpotifyLoginRow: View {
     @State private var loggedIn = SpotifyAuth.shared.isLoggedIn
@@ -518,7 +787,7 @@ private struct SpotifyLoginRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(loggedIn ? "Spotify account: connected" : "Spotify account: not connected")
+                Text(loggedIn ? "Spotify account: connected" : "Spotify account: not connected").font(.system(size: 13)).foregroundStyle(NotchTheme.text)
                 Spacer()
                 if loggedIn {
                     Button("Log out") {
