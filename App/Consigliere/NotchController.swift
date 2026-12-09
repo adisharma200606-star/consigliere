@@ -174,11 +174,14 @@ final class NotchController {
                 self.onSettings()
                 return nil
             }
+            // Careful: in Swift, `case 36, 76 where …` checks the `where` only for the LAST key (76), so 36 (Return)
+            // would match on every screen. That bug took Return away from the box on 9 Dec 2026. Keys that belong to
+            // one screen are therefore written as `case let key where [..].contains(key) && …`.
             switch event.keyCode {
             case 53:    // Escape
                 self.onDismiss()
                 return nil
-            case 36, 76, 49 where self.model.screen == .wheel:   // Return, Enter or Space: the centre button
+            case let key where [36, 76, 49].contains(key) && self.model.screen == .wheel:   // Return, Enter or Space: the centre button
                 self.model.wheel.centre()
                 return nil
             case 125 where self.model.screen == .wheel:   // down arrow: one click clockwise
@@ -187,14 +190,14 @@ final class NotchController {
             case 126 where self.model.screen == .wheel:   // up arrow
                 self.model.wheel.turn(-1)
                 return nil
-            case 123, 51 where self.model.screen == .wheel:   // left arrow or Delete: MENU
+            case let key where [123, 51].contains(key) && self.model.screen == .wheel:   // left arrow or Delete: MENU
                 self.model.wheel.menu()
                 return nil
             case 124 where self.model.screen == .wheel:   // right arrow: next song
                 self.model.wheel.next()
                 return nil
             // The player's first page (only what is playing): Return or Space plays and pauses, ← → skip, ↓ opens the menu.
-            case 36, 76, 49 where self.model.screen == .music && self.model.music.page == .now:
+            case let key where [36, 76, 49].contains(key) && self.model.screen == .music && self.model.music.page == .now:
                 self.model.music.playPause()
                 return nil
             case 123 where self.model.screen == .music && self.model.music.page == .now:
@@ -206,7 +209,7 @@ final class NotchController {
             case 125 where self.model.screen == .music && self.model.music.page == .now:
                 self.model.music.show(.recent)
                 return nil
-            case 36, 76 where self.model.screen == .music:
+            case let key where [36, 76].contains(key) && self.model.screen == .music:
                 self.model.music.chooseSelected()
                 return nil
             case 125 where self.model.screen == .music:   // down arrow

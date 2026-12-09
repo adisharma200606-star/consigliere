@@ -66,6 +66,7 @@
 		E0BE88420462E64E54D8BD0B /* NotchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C867E6F195B893B59F189B2 /* NotchModel.swift */; };
 		E27E34D5834B9D7A1BEFEA5D /* IBMPlexMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FCB1A54700BAD53A165EE2F0 /* IBMPlexMono-Medium.ttf */; };
 		E61A2CDCA79089FCB4A72F9F /* dragon_idle_1.png in Resources */ = {isa = PBXBuildFile; fileRef = D763A7E0852DDC5F2915884E /* dragon_idle_1.png */; };
+		E8FA87D7181184664DDDE7FA /* SpotifyBeat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D9F47607E605E7B2986B50 /* SpotifyBeat.swift */; };
 		EC7B29FEA49A13F96B158398 /* IBMPlexMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 35C1A9974CD55C5BFBE6B0EB /* IBMPlexMono-Regular.ttf */; };
 		ED5F8BB7F7CA10CBD3828C50 /* lock.wav in Resources */ = {isa = PBXBuildFile; fileRef = FDD94F20FDAB2EB621C2E418 /* lock.wav */; };
 		F38B584DFB2715B24DBEED25 /* Mouth.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79C49E1115136ED0299B529 /* Mouth.swift */; };
@@ -114,6 +115,7 @@
 		8686968FE1281DD169410705 /* MusicPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlayer.swift; sourceTree = "<group>"; };
 		8E980A8D08A0236E0CFB31A5 /* TabGrabber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGrabber.swift; sourceTree = "<group>"; };
 		95FB2427280C3C4155327CB7 /* ConsigliereApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsigliereApp.swift; sourceTree = "<group>"; };
+		97D9F47607E605E7B2986B50 /* SpotifyBeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyBeat.swift; sourceTree = "<group>"; };
 		9F75960668A2FA83C53662BC /* done.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = done.wav; sourceTree = "<group>"; };
 		A0B4A96A91BAE415C9A41325 /* SpotifyLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyLibrary.swift; sourceTree = "<group>"; };
 		A11FFB1FE4DEF9EADBDEDEE3 /* TimerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerScreen.swift; sourceTree = "<group>"; };
@@ -242,6 +244,7 @@
 			children = (
 				5961C3980FCCD505C7806D7D /* MusicDeck.swift */,
 				54D44A57F1F8445713AED021 /* SpotifyAuth.swift */,
+				97D9F47607E605E7B2986B50 /* SpotifyBeat.swift */,
 				A0B4A96A91BAE415C9A41325 /* SpotifyLibrary.swift */,
 				7F2E4A0CE45A99A470771CC6 /* SpotifyLocal.swift */,
 				4855D72EEC737A572F443744 /* SpotifyWeb.swift */,
@@ -351,7 +354,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					2C7620E143F3D7A48A1788B8 = {
 						ProvisioningStyle = Automatic;
@@ -449,6 +452,7 @@
 				C8C5F20CAD2DCF6A75B1FD55 /* SettingsWindow.swift in Sources */,
 				CB6B05836977EA5D0CDEB507 /* SoundPlayer.swift in Sources */,
 				587C317007B49A2C93B5A5AA /* SpotifyAuth.swift in Sources */,
+				E8FA87D7181184664DDDE7FA /* SpotifyBeat.swift in Sources */,
 				3C71A5842CEE2E7E8EA4196E /* SpotifyLibrary.swift in Sources */,
 				A3B09567EEAB187B76809D60 /* SpotifyLocal.swift in Sources */,
 				DA39BD3E930C08B78DF73095 /* SpotifyWeb.swift in Sources */,

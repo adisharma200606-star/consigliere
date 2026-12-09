@@ -73,6 +73,9 @@ final class NotchModel: ObservableObject {
     let wheel = WheelMenu()
     /// True while Spotify plays and the small form beside the closed notch is wanted (`music.showBesideNotch`).
     @Published var musicBesideNotch = false
+    /// True for the last moment before the cover and bars go after a pause: they fade and sink first, so the
+    /// black beside the notch only shrinks once they are gone (9 Dec 2026: it vanished too abruptly).
+    @Published var musicLeaving = false
     @Published var theme: NotchTheme
 
     // input

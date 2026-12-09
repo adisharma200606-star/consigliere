@@ -53,11 +53,14 @@ struct CompactLeadingView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { model.onTimerTap() }
             } else if model.musicBesideNotch {
-                // 16 pt with room on both sides (9 Dec 2026: at 20 pt it sat jammed against the notch's edge).
+                // 16 pt, 8 pt clear of the notch (9 Dec 2026: at 20 pt it sat jammed against the notch's edge).
+                // Nothing on the outer side: the notch library already adds 8 pt there, and every extra point
+                // pushes the black into the menu bar, over app menus on this side and icons on the other.
                 Cover(image: local.art, size: 16, radius: 4)
+                    .opacity(model.musicLeaving ? 0 : 1)
+                    .scaleEffect(model.musicLeaving ? 0.7 : 1)
                     .padding(.vertical, 7)
-                    .padding(.leading, 8)
-                    .padding(.trailing, 12)
+                    .padding(.trailing, 8)
                     .contentShape(Rectangle())
                     .onTapGesture { model.onMusicTap() }
             }
@@ -79,27 +82,34 @@ struct CompactTrailingView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { model.onTimerTap() }
         } else if model.musicBesideNotch {
-            PlayingBars(color: model.theme.accent)
+            // Kept as narrow as it can be (9 Dec 2026: the black was covering the first menu bar icon right of
+            // the notch). The library adds 8 pt on the outer side by itself.
+            PlayingBars(color: model.theme.accent, leaving: model.musicLeaving)
+                .opacity(model.musicLeaving ? 0 : 1)
                 .padding(.vertical, 8)
-                .padding(.leading, 12)
-                .padding(.trailing, 8)
+                .padding(.leading, 6)
                 .contentShape(Rectangle())
                 .onTapGesture { model.onMusicTap() }
         }
     }
 }
 
-/// Four little bars going up and down, the sign that music is playing.
+/// Four little bars, the sign that music is playing. They move with Spotify's sound when SpotifyBeat can hear it
+/// (bass on the left, treble on the right); otherwise, or until it can, a made-up wave.
 struct PlayingBars: View {
     let color: Color
+    /// While the music is going away the bars sink to their lowest as they fade.
+    var leaving = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 12)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .bottom, spacing: 2) {
+            let heard = SpotifyBeat.shared.levels()
+            HStack(alignment: .bottom, spacing: 1.5) {
                 ForEach(0..<4, id: \.self) { i in
-                    let wave = (sin(t * 5.5 + Double(i) * 1.7) + 1) / 2
-                    Capsule().fill(color).frame(width: 3, height: 4 + 10 * wave)
+                    let level = leaving ? 0 : heard?[i] ?? (sin(t * 5.5 + Double(i) * 1.7) + 1) / 2
+                    Capsule().fill(color).frame(width: 2.5, height: 3 + 11 * level)
+                        .animation(.easeOut(duration: leaving ? 0.6 : 0.08), value: level)
                 }
             }
             .frame(height: 14, alignment: .bottom)

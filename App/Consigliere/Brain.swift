@@ -1788,11 +1788,37 @@ final class Brain {
             }
     }
 
+    private var musicLeaveWork: DispatchWorkItem?
+
     private func refreshMusicBesideNotch() {
         let wanted = config.music.player == "spotify" && config.music.showBesideNotch && SpotifyLocal.shared.now.playing
+        if wanted {
+            // Playing again before the fade finished: just bring them back.
+            musicLeaveWork?.cancel()
+            musicLeaveWork = nil
+            if model.musicLeaving { withAnimation(.easeOut(duration: 0.35)) { model.musicLeaving = false } }
+        }
         guard wanted != model.musicBesideNotch else { return }
-        model.musicBesideNotch = wanted
-        controller.refreshClosed()
+        if wanted {
+            model.musicBesideNotch = true
+            SpotifyBeat.shared.start()   // The bars listen to Spotify only while they are on screen.
+            controller.refreshClosed()
+            return
+        }
+        // Paused: first let the cover and bars fade and sink (0.9 s), then take them away so the black shrinks
+        // back to the notch. A quick pause-and-play in between keeps everything where it is.
+        guard musicLeaveWork == nil else { return }
+        withAnimation(.easeInOut(duration: 0.9)) { model.musicLeaving = true }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.musicLeaveWork = nil
+            self.model.musicBesideNotch = false
+            self.model.musicLeaving = false
+            SpotifyBeat.shared.stop()
+            self.controller.refreshClosed()
+        }
+        musicLeaveWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9, execute: work)
     }
 
     private func toggleMusic() {

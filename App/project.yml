@@ -46,6 +46,7 @@ targets:
         NSMicrophoneUsageDescription: "Consigliere listens while you hold the talk key, and while the tuner is open."
         NSSpeechRecognitionUsageDescription: "Consigliere turns what you say into the name of the thing to open. It happens on this Mac."
         NSAppleEventsUsageDescription: "Consigliere asks your browser which page is in front so it can save it, asks Notes to make a note, and tells Spotify what to play."
+        NSAudioCaptureUsageDescription: "Consigliere listens to Spotify only, while music plays, so the bars beside the notch move with it. Nothing is recorded or kept."
         NSRemindersUsageDescription: "Consigliere adds the reminders you type into the notch."
         NSRemindersFullAccessUsageDescription: "Consigliere adds the reminders you type into the notch."
     settings:
