@@ -1,0 +1,6 @@
+commit:   47fbb3dac2e7807543e16f76a6251ee8394186d6
+js:       success
+fixtures: success
+core:     success
+app:      success
+install:  success
