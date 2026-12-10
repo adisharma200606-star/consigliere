@@ -494,6 +494,8 @@ private struct MusicPage: View {
                     }
                     ToggleRow(title: "Show what's playing beside the notch", detail: "A tiny cover and moving bars while music plays. Click to open the player.",
                               on: $state.config.music.showBesideNotch)
+                    ToggleRow(title: "Lyrics in the player", detail: "Finds the words on LRCLIB, a free lyrics site. Only the song's name, artist, album and length are sent.",
+                              on: $state.config.music.lyrics)
                     ToggleRow(title: "Start Spotify hidden with Consigliere", detail: "So playing never waits for Spotify to start. Costs some memory.",
                               on: $state.config.music.startSpotifyHidden)
                 }

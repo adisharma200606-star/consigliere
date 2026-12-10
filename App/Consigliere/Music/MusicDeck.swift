@@ -65,6 +65,16 @@ final class MusicDeck: ObservableObject {
 
     let library = SpotifyLibrary.shared
     let local = SpotifyLocal.shared
+    let lyrics = LyricsFinder.shared
+
+    /// `music.lyrics` from the config, set by the Brain. Off: no lyrics button, and LRCLIB is never asked.
+    @Published var lyricsAllowed = true
+    /// The words in place of the cover. Remembered between openings, so once he turns them on they stay on.
+    @Published private(set) var lyricsOn = UserDefaults.standard.bool(forKey: "musicLyricsOn") {
+        didSet { UserDefaults.standard.set(lyricsOn, forKey: "musicLyricsOn") }
+    }
+    /// What the player shows in the cover's place: the words, only when allowed, switched on, and a song is playing.
+    var showsLyrics: Bool { lyricsAllowed && lyricsOn && !local.now.isEmpty }
 
     private var watching: [AnyCancellable] = []
     private var searchTask: Task<Void, Never>?
@@ -246,6 +256,15 @@ final class MusicDeck: ObservableObject {
         let duration = Double(local.now.durationMs) / 1000
         guard duration > 0 else { return }
         local.seek(to: max(0, min(duration - 1, fraction * duration)))
+    }
+    /// Clicking a line of the lyrics jumps there.
+    func seek(toSeconds seconds: Double) {
+        local.seek(to: max(0, seconds))
+    }
+    /// The lyrics button, or L on the player's first page.
+    func toggleLyrics() {
+        guard lyricsAllowed else { return }
+        lyricsOn.toggle()
     }
     func nudgeVolume(_ by: Int) { local.setVolume(local.now.volume + by) }
 

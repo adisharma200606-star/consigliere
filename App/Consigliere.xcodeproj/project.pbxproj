@@ -33,6 +33,7 @@
 		5D4DA6FCE2ECC2DDC2E6DBB2 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = C7FEF53BEB12F4386C417B29 /* HotKey */; };
 		5FA30CE25AB02434733694ED /* GlanceScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEB8B6A96FF7E6F8F53432A5 /* GlanceScreen.swift */; };
 		6FAB2811235AE6DA4978474E /* TutorialWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D7F4A79BE9F2EE6E54CBA4 /* TutorialWindow.swift */; };
+		73D2765CA0B92D7F00C82C1D /* LyricsFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF1333ED41B1F869FF3543F /* LyricsFinder.swift */; };
 		74F32655C960891B5F94025E /* TimerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11FFB1FE4DEF9EADBDEDEE3 /* TimerScreen.swift */; };
 		7C08D0C9E23A02E47BDB71AA /* MusicScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5A2C2F928604C28593488D /* MusicScreen.swift */; };
 		80664C5B517B450A5CF7E6EE /* RotationBridge in Frameworks */ = {isa = PBXBuildFile; productRef = 52038EC41718F54520CFE689 /* RotationBridge */; };
@@ -125,6 +126,7 @@
 		B271650DA34C954249312DDD /* Brain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brain.swift; sourceTree = "<group>"; };
 		B332EBC39813171731180EB8 /* Consigliere.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Consigliere.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B649C444278E01B63EEC35B9 /* dragon_fly_1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = dragon_fly_1.png; sourceTree = "<group>"; };
+		BAF1333ED41B1F869FF3543F /* LyricsFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsFinder.swift; sourceTree = "<group>"; };
 		BD4B23494547C4F42876A123 /* grain.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = grain.png; sourceTree = "<group>"; };
 		BEB8B6A96FF7E6F8F53432A5 /* GlanceScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceScreen.swift; sourceTree = "<group>"; };
 		BF3BBC7F0300EAA463CA943C /* TunerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunerScreen.swift; sourceTree = "<group>"; };
@@ -242,6 +244,7 @@
 		86F9768E11531629D3DF0FC3 /* Music */ = {
 			isa = PBXGroup;
 			children = (
+				BAF1333ED41B1F869FF3543F /* LyricsFinder.swift */,
 				5961C3980FCCD505C7806D7D /* MusicDeck.swift */,
 				54D44A57F1F8445713AED021 /* SpotifyAuth.swift */,
 				97D9F47607E605E7B2986B50 /* SpotifyBeat.swift */,
@@ -435,6 +438,7 @@
 				527CFF1A48F4E83968EC7009 /* JobCard.swift in Sources */,
 				C7EE24604BFDFD6D52FF27C4 /* JobsScreen.swift in Sources */,
 				325751A66BBD86BC94C351EC /* LineScreen.swift in Sources */,
+				73D2765CA0B92D7F00C82C1D /* LyricsFinder.swift in Sources */,
 				B5E887387A66AD90750C47A6 /* MenuBarHead.swift in Sources */,
 				32B2807372C86E679714A6F2 /* MicTuner.swift in Sources */,
 				56F8401454D7E1F1B27CAB07 /* Microphone.swift in Sources */,

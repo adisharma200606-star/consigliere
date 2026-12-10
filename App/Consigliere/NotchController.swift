@@ -209,6 +209,9 @@ final class NotchController {
             case 125 where self.model.screen == .music && self.model.music.page == .now:
                 self.model.music.show(.recent)
                 return nil
+            case 37 where self.model.screen == .music && self.model.music.page == .now:   // L: lyrics on or off
+                self.model.music.toggleLyrics()
+                return nil
             case let key where [36, 76].contains(key) && self.model.screen == .music:
                 self.model.music.chooseSelected()
                 return nil

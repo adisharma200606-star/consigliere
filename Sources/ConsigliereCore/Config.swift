@@ -453,15 +453,20 @@ public struct MusicConfig: Codable, Equatable {
     /// Which look "music" and double-tap Shift open: "panel" (cover and library side by side) or "wheel"
     /// (the click-wheel player). "ipod" always opens the wheel.
     public var look: String
+    /// The lyrics button in the player (11 Dec 2026). While the lyrics show, the song's title, artist, album and
+    /// length are sent to LRCLIB (lrclib.net) to find the words; nothing else. Off removes the button and sends nothing.
+    public var lyrics: Bool
 
-    public init(player: String = "spotify", startSpotifyHidden: Bool = true, showBesideNotch: Bool = true, look: String = "panel") {
+    public init(player: String = "spotify", startSpotifyHidden: Bool = true, showBesideNotch: Bool = true, look: String = "panel",
+                lyrics: Bool = true) {
         self.player = player
         self.startSpotifyHidden = startSpotifyHidden
         self.showBesideNotch = showBesideNotch
         self.look = look
+        self.lyrics = lyrics
     }
 
-    private enum CodingKeys: String, CodingKey { case player, startSpotifyHidden, showBesideNotch, look }
+    private enum CodingKeys: String, CodingKey { case player, startSpotifyHidden, showBesideNotch, look, lyrics }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -469,6 +474,7 @@ public struct MusicConfig: Codable, Equatable {
         startSpotifyHidden = try c.decodeIfPresent(Bool.self, forKey: .startSpotifyHidden) ?? MusicConfig().startSpotifyHidden
         showBesideNotch = try c.decodeIfPresent(Bool.self, forKey: .showBesideNotch) ?? MusicConfig().showBesideNotch
         look = try c.decodeIfPresent(String.self, forKey: .look) ?? MusicConfig().look
+        lyrics = try c.decodeIfPresent(Bool.self, forKey: .lyrics) ?? MusicConfig().lyrics
     }
 }
 

@@ -1,4 +1,5 @@
 import AppKit
+import ConsigliereCore
 import SwiftUI
 
 /// The music player in the notch, narrow and straight under it (9 December 2026). The first page is only what is
@@ -43,8 +44,19 @@ struct MusicScreen: View {
     private var nowPage: some View {
         let now = deck.now
         return VStack(alignment: .leading, spacing: 9) {
-            Cover(image: deck.local.art, size: coverSize, radius: 16, placeholder: "music.note")
-                .frame(maxWidth: .infinity)
+            Group {
+                if deck.showsLyrics {
+                    LyricsPanel(now: now, finder: deck.lyrics, art: deck.local.art, size: coverSize, accent: model.theme.accent) {
+                        deck.seek(toSeconds: $0)
+                    }
+                    .transition(.opacity)
+                } else {
+                    Cover(image: deck.local.art, size: coverSize, radius: 16, placeholder: "music.note")
+                        .transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .animation(.easeOut(duration: 0.2), value: deck.showsLyrics)
             HStack(alignment: .center, spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(now.isEmpty ? "Nothing playing" : now.title)
@@ -57,6 +69,11 @@ struct MusicScreen: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
+                if !now.isEmpty && deck.lyricsAllowed {
+                    IconButton(symbol: deck.lyricsOn ? "quote.bubble.fill" : "quote.bubble", size: 17,
+                               color: deck.lyricsOn ? model.theme.accent : NotchTheme.secondary) { deck.toggleLyrics() }
+                        .help(deck.lyricsOn ? "Show the cover (L)" : "Show the lyrics (L)")
+                }
                 if !now.isEmpty {
                     IconButton(symbol: deck.nowIsLiked ? "heart.fill" : "heart", size: 18,
                                color: deck.nowIsLiked ? model.theme.accent : NotchTheme.secondary) { deck.toggleLike() }
@@ -251,6 +268,124 @@ private struct MusicRow: View {
         .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(selected ? 0.10 : hovering ? 0.06 : 0)))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
+    }
+}
+
+/// The words of the song in the cover's place, the same size, over a dark blur of the cover. Timed lyrics scroll
+/// by themselves and light up the line being sung; clicking a line jumps there. Words with no times are a page
+/// to scroll. `LyricsFinder` fetches them the first time this shows for a song, and only then.
+private struct LyricsPanel: View {
+    let now: SpotifyLocal.NowPlaying
+    @ObservedObject var finder: LyricsFinder
+    let art: NSImage?
+    let size: CGFloat
+    let accent: Color
+    let seek: (Double) -> Void
+
+    /// Light each line up a little before its time: by the time the eye gets there, it is being sung.
+    private static let lead = 0.25
+
+    var body: some View {
+        ZStack {
+            backdrop
+            content.padding(.horizontal, 14)
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .task(id: now.uri) { finder.find(now) }
+    }
+
+    private var backdrop: some View {
+        ZStack {
+            Color.white.opacity(0.06)
+            if let art = art {
+                Image(nsImage: art).resizable().aspectRatio(contentMode: .fill).blur(radius: 28).opacity(0.55)
+            }
+            Color.black.opacity(0.45)
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch finder.state(for: now.uri) {
+        case .found(.synced(let lines)):
+            synced(lines)
+        case .found(.plain(let text)):
+            plain(text)
+        case .found(.instrumental):
+            note("Instrumental", symbol: "music.note")
+        case .found(.none):
+            note("No lyrics for this one", symbol: "text.badge.xmark")
+        case .unreachable:
+            Button { finder.find(now, force: true) } label: {
+                note("Couldn't reach the lyrics. Click to try again.", symbol: "wifi.exclamationmark")
+            }
+            .buttonStyle(.plain)
+        case .looking, nil:
+            VStack(spacing: 10) {
+                ProgressView().controlSize(.small)
+                Text("Finding the words…").font(.system(size: 13, weight: .medium)).foregroundStyle(NotchTheme.secondary)
+            }
+        }
+    }
+
+    private func synced(_ lines: [LyricLine]) -> some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+            let ms = Int(((now.positionNow(context.date) + LyricsPanel.lead) * 1000).rounded())
+            let current = LyricsLogic.lineAt(lines, ms)
+            ScrollViewReader { scroller in
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                            Text(line.text.isEmpty ? "♪" : line.text)
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(index == current ? NotchTheme.text : NotchTheme.text.opacity(index < current ? 0.32 : 0.5))
+                                .scaleEffect(index == current ? 1.0 : 0.97, anchor: .leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .contentShape(Rectangle())
+                                .onTapGesture { seek(Double(line.t) / 1000) }
+                                .id(index)
+                        }
+                    }
+                    // Room above the first line and below the last, so either can sit in the middle.
+                    .padding(.vertical, size / 2 - 14)
+                    .animation(.easeOut(duration: 0.25), value: current)
+                }
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18),
+                                             .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .onAppear { scroller.scrollTo(max(0, current), anchor: .center) }
+                .onChange(of: current) { index in
+                    withAnimation(.easeInOut(duration: 0.4)) { scroller.scrollTo(max(0, index), anchor: .center) }
+                }
+            }
+        }
+    }
+
+    private func plain(_ text: [String]) -> some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Not timed for this song").font(.system(size: 11, weight: .semibold)).foregroundStyle(accent)
+                    .padding(.bottom, 6)
+                ForEach(Array(text.enumerated()), id: \.offset) { _, line in
+                    Text(line.isEmpty ? " " : line)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(NotchTheme.text.opacity(0.85))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.vertical, 14)
+        }
+    }
+
+    private func note(_ text: String, symbol: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: symbol).font(.system(size: 22)).foregroundStyle(NotchTheme.faint)
+            Text(text).font(.system(size: 13, weight: .medium)).foregroundStyle(NotchTheme.secondary).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
     }
 }
 

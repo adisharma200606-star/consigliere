@@ -1,0 +1,528 @@
+{
+  "lengthSlackMs": 3000,
+  "parse": [
+    {
+      "name": "simple",
+      "lrc": "[00:12.34] First line\n[00:15.00]Second line\n",
+      "lines": [
+        {
+          "t": 12340,
+          "text": "First line"
+        },
+        {
+          "t": 15000,
+          "text": "Second line"
+        }
+      ]
+    },
+    {
+      "name": "shortFractions",
+      "lrc": "[00:01.5]half\n[00:02.05]twentieth\n[00:03.005]five ms\n[01:00]no fraction",
+      "lines": [
+        {
+          "t": 1500,
+          "text": "half"
+        },
+        {
+          "t": 2050,
+          "text": "twentieth"
+        },
+        {
+          "t": 3005,
+          "text": "five ms"
+        },
+        {
+          "t": 60000,
+          "text": "no fraction"
+        }
+      ]
+    },
+    {
+      "name": "colonFraction",
+      "lrc": "[00:04:50]colon style",
+      "lines": [
+        {
+          "t": 4500,
+          "text": "colon style"
+        }
+      ]
+    },
+    {
+      "name": "chorusTwice",
+      "lrc": "[00:30.00][01:10.00] Chorus\n[00:40.00] Verse",
+      "lines": [
+        {
+          "t": 30000,
+          "text": "Chorus"
+        },
+        {
+          "t": 40000,
+          "text": "Verse"
+        },
+        {
+          "t": 70000,
+          "text": "Chorus"
+        }
+      ]
+    },
+    {
+      "name": "chorusWithSpace",
+      "lrc": "[00:30.00] [01:10.00]Chorus",
+      "lines": [
+        {
+          "t": 30000,
+          "text": "Chorus"
+        },
+        {
+          "t": 70000,
+          "text": "Chorus"
+        }
+      ]
+    },
+    {
+      "name": "tagsSkipped",
+      "lrc": "[ar:Someone]\n[ti:A Song]\n[length: 03:20]\n[00:01.00]Words",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "Words"
+        }
+      ]
+    },
+    {
+      "name": "offsetEarlier",
+      "lrc": "[offset:+500]\n[00:01.00]one\n[00:02.00]two",
+      "lines": [
+        {
+          "t": 500,
+          "text": "one"
+        },
+        {
+          "t": 1500,
+          "text": "two"
+        }
+      ]
+    },
+    {
+      "name": "offsetLater",
+      "lrc": "[offset: -250]\n[00:01.00]one",
+      "lines": [
+        {
+          "t": 1250,
+          "text": "one"
+        }
+      ]
+    },
+    {
+      "name": "offsetNeverBelowZero",
+      "lrc": "[offset:+3000]\n[00:01.00]one",
+      "lines": [
+        {
+          "t": 0,
+          "text": "one"
+        }
+      ]
+    },
+    {
+      "name": "pausesKept",
+      "lrc": "[00:00.00]\n[00:01.00]one\n[00:05.00]\n[00:09.00]two",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "one"
+        },
+        {
+          "t": 5000,
+          "text": ""
+        },
+        {
+          "t": 9000,
+          "text": "two"
+        }
+      ]
+    },
+    {
+      "name": "outOfOrder",
+      "lrc": "[00:09.00]late\n[00:01.00]early",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "early"
+        },
+        {
+          "t": 9000,
+          "text": "late"
+        }
+      ]
+    },
+    {
+      "name": "sameTimeKeepsOrder",
+      "lrc": "[00:01.00]a\n[00:01.00]b",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "a"
+        },
+        {
+          "t": 1000,
+          "text": "b"
+        }
+      ]
+    },
+    {
+      "name": "windowsEndings",
+      "lrc": "[00:01.00]one\r\n[00:02.00]two\r\n",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "one"
+        },
+        {
+          "t": 2000,
+          "text": "two"
+        }
+      ]
+    },
+    {
+      "name": "leadingSpaces",
+      "lrc": "   [00:01.00]indented",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "indented"
+        }
+      ]
+    },
+    {
+      "name": "stampInMiddleIsWords",
+      "lrc": "[00:01.00]see [00:02.00] here",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "see [00:02.00] here"
+        }
+      ]
+    },
+    {
+      "name": "plainTextOnly",
+      "lrc": "no stamps at all\njust words",
+      "lines": []
+    },
+    {
+      "name": "fourDigitMinutesRejected",
+      "lrc": "[1234:00.00]nope\n[00:01.00]yes",
+      "lines": [
+        {
+          "t": 1000,
+          "text": "yes"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "lrc": "",
+      "lines": []
+    }
+  ],
+  "lineAt": {
+    "lines": [
+      {
+        "t": 1000,
+        "text": "a"
+      },
+      {
+        "t": 5000,
+        "text": "b"
+      },
+      {
+        "t": 9000,
+        "text": "c"
+      }
+    ],
+    "cases": [
+      {
+        "ms": 0,
+        "index": -1
+      },
+      {
+        "ms": 999,
+        "index": -1
+      },
+      {
+        "ms": 1000,
+        "index": 0
+      },
+      {
+        "ms": 4999,
+        "index": 0
+      },
+      {
+        "ms": 5000,
+        "index": 1
+      },
+      {
+        "ms": 8000,
+        "index": 1
+      },
+      {
+        "ms": 9000,
+        "index": 2
+      },
+      {
+        "ms": 600000,
+        "index": 2
+      }
+    ]
+  },
+  "titles": [
+    {
+      "title": "Bohemian Rhapsody - Remastered 2011",
+      "cleaned": "Bohemian Rhapsody"
+    },
+    {
+      "title": "Song (feat. Someone Else)",
+      "cleaned": "Song"
+    },
+    {
+      "title": "Song [feat. Someone]",
+      "cleaned": "Song"
+    },
+    {
+      "title": "Song (with Friend)",
+      "cleaned": "Song"
+    },
+    {
+      "title": "Track - Live at Wembley",
+      "cleaned": "Track"
+    },
+    {
+      "title": "Track - Radio Edit",
+      "cleaned": "Track"
+    },
+    {
+      "title": "Track - 2015 Remaster",
+      "cleaned": "Track"
+    },
+    {
+      "title": "Mono - Single Version",
+      "cleaned": "Mono"
+    },
+    {
+      "title": "Love Me Do - Mono / Remastered",
+      "cleaned": "Love Me Do"
+    },
+    {
+      "title": "Song (Remastered 2009) - Deluxe Edition",
+      "cleaned": "Song"
+    },
+    {
+      "title": "Just A Title",
+      "cleaned": "Just A Title"
+    },
+    {
+      "title": "Title - With A Dash",
+      "cleaned": "Title - With A Dash"
+    },
+    {
+      "title": "(feat. Only)",
+      "cleaned": "(feat. Only)"
+    },
+    {
+      "title": "  Spaces   Around  ",
+      "cleaned": "Spaces Around"
+    }
+  ],
+  "pick": [
+    {
+      "name": "exactSynced",
+      "duration": 200000,
+      "records": [
+        {
+          "duration": 200.4,
+          "syncedLyrics": "[00:01.00]hi",
+          "plainLyrics": "hi"
+        }
+      ],
+      "lyrics": {
+        "kind": "synced",
+        "lines": [
+          {
+            "t": 1000,
+            "text": "hi"
+          }
+        ]
+      }
+    },
+    {
+      "name": "plainWhenNoTimes",
+      "duration": 200000,
+      "records": [
+        {
+          "duration": 200,
+          "syncedLyrics": null,
+          "plainLyrics": "\nline one\n\nline two\n\n"
+        }
+      ],
+      "lyrics": {
+        "kind": "plain",
+        "text": [
+          "line one",
+          "",
+          "line two"
+        ]
+      }
+    },
+    {
+      "name": "syncedBeatsPlain",
+      "duration": 180000,
+      "records": [
+        {
+          "duration": 180,
+          "plainLyrics": "plain"
+        },
+        {
+          "duration": 181,
+          "syncedLyrics": "[00:02.00]timed",
+          "plainLyrics": "timed"
+        }
+      ],
+      "lyrics": {
+        "kind": "synced",
+        "lines": [
+          {
+            "t": 2000,
+            "text": "timed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "closestLength",
+      "duration": 180000,
+      "records": [
+        {
+          "duration": 182.5,
+          "syncedLyrics": "[00:01.00]far"
+        },
+        {
+          "duration": 180.2,
+          "syncedLyrics": "[00:01.00]near"
+        }
+      ],
+      "lyrics": {
+        "kind": "synced",
+        "lines": [
+          {
+            "t": 1000,
+            "text": "near"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tooDifferentIgnored",
+      "duration": 180000,
+      "records": [
+        {
+          "duration": 240,
+          "syncedLyrics": "[00:01.00]live version"
+        }
+      ],
+      "lyrics": {
+        "kind": "none"
+      }
+    },
+    {
+      "name": "unknownLengthTakesAny",
+      "duration": 0,
+      "records": [
+        {
+          "duration": 240,
+          "syncedLyrics": "[00:01.00]any"
+        }
+      ],
+      "lyrics": {
+        "kind": "synced",
+        "lines": [
+          {
+            "t": 1000,
+            "text": "any"
+          }
+        ]
+      }
+    },
+    {
+      "name": "instrumental",
+      "duration": 100000,
+      "records": [
+        {
+          "duration": 100,
+          "instrumental": true,
+          "syncedLyrics": null,
+          "plainLyrics": null
+        }
+      ],
+      "lyrics": {
+        "kind": "instrumental"
+      }
+    },
+    {
+      "name": "emptySyncedFallsToPlain",
+      "duration": 100000,
+      "records": [
+        {
+          "duration": 100,
+          "syncedLyrics": "no stamps here",
+          "plainLyrics": "words"
+        }
+      ],
+      "lyrics": {
+        "kind": "plain",
+        "text": [
+          "words"
+        ]
+      }
+    },
+    {
+      "name": "nothing",
+      "duration": 100000,
+      "records": [],
+      "lyrics": {
+        "kind": "none"
+      }
+    },
+    {
+      "name": "nullRecord",
+      "duration": 100000,
+      "records": [
+        null
+      ],
+      "lyrics": {
+        "kind": "none"
+      }
+    },
+    {
+      "name": "tieTakesFirst",
+      "duration": 100000,
+      "records": [
+        {
+          "duration": 100,
+          "syncedLyrics": "[00:01.00]first"
+        },
+        {
+          "duration": 100,
+          "syncedLyrics": "[00:01.00]second"
+        }
+      ],
+      "lyrics": {
+        "kind": "synced",
+        "lines": [
+          {
+            "t": 1000,
+            "text": "first"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -205,6 +205,7 @@ final class Brain {
 
     private func applyConfig() {
         refreshMusicBesideNotch()
+        model.music.lyricsAllowed = config.music.lyrics
         model.theme = NotchTheme(config.theme)
         controller.apply(model.theme)
         mouth.apply(config.theme.voice)

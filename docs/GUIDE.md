@@ -783,7 +783,7 @@ Settings: **settings → Jobs and music**, or `character.size`, `character.roam`
 
 ## 23. Music
 
-**Status:** `play …` works on Adi's Mac with Spotify (11 Oct 2026) · the player in the notch (9 Dec 2026) tested on his Mac with his account: his playlists, covers and songs show, and a song pressed started playing in 0.02 s; not yet used by him day to day · the click-wheel look seen on screen, not yet used · Apple Music not yet tried
+**Status:** `play …` works on Adi's Mac with Spotify (11 Oct 2026) · the player in the notch (9 Dec 2026) tested on his Mac with his account: his playlists, covers and songs show, and a song pressed started playing in 0.02 s; not yet used by him day to day · the click-wheel look seen on screen, not yet used · Apple Music not yet tried · lyrics (11 Dec 2026): the reading and choosing are tested and LRCLIB's answers checked by hand; the build compiles, not yet seen on his Mac
 
 ### The player in the notch
 
@@ -806,6 +806,10 @@ It has two looks; **settings → Music → "music" and ⇧ ⇧ open** chooses wh
 | ♥ | adds the song to Liked Songs, or takes it out |
 
 **Albums** are the albums of songs you have liked or played lately, A to Z.
+
+**Lyrics.** The speech-bubble button beside ♥ (or **L**) swaps the cover for the song's words, over a dark blur of the cover. Timed lyrics scroll by themselves and light up the line being sung; click a line to jump there. Some songs only have the words without times: those show as a page you scroll, marked *Not timed for this song*. Some have none ("No lyrics for this one"), especially obscure songs and remixes. Press the button again for the cover. It stays the way you left it next time the player opens.
+
+Where the words come from: **LRCLIB** (lrclib.net), a free, open lyrics database with no account and no key. Spotify's own lyrics are not used: apps can only reach them with your browser's login cookie, which breaks often and is against Spotify's rules. **What is sent:** the song's title, artist, album and length, over HTTPS, and only while the lyrics are showing. Nothing about you, no Spotify login, no cookies. Each song's words are then kept in `~/.consigliere/lyrics/` (one small file per song), so a song is only ever looked up once; "none found" is asked again after a week. Switch it all off with **settings → Music → Lyrics in the player** (`music.lyrics`): the button goes and nothing is ever sent.
 
 **Spotify stays out of sight.** It is started hidden. Spotify likes to show its window while it loads, so for 20 seconds after Consigliere starts it, any time it appears it is hidden again; after that, clicking it in the Dock opens it normally. `play …` no longer falls back to opening Spotify's search page when nothing matches; the notch says "Couldn't find … on Spotify" instead.
 
