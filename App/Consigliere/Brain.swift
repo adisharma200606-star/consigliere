@@ -318,7 +318,6 @@ final class Brain {
             switch entry.target {
             case "note": return searching ? "Apple Notes" : "your notes"
             case "reminder": return searching ? "Apple Reminders" : "coming up"
-            case "event": return searching ? "your calendar" : "on the calendar"
             case "flip": return "the screen"
             case "help": return "the guide"
             case "pull": return "your stash"
@@ -377,7 +376,6 @@ final class Brain {
             case "timer": startTimer(argument, entry: entry)
             case "note": capture(note: argument, entry: entry)
             case "reminder": capture(reminder: argument, entry: entry)
-            case "event": capture(event: argument, entry: entry)
             case "pull": pull(fromBox: true)
             case "flip": flipScreen(entry: entry)
             case "help":
@@ -938,32 +936,10 @@ final class Brain {
             }
             self.captureLog.setExternalID(identifier, for: logID)
             CaptureLogStore.save(self.captureLog)
-        }
-    }
-
-    /// "event dentist friday 3pm": puts it in the Mac's Calendar, which syncs to Google Calendar and the phone.
-    /// Unlike a reminder, an event must have a time; a guess would put a wrong appointment in a real calendar.
-    private func capture(event argument: String?, entry: String) {
-        let text = (argument ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.isEmpty {
-            showEventsGlance()
-            return
-        }
-        let nowWall = ReminderParser.wall(from: Date())
-        let parsed = ReminderParser.parse(text, nowWall: nowWall)
-        guard let dueWall = parsed.dueWall else {
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "When? Say it like: event dentist friday 3pm.", hold: 3.5)
-            return
-        }
-        let start = ReminderParser.date(fromWall: dueWall)
-        let said = ReminderParser.describe(dueWall: dueWall, nowWall: nowWall)
-        sounds.play(.captured)
-        showLine(category: "open_tool", target: entry, text: "\(parsed.title)  ·  \(said)", hold: 3.2)
-        CalendarBridge.makeEvent(title: parsed.title, start: start, minutes: 60) { [weak self] ok in
-            guard let self = self, !ok else { return }
-            self.sounds.play(.unknown)
-            self.showLine(category: "unknown", target: nil, text: "Calendar would not take it. Check Privacy, Calendars.", hold: 3.5)
+            // A reminder with a time also goes in the calendar (the Mac's default one, which is Google's when
+            // set so), so it shows beside everything else and alerts there too. Quiet if it fails: the
+            // reminder is already saved and that flow is not to be disturbed. No time: reminder only.
+            if let due = due { CalendarBridge.mirror(title: parsed.title, start: due) }
         }
     }
 
@@ -1019,24 +995,6 @@ final class Brain {
         }
     }
 
-    /// `event` on its own: what is on the calendar over the next week. Read-only; the click opens Calendar.
-    private func showEventsGlance() {
-        glanceKind = "event"
-        openGlance(title: "On the calendar", empty: "Looking…", buttons: ["Open Calendar"])
-        CalendarBridge.coming(limit: 6) { [weak self] items in
-            guard let self = self, self.model.screen == .glance, self.glanceKind == "event" else { return }
-            guard let items = items else {
-                self.model.glanceEmpty = "I am not allowed to read the Calendar. System Settings, Privacy, Calendars."
-                return
-            }
-            self.model.glanceEmpty = "Nothing this week. Type event, then what and when."
-            self.model.glanceItems = items.enumerated().map { index, item in
-                let detail = item.allDay ? "all day" : Brain.shortDate.string(from: item.start)
-                return NotchModel.GlanceItem(id: index, title: item.title, detail: detail, done: nil)
-            }
-        }
-    }
-
     private func openGlanceItem(_ index: Int) {
         if glanceKind == "note", glanceNotes.indices.contains(index) {
             close()
@@ -1044,9 +1002,6 @@ final class Brain {
         } else if glanceKind == "reminder" {
             close()
             CaptureWriter.openReminders()
-        } else if glanceKind == "event" {
-            close()
-            CalendarBridge.openCalendar()
         }
     }
 
@@ -1071,8 +1026,6 @@ final class Brain {
         close()
         if glanceKind == "note" {
             if index == 0 { _ = CaptureWriter.openFreshNote() } else { CaptureWriter.showNote(id: nil) }
-        } else if glanceKind == "event" {
-            CalendarBridge.openCalendar()
         } else {
             CaptureWriter.openReminders()
         }

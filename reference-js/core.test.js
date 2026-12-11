@@ -105,10 +105,6 @@ const MATCH_CASES = [
   ['remind me to call mom tomorrow at 5', 'search', 'reminder', 'to call mom tomorrow at 5', {}, true],
   ['todo finish the report', 'search', 'reminder', 'finish the report', {}, true],
   ['reminder', 'open', 'reminder', null, {}, true],
-  // the calendar: a word that takes words (a time inside is read by the same parser as reminders)
-  ['event dentist friday 3pm', 'search', 'event', 'dentist friday 3pm', {}, true],
-  ['event', 'open', 'event', null, {}, true],
-  ['agenda', 'open', 'event', null, {}, true],
 
   // jobs, the diary, and being left alone
   ['jobs', 'open', 'jobs', null, {}, true],

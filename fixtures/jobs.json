@@ -169,19 +169,6 @@
       "takesWords": true
     },
     {
-      "name": "event",
-      "display": "Calendar event",
-      "aliases": [
-        "events",
-        "agenda",
-        "schedule",
-        "appointment"
-      ],
-      "kind": "tool",
-      "target": "event",
-      "takesWords": true
-    },
-    {
       "name": "settings",
       "display": "Settings",
       "aliases": [
