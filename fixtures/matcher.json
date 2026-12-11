@@ -168,6 +168,19 @@
       "takesWords": true
     },
     {
+      "name": "event",
+      "display": "Calendar event",
+      "aliases": [
+        "events",
+        "agenda",
+        "schedule",
+        "appointment"
+      ],
+      "kind": "tool",
+      "target": "event",
+      "takesWords": true
+    },
+    {
       "name": "settings",
       "display": "Settings",
       "aliases": [
@@ -1884,6 +1897,61 @@
         "type": "openTool",
         "tool": "reminder",
         "entry": "reminder"
+      }
+    },
+    {
+      "input": "event dentist friday 3pm",
+      "usage": {},
+      "mode": "search",
+      "confident": true,
+      "query": "dentist friday 3pm",
+      "results": [
+        {
+          "name": "event",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openTool",
+        "tool": "event",
+        "argument": "dentist friday 3pm",
+        "entry": "event"
+      }
+    },
+    {
+      "input": "event",
+      "usage": {},
+      "mode": "open",
+      "confident": true,
+      "query": null,
+      "results": [
+        {
+          "name": "event",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openTool",
+        "tool": "event",
+        "entry": "event"
+      }
+    },
+    {
+      "input": "agenda",
+      "usage": {},
+      "mode": "open",
+      "confident": true,
+      "query": null,
+      "results": [
+        {
+          "name": "event",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openTool",
+        "tool": "event",
+        "entry": "event"
       }
     },
     {

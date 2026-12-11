@@ -49,6 +49,8 @@ targets:
         NSAudioCaptureUsageDescription: "Consigliere listens to Spotify only, while music plays, so the bars beside the notch move with it. Nothing is recorded or kept."
         NSRemindersUsageDescription: "Consigliere adds the reminders you type into the notch."
         NSRemindersFullAccessUsageDescription: "Consigliere adds the reminders you type into the notch."
+        NSCalendarsUsageDescription: "Consigliere adds the events you type into the notch and shows what is coming up."
+        NSCalendarsFullAccessUsageDescription: "Consigliere adds the events you type into the notch and shows what is coming up."
     settings:
       base:
         # Still the app's old name on purpose. macOS files the permissions (microphone, Reminders, Automation)

@@ -333,6 +333,16 @@ Before it closes, the notch shows what it understood (**call mom · Tomorrow 17:
 
 Consigliere keeps its own short list of what you captured in `~/.consigliere/captures.json` (the last 50). The notes and reminders themselves live in Apple's apps, as always.
 
+**The calendar.** `event dentist friday 3pm` puts an hour-long event in the Mac's **Calendar** with an alert ten minutes before (at the start, if it begins within 15 minutes). `event` on its own (or `agenda`) shows the next six things on your calendar, over the coming week. Click one, or the button, to open Calendar. An event must have a time: `event dentist` is refused ("When?") rather than guessed, because a wrong appointment in a real calendar is worse than a wrong reminder. Times are read exactly as reminders are (the table above).
+
+*How it reaches Google Calendar.* Consigliere does not talk to Google. It uses Apple's EventKit to read and write the Mac's Calendar, and Calendar syncs with Google. Set it up once:
+
+1. **System Settings, Internet Accounts, Google**: add your account and switch **Calendars** on.
+2. **Calendar, Settings, General, Default Calendar**: pick your Google calendar. Events typed in the notch go to the default one.
+3. The first `event` makes macOS ask whether Consigliere may use your Calendars. Say yes.
+
+The alerts are Calendar's own, so they come when Calendar says, and Consigliere says nothing by himself. **Status:** written 11 December 2026, never built or run (it was written without a Mac to hand); see `BLIND_SPOTS.md` B13a. Not done on purpose: jobs do not write themselves into the calendar and calendar events do not become jobs. That is in the parked list.
+
 **Not yet:** calendar dates like "25 September" or "the 3rd". Say `in 4 days`, or open Reminders and set it there.
 
 The first time, macOS will ask whether Consigliere may add to your Reminders and control Notes. Say yes once.
@@ -621,7 +631,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   "target": "https://…", "profile": "personal", "living": true }
 ```
 
-`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.valvesoftware.steam`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `tuner`, `timer`, `note`, `reminder`, `flip`, `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `playpause`, `next`, `louder`, `quieter` and `volume`.
+`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.valvesoftware.steam`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `tuner`, `timer`, `note`, `reminder`, `event`, `flip`, `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `playpause`, `next`, `louder`, `quieter` and `volume`.
 
 ---
 
@@ -677,7 +687,7 @@ This section will grow once the app has actually run. What can already be predic
 | The look | **Nocturne, liner notes**, chosen and built (section 14). |
 | Version 2 (11 Oct 2026) | Jobs with starters, the character who flies out, the diary, music by name (sections 20 to 23). Brain built and tested in JavaScript and Swift; the app builds. **Not yet run.** |
 
-Ideas that are parked, not planned: a calculator in the box (so sums never go to the AI), Look (drag a box on the screen and ask about it), finding saved things by meaning, a hook so your own scripts can make him announce things, cheat codes, a metronome, screenshots into the stash, running your own Shortcuts by name, a live football score in the notch, silent "idle" cards (a chord shape, a line of Python) in the closed notch.
+Ideas that are parked, not planned: jobs with a time written into the Calendar as events, and calendar events offered as jobs, a calculator in the box (so sums never go to the AI), Look (drag a box on the screen and ask about it), finding saved things by meaning, a hook so your own scripts can make him announce things, cheat codes, a metronome, screenshots into the stash, running your own Shortcuts by name, a live football score in the notch, silent "idle" cards (a chord shape, a line of Python) in the closed notch.
 
 ---
 
