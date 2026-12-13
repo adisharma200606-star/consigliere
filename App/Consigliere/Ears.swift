@@ -1,5 +1,7 @@
 import AVFoundation
 import Speech
+import ConsigliereCore
+import CoreMedia
 
 /// Hold-to-talk. Starts listening when the talk key goes down, and hands back the words when it comes up.
 ///
@@ -15,6 +17,8 @@ final class Ears {
     private var latest = ""
     private var finish: ((String) -> Void)?
     private(set) var isListening = false
+    /// The sound of the current listen, kept only when asked (for Gnani) and only until the next one.
+    private var tape: SoundTape?
 
     var isOnDevice: Bool { recognizer?.supportsOnDeviceRecognition ?? false }
 
@@ -29,7 +33,8 @@ final class Ears {
     }
 
     /// `hints` are the names of his things, so "yt" and "consigliere" are heard as words and not as noise.
-    func start(hints: [String], onPartial: @escaping (String) -> Void) {
+    /// `keepSound` also keeps the raw sound in memory, so it can be sent to Gnani when the key comes up.
+    func start(hints: [String], keepSound: Bool = false, onPartial: @escaping (String) -> Void) {
         guard !isListening, let recognizer = recognizer, recognizer.isAvailable,
               SFSpeechRecognizer.authorizationStatus() == .authorized else { return }
 
@@ -39,8 +44,13 @@ final class Ears {
         request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
         self.request = request
         latest = ""
+        let tape = keepSound ? SoundTape() : nil
+        self.tape = tape
 
-        guard let mic = MicStream(onSound: { request.appendAudioSampleBuffer($0) }) else {
+        guard let mic = MicStream(onSound: { buffer in
+            request.appendAudioSampleBuffer(buffer)
+            tape?.add(buffer)
+        }) else {
             NSLog("Consigliere: no microphone could be opened")
             return
         }
@@ -89,5 +99,34 @@ final class Ears {
         task = nil
         request = nil
         finish(latest)
+    }
+}
+
+extension Ears {
+    /// Hands over the sound kept during the last listen (empty when none was kept) and forgets it.
+    func takeSound() -> (samples: [Float], rate: Double) {
+        defer { tape = nil }
+        return tape?.contents() ?? ([], 0)
+    }
+}
+
+/// The sound of one listen, collected from the microphone's background queue. In memory only, and capped at
+/// Gnani's 30 seconds, so holding the key for a long time cannot fill the memory.
+final class SoundTape: @unchecked Sendable {
+    private let lock = NSLock()
+    private var samples: [Float] = []
+    private var rate: Double = 0
+
+    func add(_ buffer: CMSampleBuffer) {
+        guard let slice = MicStream.samples(in: buffer) else { return }
+        lock.lock(); defer { lock.unlock() }
+        if rate == 0 { rate = slice.sampleRate }
+        guard slice.sampleRate == rate, Double(samples.count) < Gnani.maxSeconds * rate else { return }
+        samples.append(contentsOf: slice.samples)
+    }
+
+    func contents() -> (samples: [Float], rate: Double) {
+        lock.lock(); defer { lock.unlock() }
+        return (samples, rate)
     }
 }

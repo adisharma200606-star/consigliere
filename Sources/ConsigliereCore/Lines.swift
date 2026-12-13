@@ -91,7 +91,6 @@ public enum Lines {
         "open_app": [Line(id: "fb-oa1", text: "She's running, boss.")],
         "open_path": [Line(id: "fb-op1", text: "The drawer is open.")],
         "open_tool": [Line(id: "fb-ot1", text: "At your service.")],
-        "all_in_tune": [Line(id: "fb-at1", text: "Bellissimo. She sings.")],
         "timer_done": [Line(id: "fb-td1", text: "Time's up, boss.")],
         "bookmark_moved": [Line(id: "fb-bm1", text: "I remember where you stopped.")],
         "explained": [Line(id: "fb-ex1", text: "Here. In plain words.")],

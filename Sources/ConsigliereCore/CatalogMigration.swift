@@ -8,6 +8,12 @@ import Foundation
 /// update — loading a config that already has a "catalog" array just uses that array as-is.
 public enum CatalogMigration {
 
+    /// Built-in tools whose code was deleted (13 December 2026: the tuner, for the launch). An old config
+    /// that still has one, as a built-in tool pointing at that tool, loses it, so no name opens nothing.
+    /// His own entry that happens to share the name stays. "flip" is deliberately not here: it left the
+    /// defaults, so new installs never get it, but configs that already have it keep it and it still works.
+    public static let retiredTools: Set<String> = ["tuner"]
+
     public struct Result: Equatable {
         public let catalog: [CatalogEntry]
         /// Sorted, for stable comparisons and fixtures.
@@ -19,6 +25,7 @@ public enum CatalogMigration {
     /// disturbing anything the person added or changed themselves. An entry that was offered before and
     /// is missing now was deleted on purpose, and stays deleted.
     public static func merge(existing: [CatalogEntry], defaults: [CatalogEntry], alreadyOffered: Set<String>) -> Result {
+        let existing = existing.filter { !($0.kind == .tool && retiredTools.contains($0.target)) }
         var existingNames = Set(existing.map { $0.name })
         var offered = alreadyOffered
         var merged = existing

@@ -71,26 +71,14 @@ const MATCH_CASES = [
   ['c', 'open', 'claude', null, { claude: 5 }, true],
   ['g', 'open', 'google', null, { gmail: 99 }, true], // exact alias still beats a popular prefix
 
-  // built-in tools are just more names in the catalog
-  ['tune', 'open', 'tuner', null, {}, true],
-  ['tuner', 'open', 'tuner', null, {}, true],
-  ['guitar tuner', 'open', 'tuner', null, {}, true],
-  ['uke', 'open', 'tuner', null, {}, true],
-  ['open the tuner', 'open', 'tuner', null, {}, true],
-
-  // a tool that takes words: the timer
+  // built-in tools are just more names in the catalog; the timer is one that takes words
   ['timer', 'open', 'timer', null, {}, true],
   ['timer 10', 'search', 'timer', '10', {}, true],
   ['countdown 1:30', 'search', 'timer', '1:30', {}, true],
   ['set a timer for 10 minutes', 'search', 'timer', 'for 10 minutes', {}, true],
   ['10 min timer', 'search', 'timer', '10 min', {}, true],
   ['ti', 'open', 'timer', null, {}, true],
-  ['tu', 'open', 'tuner', null, {}, true],
 
-  ['one eighty', 'open', 'flip', null, {}, true],
-  ['180', 'open', 'flip', null, {}, true],
-  ['flip', 'open', 'flip', null, {}, true],
-  ['rotate', 'open', 'flip', null, {}, true],
   ['help', 'open', 'help', null, {}, true],
   ['tutorial', 'open', 'help', null, {}, true],
   ['bored', 'open', 'bored', null, {}, true],
@@ -221,7 +209,7 @@ test('plan: sites, apps, paths and searches', () => {
     'https://www.youtube.com/results?search_query=berserk%20%26%20guts%3A%201997%20ost');
   assert.strictEqual(core.plan(core.match('g café ☕', catalog)).url,
     'https://www.google.com/search?q=caf%C3%A9%20%E2%98%95');
-  assert.deepStrictEqual(core.plan(core.match('tune', catalog)), { type: 'openTool', tool: 'tuner', entry: 'tuner' });
+  assert.deepStrictEqual(core.plan(core.match('help', catalog)), { type: 'openTool', tool: 'help', entry: 'help' });
   assert.deepStrictEqual(core.plan(core.match('timer 10', catalog)), { type: 'openTool', tool: 'timer', argument: '10', entry: 'timer' });
   assert.strictEqual(core.plan(core.match('zzz', catalog)), null);
   assert.strictEqual(core.plan(core.match('', catalog)), null);

@@ -2,7 +2,7 @@ import AVFoundation
 import CoreAudio
 import CoreMedia
 
-/// Listens to one chosen microphone and hands out what it hears, for hold-to-talk and the tuner.
+/// Listens to one chosen microphone and hands out what it hears, for hold-to-talk.
 ///
 /// Why this exists: when Bluetooth headphones (AirPods and the like) are connected, macOS makes *their*
 /// microphone the default. Bluetooth cannot carry good stereo sound and a microphone at the same time, so the

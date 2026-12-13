@@ -101,7 +101,7 @@ public struct MotionTheme: Codable, Equatable {
 public struct LookTheme: Codable, Equatable {
     /// The name of the palette ("nocturne"). Informational.
     public var palette: String
-    /// The one accent colour, "#RRGGBB": the selected row's marker, the line he says, the tuner's needle.
+    /// The one accent colour, "#RRGGBB": the selected row's marker, the line he says.
     public var accent: String
     /// The three colours of the soft light around the open notch: inner, middle, outer.
     public var glowColors: [String]
@@ -109,7 +109,7 @@ public struct LookTheme: Codable, Equatable {
     public var glowStrength: Double
     /// How visible the film grain on the notch is, 0 to 1. Around 0.06 is barely there.
     public var grain: Double
-    /// Base text size in points. The typed text and the tuner note scale from it.
+    /// Base text size in points. The typed text scales from it.
     public var textSize: Double
     /// How long one pulse of the cursor takes, in milliseconds.
     public var caretBlinkMs: Double
@@ -228,40 +228,6 @@ public struct Theme: Codable, Equatable {
         motion = try c.decodeIfPresent(MotionTheme.self, forKey: .motion) ?? MotionTheme()
         look = try c.decodeIfPresent(LookTheme.self, forKey: .look) ?? LookTheme()
         voice = try c.decodeIfPresent(VoiceTheme.self, forKey: .voice) ?? VoiceTheme()
-    }
-}
-
-public struct TunerConfig: Codable, Equatable {
-    /// Reference pitch for A4 in Hz. 440 unless he is playing along with something tuned differently.
-    public var a4: Double
-    /// How close, in cents, counts as in tune.
-    public var toleranceCents: Double
-    /// The tuning the tuner opens on. "chromatic" means any note.
-    public var lastTuningID: String
-    /// His own tunings, shown after the built-in ones.
-    public var customTunings: [Tuning]
-
-    public init(a4: Double = 440, toleranceCents: Double = 5, lastTuningID: String = "guitar-standard", customTunings: [Tuning] = []) {
-        self.a4 = a4
-        self.toleranceCents = toleranceCents
-        self.lastTuningID = lastTuningID
-        self.customTunings = customTunings
-    }
-
-    private enum CodingKeys: String, CodingKey { case a4, toleranceCents, lastTuningID, customTunings }
-
-    public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        let d = TunerConfig()
-        a4 = try c.decodeIfPresent(Double.self, forKey: .a4) ?? d.a4
-        toleranceCents = try c.decodeIfPresent(Double.self, forKey: .toleranceCents) ?? d.toleranceCents
-        lastTuningID = try c.decodeIfPresent(String.self, forKey: .lastTuningID) ?? d.lastTuningID
-        customTunings = try c.decodeIfPresent([Tuning].self, forKey: .customTunings) ?? d.customTunings
-    }
-
-    /// Built-in tunings followed by his own.
-    public var allTunings: [Tuning] {
-        return DefaultTunings.all + customTunings
     }
 }
 
@@ -478,33 +444,6 @@ public struct MusicConfig: Codable, Equatable {
     }
 }
 
-/// Text replacement in apps that ignore macOS's own (see TextReplacement.swift). The list itself is the one
-/// in System Settings → Keyboard → Text Replacements; `extra` adds more, and wins when a shortcut is in both.
-public struct TextReplacementConfig: Codable, Equatable {
-    public var on: Bool
-    /// Bundle identifiers of the apps it works in. A prefix: "com.brave.Browser" also covers Brave's web apps.
-    /// Never add Search or Safari: WebKit browsers do macOS's own replacement already, so a shortcut would be
-    /// replaced twice and the second pass would delete part of the first.
-    public var apps: [String]
-    public var extra: [TextReplacement]
-
-    public init(on: Bool = true, apps: [String] = ["com.brave.Browser"], extra: [TextReplacement] = []) {
-        self.on = on
-        self.apps = apps
-        self.extra = extra
-    }
-
-    private enum CodingKeys: String, CodingKey { case on, apps, extra }
-
-    public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        let d = TextReplacementConfig()
-        on = try c.decodeIfPresent(Bool.self, forKey: .on) ?? d.on
-        apps = try c.decodeIfPresent([String].self, forKey: .apps) ?? d.apps
-        extra = try c.decodeIfPresent([TextReplacement].self, forKey: .extra) ?? d.extra
-    }
-}
-
 public struct Config: Codable, Equatable {
     public var hotkeys: Hotkeys
     /// The browser web pages open in, by bundle identifier. Search since 24 November 2026, when Adi moved
@@ -516,8 +455,9 @@ public struct Config: Codable, Equatable {
     public var speak: Bool
     /// The accent the Mac should expect when you talk to it. "en-IN" is English as spoken in India.
     public var speechLocale: String
+    /// Talking through Gnani instead of only Apple's recogniser (see Gnani.swift). Off by default.
+    public var gnani: GnaniConfig
     public var theme: Theme
-    public var tuner: TunerConfig
     public var ask: AskConfig
     public var feedback: FeedbackConfig
     /// When on, every app installed on this Mac can be opened by typing its name, with no entry needed.
@@ -525,7 +465,6 @@ public struct Config: Codable, Equatable {
     public var jobs: JobsConfig
     public var character: CharacterConfig
     public var music: MusicConfig
-    public var textReplacement: TextReplacementConfig
     /// A small icon in the menu bar with Settings, Mute and Quit: the menu that is always there to click,
     /// unlike a right-click on the notch, which the notch's own window can swallow.
     public var menuBarIcon: Bool
@@ -549,31 +488,30 @@ public struct Config: Codable, Equatable {
         }
     }
 
-    public init(hotkeys: Hotkeys = Hotkeys(), browser: String = Config.searchBrowser, brave: BraveConfig = BraveConfig(), speak: Bool = true, speechLocale: String = "en-IN",
-                theme: Theme = Theme(), tuner: TunerConfig = TunerConfig(), ask: AskConfig = AskConfig(),
+    public init(hotkeys: Hotkeys = Hotkeys(), browser: String = Config.searchBrowser, brave: BraveConfig = BraveConfig(), speak: Bool = true, speechLocale: String = "en-IN", gnani: GnaniConfig = GnaniConfig(),
+                theme: Theme = Theme(), ask: AskConfig = AskConfig(),
                 feedback: FeedbackConfig = FeedbackConfig(), includeInstalledApps: Bool = true,
                 jobs: JobsConfig = JobsConfig(), character: CharacterConfig = CharacterConfig(), music: MusicConfig = MusicConfig(),
-                textReplacement: TextReplacementConfig = TextReplacementConfig(), menuBarIcon: Bool = true,
+                menuBarIcon: Bool = true,
                 catalog: [CatalogEntry] = DefaultCatalog.entries) {
         self.hotkeys = hotkeys
         self.browser = browser
         self.brave = brave
         self.speak = speak
         self.speechLocale = speechLocale
+        self.gnani = gnani
         self.theme = theme
-        self.tuner = tuner
         self.ask = ask
         self.feedback = feedback
         self.includeInstalledApps = includeInstalledApps
         self.jobs = jobs
         self.character = character
         self.music = music
-        self.textReplacement = textReplacement
         self.menuBarIcon = menuBarIcon
         self.catalog = catalog
     }
 
-    private enum CodingKeys: String, CodingKey { case hotkeys, browser, brave, speak, speechLocale, theme, tuner, ask, feedback, includeInstalledApps, jobs, character, music, textReplacement, menuBarIcon, catalog }
+    private enum CodingKeys: String, CodingKey { case hotkeys, browser, brave, speak, speechLocale, gnani, theme, ask, feedback, includeInstalledApps, jobs, character, music, menuBarIcon, catalog }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -583,15 +521,14 @@ public struct Config: Codable, Equatable {
         brave = try c.decodeIfPresent(BraveConfig.self, forKey: .brave) ?? BraveConfig()
         speak = try c.decodeIfPresent(Bool.self, forKey: .speak) ?? true
         speechLocale = try c.decodeIfPresent(String.self, forKey: .speechLocale) ?? "en-IN"
+        gnani = try c.decodeIfPresent(GnaniConfig.self, forKey: .gnani) ?? GnaniConfig()
         theme = try c.decodeIfPresent(Theme.self, forKey: .theme) ?? Theme()
-        tuner = try c.decodeIfPresent(TunerConfig.self, forKey: .tuner) ?? TunerConfig()
         ask = try c.decodeIfPresent(AskConfig.self, forKey: .ask) ?? AskConfig()
         feedback = try c.decodeIfPresent(FeedbackConfig.self, forKey: .feedback) ?? FeedbackConfig()
         includeInstalledApps = try c.decodeIfPresent(Bool.self, forKey: .includeInstalledApps) ?? true
         jobs = try c.decodeIfPresent(JobsConfig.self, forKey: .jobs) ?? JobsConfig()
         character = try c.decodeIfPresent(CharacterConfig.self, forKey: .character) ?? CharacterConfig()
         music = try c.decodeIfPresent(MusicConfig.self, forKey: .music) ?? MusicConfig()
-        textReplacement = try c.decodeIfPresent(TextReplacementConfig.self, forKey: .textReplacement) ?? TextReplacementConfig()
         menuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .menuBarIcon) ?? true
         catalog = try c.decodeIfPresent([CatalogEntry].self, forKey: .catalog) ?? DefaultCatalog.entries
     }

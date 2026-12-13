@@ -9,7 +9,6 @@ final class NotchModel: ObservableObject {
         case input      // the box, with matches under it
         case line       // one line of text: what he said, or a confirmation
         case pull       // something handed back from the stash
-        case tuner
         case answer     // the reply to a question
         case chooser    // "which one did you mean?"
         case timer      // the running timer, with Stop and more time
@@ -94,18 +93,6 @@ final class NotchModel: ObservableObject {
     @Published var pullTitle = ""
     @Published var pullDetail = ""
 
-    // tuner
-    @Published var tuner = TunerDisplay.idle
-    @Published var tuningName = ""
-    @Published var tuningStrings: [String] = []
-    @Published var lockedStrings: [Int] = []
-    /// How loud the microphone is right now, 0 to 1, so the tuner can show that it hears something.
-    @Published var tunerLevel: Double = 0
-    /// How many cents either side of the note count as in tune (for the band on the scale).
-    @Published var tunerTolerance: Double = 5
-    /// A sentence when the microphone cannot be used (no permission, no microphone).
-    @Published var tunerProblem: String? = nil
-
     // answer
     @Published var question = ""
     @Published var answerText = ""
@@ -128,7 +115,7 @@ final class NotchModel: ObservableObject {
 
     // the character: shown beside his lines, and flying around the screen when a job is due
     @Published var character = CharacterFrames.bundled
-    /// A job is active: his head shows in the menu bar (MenuBarHead).
+    /// A job is active: his head in the menu bar moves now and then (MenuBarHead). It is there either way.
     @Published var jobWaiting = false
     /// Replaces "hold to talk" in the box, for example "what opens it?" while a job is being given a starter.
     @Published var inputHint: String? = nil
@@ -155,7 +142,6 @@ final class NotchModel: ObservableObject {
     var onSubmit: (Int?) -> Void = { _ in }
     var onAnother: () -> Void = {}
     var onChoose: (Int) -> Void = { _ in }
-    var onTuningStep: (Int) -> Void = { _ in }
     var onCopyCommand: () -> Void = {}
     var onTimerTap: () -> Void = {}
     var onMusicTap: () -> Void = {}

@@ -11,7 +11,7 @@
 Type the name of a thing and it opens. Drop a link on the notch and it is saved. Click the notch when you are bored and it hands one back.
 
 [![ci](https://github.com/adisharma200606-star/consigliere/actions/workflows/ci.yml/badge.svg)](https://github.com/adisharma200606-star/consigliere/actions/workflows/ci.yml)
-&nbsp;macOS 13+ · Swift / SwiftUI / AppKit · Objective-C · JavaScript reference brain · 130 automated tests
+&nbsp;macOS 13+ · Swift / SwiftUI / AppKit · Objective-C · JavaScript reference brain · 144 automated tests
 
 </div>
 
@@ -24,10 +24,10 @@ Type the name of a thing and it opens. Drop a link on the notch and it is saved.
 
 ## In thirty seconds
 
-- **What it is:** a native macOS app that turns the notch into a command bar. `yt` opens YouTube in the right Brave profile, `timer 25` starts a countdown beside the notch, `remind me to call mom at 5` lands in Apple Reminders, `play beabadoobee` starts Spotify, `180` turns the screen upside down, and the Text Replacements from macOS finally work in Brave. After each action, a dry one-liner in an Italian accent: *"Nobody saw nothing. It's open."*
+- **What it is:** a native macOS app that turns the notch into a command bar. `yt` opens YouTube in the right Brave profile, `timer 25` starts a countdown beside the notch, `remind me to call mom at 5` lands in Apple Reminders, `play beabadoobee` starts Spotify, and the player in the notch shows the words as they are sung. After each action, a dry one-liner in an Italian accent: *"Nobody saw nothing. It's open."*
 - **Why it is interesting:** it has a real product spine. A handful of rules, written into the spec before any code, decided every feature and killed most of the ideas proposed (see [the rules](#the-rules)).
 - **How it was built:** I have no computer science background. I designed it, directed it and debugged it on real hardware; Claude, through **Claude Code**, wrote most of the code under that direction. It was started **without a Mac**: the code was directed from a phone, and a GitHub cloud Mac was the only compiler. When a MacBook arrived, the app built and launched on the first day.
-- **How it stays correct:** the app's brain is written twice, once in plain JavaScript as the specification and once in Swift, and the Swift must reproduce the JavaScript's output exactly, on every push. 139 matcher cases, 17 instrument tunings, the timer, the reminder parser, the jobs ledger: all pinned by golden fixtures.
+- **How it stays correct:** the app's brain is written twice, once in plain JavaScript as the specification and once in Swift, and the Swift must reproduce the JavaScript's output exactly, on every push. 129 matcher cases, the timer, the reminder parser, the jobs ledger: all pinned by golden fixtures.
 - **Status:** I use it every day. Version 1 since 25 September 2026, version 2 since 11 October.
 
 ---
@@ -69,7 +69,7 @@ Seven rules went into the spec before any code (`SPEC.md`); version 2 revised th
 2. **Fast.** Under 1.5 seconds from Enter to the thing being open.
 3. **Nothing to memorise.** The box matches *names*. There is no command language, no syntax, no `/commands`. If something is not "open a thing", it is a gesture, a hotkey, or a tool that is itself just a name (`timer 10`, `note buy strings`).
 4. **He never speaks first.** Voice and sound only answer something you just did, or something you asked to be told (a timer ending).
-5. **Nothing that watches you.** No streaks, no dashboards, no screen reading, no "I noticed you have been on YouTube for an hour". One deliberate, narrow exception: [text replacement in Brave](#text-replacement-in-brave) has to see keys typed there, and is built to forget them.
+5. **Nothing that watches you.** No streaks, no dashboards, no screen reading, no "I noticed you have been on YouTube for an hour".
 6. **Scope is frozen per version.** New ideas go to a parked list until the current version runs on hardware.
 
 **What the rules killed.** A full mafia character with a face (cut, then brought back in version 2 as one small sprite that only comes out when called). A custom command language ("it looks like a coding project, not a shortcut"). A typed wake phrase. Proactive suggestions. Productivity streaks. A TV-remote visual theme. Selling it. Each was a real proposal, discussed and dropped; the ones that shaped the design are recorded in `SPEC.md`.
@@ -120,10 +120,6 @@ The box is also an address bar for questions. `how do i undo a git commit?` or `
 - An exact name always beats a question: `what's app` opens WhatsApp.
 - A **monthly budget cap** (default $2) is enforced locally from token counts. The API key lives in the macOS Keychain, never in a file or log.
 
-### A guitar and ukulele tuner
-
-`tune` turns the notch into a tuner. Pitch detection is the **YIN algorithm** (de Cheveigné and Kawahara, 2002), implemented from the paper, accurate to about a quarter of a cent on synthetic plucks for every string of every tuning. Seventeen tunings (standard, drop D, DADGAD, open G, baritone uke, low G and the rest), plus chromatic mode and custom tunings. The display only switches strings when two readings in a row agree, and only says "in tune" after the needle holds for a third of a second, so a knock on the desk never fakes it.
-
 ### Timer, notes, reminders
 
 - `timer 25`, `timer 1h30`, `timer 1:30`, `10 min timer`, `set a timer for 90 seconds`: it reads them all, counting down beside the notch, with stop and +1/+5 minutes.
@@ -154,25 +150,13 @@ Left alone for 12 seconds he goes home; after 45 seconds he goes home regardless
 - `180` rotates the built-in display upside down through a private macOS framework (see [below](#the-screen-would-not-turn)).
 - A dark settings window in the notch's colours, pages down the side, everyday settings first and rare ones folded away; changes save themselves. **Add the page I'm on**, an app picker, a three-slide tutorial, eight generated interface sounds and trackpad haptics.
 
-### Text replacement in Brave
-
-macOS lets you keep shortcuts in System Settings (`omw` → *On my way!*), and they work in Safari and every Apple app. They do nothing in Brave, or any Chromium browser: Chromium handles typing in web pages itself and never goes through macOS's text system, so the substitution never runs. If Brave is your main browser, the feature is effectively missing.
-
-Consigliere puts it back, using the **same list** you already keep in System Settings, so there is nothing new to maintain:
-
-- While Brave is the app in front, a global key monitor feeds each typed character to a small buffer. When a shortcut is followed by a space or punctuation, it sends backspaces over the shortcut and types the phrase, keeping the space or punctuation. Same rules as macOS: the shortcut has to start a word (`now` never fires inside `known`), case does not matter, the longest shortcut wins.
-- **Privacy by construction.** It only listens while Brave is in front, remembers at most the last 64 characters, in memory, and forgets them on any click, arrow key, ⌘ shortcut or app switch. Nothing typed is saved, logged or sent. macOS's secure input keeps password fields away from it entirely.
-- **No feedback loop.** The keys it types itself are stamped with a marker in the event's source data, so it never reacts to its own typing.
-- **Reads the real list.** macOS keeps it in a small SQLite database; Consigliere reads it read-only with the `sqlite3` that ships with macOS, re-reads it within 30 seconds of a change, and merges in any extra shortcuts from its own config.
-- **Same process as the rest of the brain.** The deciding part (`TypingBuffer`) is a pure function written first in JavaScript with 11 tests, which write golden fixtures that the Swift port must reproduce exactly. Only the keyboard plumbing lives in the app.
-
 ### The voice
 
 Over **400 lines across 56 categories**, read in English by a macOS Italian system voice, which gives a thick accent for free. Lines are specific where they can be: open YouTube and you usually get a YouTube line. A tested picker never repeats any of the last five lines in a category, and a dial (default 60%) decides whether a line is also spoken or only shown. The text line always shows.
 
 Every line follows the same rules: eight words or fewer, about the task or about you, never about Italians, never advice, never a question.
 
-> *"I know a guy. He opened it."* · *"Bellissimo. She sings."* (every string in tune) · *"The interest is piling up."* (a job owed) · *"You throw like my cousin."* (after being thrown)
+> *"I know a guy. He opened it."* · *"The interest is piling up."* (a job owed) · *"You throw like my cousin."* (after being thrown)
 
 ### The look
 
@@ -201,23 +185,20 @@ flowchart LR
         P[MusicPlayer<br/>Spotify Web API · AppleScript]
         R[ScreenRotator<br/>→ RotationBridge.m]
         Ch[Roamer<br/>the character]
-        X[TextReplacer<br/>Brave · CGEvent]
     end
 
     subgraph Core["ConsigliereCore (Foundation only, fully tested)"]
         Ma[Matcher] --> AP[ActionPlan]
         St[Stash]
         Li[Lines]
-        Tu[Tuner / YIN]
         Ca[Capture parser]
         Jo[Jobs]
         Mi[CatalogMigration]
-        Tb[TypingBuffer]
     end
 
     H & S & T & E --> B
     B <--> Core
-    B --> O & N & M & C & A & P & R & Ch & X
+    B --> O & N & M & C & A & P & R & Ch
 ```
 
 Two ideas explain most of the design.
@@ -261,8 +242,6 @@ The regenerated Xcode project is committed back to `main` automatically, so open
 **Configs that migrate themselves, without resurrecting deletions.** `config.json` is written once on first launch, so built-in commands added in later updates never appeared for existing users (this was a real bug; see below). `CatalogMigration` adds each new built-in exactly once and remembers what it has offered in a separate file, so a built-in you deleted on purpose stays deleted. A broken config is never overwritten: defaults are used for that run and your file is left alone.
 
 **Private API behind a verifying wrapper.** macOS has no public way to rotate a display. System Settings uses the private `MonitorPanel` framework, so the app does too, from a small Objective-C bridge (the category trick that lets Objective-C send messages the SDK does not declare). The important part is in Swift: it never trusts "success". It reads the public `CGDisplayRotation` afterwards and escalates through three methods if the screen did not actually move.
-
-**Watching keys, narrowly.** Text replacement needs to see what is typed in Brave, which cuts against rule 5. Instead of a blanket key logger, the scope is the smallest that works: one app, the last 64 characters, memory only, reset on every click, and a diagnostic log that records the permission state and the size of the list, never the text. The exception is written into the project's rules, so it cannot quietly grow.
 
 **Secrets never touch disk.** The Claude key and the Spotify client ID and secret live in the Keychain. Diagnostic logs (`~/.consigliere/music.log`, `flip.log`) record every step of an attempt and never a key.
 
@@ -316,10 +295,9 @@ What I learned, in one line each:
 | Swift, the brain (`ConsigliereCore`, excluding generated files) | ~3,600 lines |
 | Objective-C rotation bridge | ~180 lines |
 | JavaScript reference brain + tests | ~2,700 lines |
-| Automated tests | 62 JavaScript + 68 Swift |
-| Golden matcher cases | 139 |
-| Voice lines | 400+ in 56 categories |
-| Tunings | 17, plus chromatic and custom |
+| Automated tests | 69 JavaScript + 75 Swift |
+| Golden matcher cases | 129 |
+| Voice lines | 393 in 54 categories |
 | Interface sounds | 8, synthesised by a Python script (nothing sampled) |
 | Third-party dependencies | 2 (DynamicNotchKit, vendored with 3 marked patches; HotKey) |
 | From first commit to running on a Mac | 7 days (18 → 25 Sep 2026), most of them without one |
@@ -331,8 +309,8 @@ What I learned, in one line each:
 
 | | |
 |---|---|
-| **Confirmed on my MacBook, used daily** | opening sites, apps and folders by name; Brave profiles; the notch box and the Nocturne look; settings and custom entries; the timer; screen flip, including with an HDMI display; Spotify by name; jobs; the character, his head beside the notch when a job is due, and `pet`; text replacement in Brave; the install script |
-| **Built and unit-tested, not yet individually confirmed on hardware** | hold-to-talk; the tuner's microphone path; Ask; Notes, Reminders and the diary; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music |
+| **Confirmed on my MacBook, used daily** | opening sites, apps and folders by name; Brave profiles; the notch box and the Nocturne look; settings and custom entries; the timer; screen flip, including with an HDMI display; Spotify by name; jobs; the character, his head in the menu bar, and `pet`; the install script |
+| **Built and unit-tested, not yet individually confirmed on hardware** | hold-to-talk; Ask; Notes, Reminders and the diary; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music |
 | **Not built** | calendar dates like "25 September" in reminders; live web search in Ask; a Mac App Store build (it uses a private framework and is not sandboxed, by design) |
 
 Every unconfirmed assumption, with what to try if it is wrong, is in [`BLIND_SPOTS.md`](BLIND_SPOTS.md).
@@ -379,7 +357,7 @@ Notes for anyone else running it: sites open in **Brave** with `personal` / `wor
 | `App/Consigliere/` | The Mac app. `Brain.swift` is the place to start. |
 | `App/RotationBridge/` | The Objective-C bridge to the private rotation API. |
 | `App/Vendor/DynamicNotchKit/` | The notch window library, with three marked patches. |
-| `defaults/` | The built-in catalog, the tunings and the voice lines, as JSON. |
+| `defaults/` | The built-in catalog and the voice lines, as JSON. |
 | `scripts/` | Install, code generators, the sound synthesiser, sprite tools. |
 | `prototype/` | The phone prototype, one web page. |
 | `docs/IPHONE.md` | Two iPhone Shortcuts that share the stash. |
@@ -391,7 +369,7 @@ Notes for anyone else running it: sites open in **Brave** with `personal` / `wor
 - [DynamicNotchKit](https://github.com/MrKai77/DynamicNotchKit) by Kai Azim (MIT), vendored with three small patches for the glow, rim and grain.
 - [HotKey](https://github.com/soffes/HotKey) by Sam Soffes (MIT).
 - [IBM Plex Mono](https://github.com/IBM/plex) (SIL Open Font License).
-- The YIN pitch detector follows de Cheveigné and Kawahara (2002). The rotation bridge uses the same widely documented technique as [Rotator](https://github.com/B-HS/rotator); no code was copied. Ideas, not code, from [Boring Notch](https://github.com/TheBoredTeam/boring.notch) and NotchDrop.
+- The rotation bridge uses the same widely documented technique as [Rotator](https://github.com/B-HS/rotator); no code was copied. Ideas, not code, from [Boring Notch](https://github.com/TheBoredTeam/boring.notch) and NotchDrop.
 - Everything else, including the sounds, the grain texture and the bundled dragon sprite, was made for this project. Full details in [`REFERENCES.md`](REFERENCES.md).
 
 ---

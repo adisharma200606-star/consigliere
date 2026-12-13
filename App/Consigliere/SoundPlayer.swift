@@ -15,7 +15,7 @@ final class SoundPlayer {
 
     /// Loads every sound once, so playing one later is instant.
     func preload() {
-        for name in ["open", "close", "save", "pull", "nope", "answer", "lock", "done"] {
+        for name in ["open", "close", "save", "pull", "nope", "answer", "done"] {
             // XcodeGen copies resources into the top of the bundle; look in a "sounds" folder too, in case
             // the project is ever set up to keep the folder.
             let url = Bundle.main.url(forResource: name, withExtension: "wav")

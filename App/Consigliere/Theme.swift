@@ -33,9 +33,6 @@ struct NotchTheme: Equatable {
     static let hairline = Color(red: 0.90, green: 0.92, blue: 0.95).opacity(0.10)
     static let dim = secondary
 
-    // Kept for the tuner: a string that is off reads pale, one that is in tune reads bright.
-    static var off: Color { secondary }
-    static let ok = Color.white
     static let row = Color.white.opacity(0.06)
 
     init(_ theme: Theme) {

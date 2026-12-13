@@ -14,7 +14,6 @@ struct NotchRootView: View {
             case .input: InputScreen(model: model)
             case .line: LineScreen(model: model)
             case .pull: PullScreen(model: model)
-            case .tuner: TunerScreen(model: model)
             case .answer: AnswerScreen(model: model)
             case .chooser: ChooserScreen(model: model)
             case .timer: TimerScreen(model: model)

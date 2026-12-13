@@ -122,18 +122,6 @@
       "target": "~/Desktop"
     },
     {
-      "name": "tuner",
-      "display": "Tuner",
-      "aliases": [
-        "tune",
-        "guitar tuner",
-        "ukulele tuner",
-        "uke"
-      ],
-      "kind": "tool",
-      "target": "tuner"
-    },
-    {
       "name": "timer",
       "display": "Timer",
       "aliases": [
@@ -188,19 +176,6 @@
       ],
       "kind": "tool",
       "target": "pull"
-    },
-    {
-      "name": "flip",
-      "display": "Flip the screen",
-      "aliases": [
-        "one eighty",
-        "180",
-        "rotate",
-        "flip screen",
-        "upside down"
-      ],
-      "kind": "tool",
-      "target": "flip"
     },
     {
       "name": "help",

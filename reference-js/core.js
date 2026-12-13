@@ -525,8 +525,7 @@
     another:       { sound: 'pull',   haptic: null },
     unknown:       { sound: 'nope',   haptic: 'generic' },
     answer:        { sound: 'answer', haptic: null },
-    tunerLock:     { sound: 'lock',   haptic: 'alignment' },
-    allInTune:     { sound: 'done',   haptic: 'generic' },
+    jobDone:       { sound: 'done',   haptic: 'generic' },
     timerDone:     { sound: 'done',   haptic: 'generic' }
   };
 

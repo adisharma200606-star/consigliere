@@ -121,18 +121,6 @@
       "target": "~/Desktop"
     },
     {
-      "name": "tuner",
-      "display": "Tuner",
-      "aliases": [
-        "tune",
-        "guitar tuner",
-        "ukulele tuner",
-        "uke"
-      ],
-      "kind": "tool",
-      "target": "tuner"
-    },
-    {
       "name": "timer",
       "display": "Timer",
       "aliases": [
@@ -187,19 +175,6 @@
       ],
       "kind": "tool",
       "target": "pull"
-    },
-    {
-      "name": "flip",
-      "display": "Flip the screen",
-      "aliases": [
-        "one eighty",
-        "180",
-        "rotate",
-        "flip screen",
-        "upside down"
-      ],
-      "kind": "tool",
-      "target": "flip"
     },
     {
       "name": "help",
@@ -893,10 +868,6 @@
         {
           "name": "github",
           "band": "prefix"
-        },
-        {
-          "name": "tuner",
-          "band": "subsequence"
         }
       ],
       "plan": {
@@ -1030,10 +1001,6 @@
         {
           "name": "downloads",
           "band": "prefix"
-        },
-        {
-          "name": "flip",
-          "band": "wordPrefix"
         },
         {
           "name": "quieter",
@@ -1352,96 +1319,6 @@
       }
     },
     {
-      "input": "tune",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "tuner",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "tuner",
-        "entry": "tuner"
-      }
-    },
-    {
-      "input": "tuner",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "tuner",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "tuner",
-        "entry": "tuner"
-      }
-    },
-    {
-      "input": "guitar tuner",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "tuner",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "tuner",
-        "entry": "tuner"
-      }
-    },
-    {
-      "input": "uke",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "tuner",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "tuner",
-        "entry": "tuner"
-      }
-    },
-    {
-      "input": "open the tuner",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "tuner",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "tuner",
-        "entry": "tuner"
-      }
-    },
-    {
       "input": "timer",
       "usage": {},
       "mode": "open",
@@ -1563,108 +1440,6 @@
         "type": "openTool",
         "tool": "timer",
         "entry": "timer"
-      }
-    },
-    {
-      "input": "tu",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "tuner",
-          "band": "prefix"
-        },
-        {
-          "name": "help",
-          "band": "prefix"
-        },
-        {
-          "name": "louder",
-          "band": "prefix"
-        },
-        {
-          "name": "quieter",
-          "band": "prefix"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "tuner",
-        "entry": "tuner"
-      }
-    },
-    {
-      "input": "one eighty",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "flip",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "flip",
-        "entry": "flip"
-      }
-    },
-    {
-      "input": "180",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "flip",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "flip",
-        "entry": "flip"
-      }
-    },
-    {
-      "input": "flip",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "flip",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "flip",
-        "entry": "flip"
-      }
-    },
-    {
-      "input": "rotate",
-      "usage": {},
-      "mode": "open",
-      "confident": true,
-      "query": null,
-      "results": [
-        {
-          "name": "flip",
-          "band": "exact"
-        }
-      ],
-      "plan": {
-        "type": "openTool",
-        "tool": "flip",
-        "entry": "flip"
       }
     },
     {

@@ -8,6 +8,11 @@
  *
  * The fix runs once at every launch: add any built-in entry that is missing and has never been offered
  * before. An entry that WAS offered before and is missing now was deleted on purpose, and stays deleted.
+ *
+ * It also takes away built-in tools that no longer exist (RETIRED_TOOLS), so an old config does not keep a
+ * name that opens nothing. Only an entry that is still a built-in tool pointing at that tool goes: if he made
+ * his own "tuner" that opens a website, it stays. ("flip" is deliberately not retired: it left the defaults
+ * on 13 December 2026, so new installs never get it, but the code is still there for configs that have it.)
  */
 (function (root) {
   'use strict';
@@ -19,7 +24,13 @@
    * alreadyOffered:  names of built-ins ever added by a previous run of this function (array)
    * Returns { catalog, offered }. `offered` is sorted, for stable, comparable output.
    */
+  // Tools whose code was deleted (13 December 2026: the tuner, for the launch).
+  var RETIRED_TOOLS = ['tuner'];
+
   function mergeBuiltinCatalog(existing, defaults, alreadyOffered) {
+    existing = existing.filter(function (e) {
+      return !(e.kind === 'tool' && RETIRED_TOOLS.indexOf(e.target) !== -1);
+    });
     var existingNames = {};
     existing.forEach(function (e) { existingNames[e.name] = true; });
     var offeredSet = {};
@@ -40,7 +51,7 @@
     return { catalog: merged, offered: Object.keys(offeredSet).sort() };
   }
 
-  var api = { mergeBuiltinCatalog: mergeBuiltinCatalog };
+  var api = { mergeBuiltinCatalog: mergeBuiltinCatalog, RETIRED_TOOLS: RETIRED_TOOLS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ConsigliereMigrate = api;
 })(typeof self !== 'undefined' ? self : this);

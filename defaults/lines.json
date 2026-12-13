@@ -587,40 +587,6 @@
       "text": "Tick tock, finito."
     }
   ],
-  "all_in_tune": [
-    {
-      "id": "at01",
-      "text": "Bellissimo. She sings."
-    },
-    {
-      "id": "at02",
-      "text": "Perfetto. Now play something."
-    },
-    {
-      "id": "at03",
-      "text": "In tune. Like family."
-    },
-    {
-      "id": "at04",
-      "text": "Six for six. Beautiful."
-    },
-    {
-      "id": "at05",
-      "text": "Now that is a guitar."
-    },
-    {
-      "id": "at06",
-      "text": "Music to my ears. Literally."
-    },
-    {
-      "id": "at07",
-      "text": "She's ready for the stage."
-    },
-    {
-      "id": "at08",
-      "text": "Every string, an angel."
-    }
-  ],
   "bookmark_moved": [
     {
       "id": "bm01",
@@ -941,32 +907,6 @@
     {
       "id": "dk03",
       "text": "Your desk, signore."
-    }
-  ],
-  "target:tuner": [
-    {
-      "id": "tu01",
-      "text": "Let's hear her sing."
-    },
-    {
-      "id": "tu02",
-      "text": "Strings, eh. We fix them."
-    },
-    {
-      "id": "tu03",
-      "text": "Pluck. I listen."
-    },
-    {
-      "id": "tu04",
-      "text": "My ears are all yours."
-    },
-    {
-      "id": "tu05",
-      "text": "Bring her here. We make her sing."
-    },
-    {
-      "id": "tu06",
-      "text": "The tuning fork is out."
     }
   ],
   "target:note": [

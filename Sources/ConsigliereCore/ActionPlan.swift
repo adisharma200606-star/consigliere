@@ -9,7 +9,7 @@ public enum ActionPlan: Equatable {
     case openApp(bundleID: String, entry: String)
     /// Open a file or folder. The path may start with "~".
     case openPath(path: String, entry: String)
-    /// Show something built into Consigliere in the notch: "tuner" or "timer".
+    /// Show something built into Consigliere in the notch: "timer" or "help".
     /// `argument` holds any words typed with the name, so "timer 10" arrives as tool "timer", argument "10".
     case openTool(tool: String, argument: String?, entry: String)
     /// Ask the question and show a short answer in the notch. The only plan that needs the internet.

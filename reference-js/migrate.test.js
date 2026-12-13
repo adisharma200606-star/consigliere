@@ -50,6 +50,20 @@ test('migrate: a brand new built-in nobody has ever seen gets added once', () =>
   assert.ok(r.offered.includes('calculator'));
 });
 
+const tool = (name, target) => ({ name: name, aliases: [], kind: 'tool', target: target });
+
+test('migrate: a retired built-in tool is taken out of an old config', () => {
+  const old = [entry('youtube'), tool('tuner', 'tuner'), tool('flip', 'flip'), tool('timer', 'timer')];
+  const r = m.mergeBuiltinCatalog(old, [entry('youtube'), tool('timer', 'timer')], ['flip', 'timer', 'tuner', 'youtube']);
+  assert.deepStrictEqual(r.catalog.map(e => e.name), ['youtube', 'flip', 'timer'],
+    'the tuner is gone; flip left the defaults but is not retired, so a config that has it keeps it');
+});
+
+test('migrate: his own entry that happens to be called "tuner" stays', () => {
+  const r = m.mergeBuiltinCatalog([entry('tuner')], [], []);
+  assert.deepStrictEqual(r.catalog.map(e => e.name), ['tuner']);
+});
+
 test('write migrate fixtures', () => {
   const dir = path.join(__dirname, '..', 'fixtures');
   const cases = [
@@ -58,7 +72,9 @@ test('write migrate fixtures', () => {
       defaults: CURRENT_DEFAULTS, offered: m.mergeBuiltinCatalog(OLD_LIVE, CURRENT_DEFAULTS, []).offered },
     { existing: OLD_LIVE.filter(e => e.name !== 'tuner'), defaults: CURRENT_DEFAULTS, offered: ['tuner', 'youtube'] },
     { existing: OLD_LIVE.concat([{ name: 'bat', aliases: [], kind: 'site', target: 'https://x', living: true }]), defaults: CURRENT_DEFAULTS, offered: [] },
-    { existing: [], defaults: CURRENT_DEFAULTS, offered: [] }
+    { existing: [], defaults: CURRENT_DEFAULTS, offered: [] },
+    { existing: [entry('youtube'), tool('tuner', 'tuner'), tool('flip', 'flip'), entry('tuner2')],
+      defaults: [entry('youtube')], offered: ['tuner', 'youtube'] }
   ].map(c => ({ ...c, result: m.mergeBuiltinCatalog(c.existing, c.defaults, c.offered) }));
   fs.writeFileSync(path.join(dir, 'migrate.json'), JSON.stringify({ cases }, null, 2));
 });

@@ -5,7 +5,7 @@ public enum EntryKind: String, Codable, Equatable, Sendable {
     case site
     case app
     case path
-    /// Something built into Consigliere itself, like the tuner. `target` names the tool.
+    /// Something built into Consigliere itself, like the timer. `target` names the tool.
     case tool
 }
 

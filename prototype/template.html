@@ -114,29 +114,6 @@
   .cmd button:focus-visible { outline: 2px solid #fff; }
   @media (prefers-reduced-motion: reduce) { .answer.thinking { animation: none; } }
 
-  /* ---- tuner ---- */
-  .tunehead { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; color: #98989D; letter-spacing: 0; padding: 0 4px; }
-  .tunehead button { all: unset; width: 40px; height: 40px; border-radius: 20px; text-align: center; cursor: pointer; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; line-height: 40px; }
-  .tunehead button:focus-visible { outline: 2px solid #fff; }
-  .tunebig { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 2px 8px 8px; min-height: 84px; }
-  .tunebig .note { font-size: 84px; font-weight: 200; letter-spacing: -0.04em; line-height: .86; }
-  .tunebig .note small { font-size: .34em; font-weight: 300; color: #98989D; margin-left: 2px; letter-spacing: 0; }
-  .tunebig .cents { text-align: right; font-size: 13px; color: #98989D; letter-spacing: 0; line-height: 1.3; }
-  .tunebig .cents b { display: block; font-size: 30px; font-weight: 300; color: var(--off); letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .tunebig.intune .cents b { color: var(--ok); }
-  .scale { position: relative; height: 24px; margin: 0 8px; }
-  .scale::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.18); }
-  .scale::after { content: ''; position: absolute; left: 50%; top: 3px; width: 2px; height: 18px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,.6); }
-  .needle { position: absolute; top: 3px; width: 18px; height: 18px; margin-left: -9px; left: 50%; border-radius: 9px; background: var(--off);
-    box-shadow: 0 0 16px var(--off); transition: left .09s linear, background .2s, box-shadow .2s; z-index: 1; }
-  .scale.intune .needle { background: var(--ok); box-shadow: 0 0 18px var(--ok); }
-  .strings { display: flex; justify-content: space-between; gap: 4px; margin: 10px 4px 0; font-size: 15px; font-weight: 500; letter-spacing: 0; }
-  .strings span { flex: 1; text-align: center; padding: 5px 0; border-radius: 10px; color: #98989D; }
-  .strings span.active { background: rgba(255,255,255,.16); color: #fff; }
-  .strings span.locked { color: var(--ok); }
-  .tunerpad { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
-  @media (prefers-reduced-motion: reduce) { .needle { transition: none; } .cursor { animation: none; } }
-
   /* ---- gesture buttons ---- */
   .gestures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 8px; }
   .btn {
@@ -151,7 +128,7 @@
     background: var(--paper); color: var(--ink); border-radius: 0; }
   .note { font-size: 14px; color: var(--muted); margin: 0 0 18px; max-width: 58ch; }
 
-  /* ---- tuning ---- */
+  /* ---- feel controls ---- */
   details { border-top: 3px solid var(--rule); padding: 4px 0 8px; }
   details:last-of-type { border-bottom: 3px solid var(--rule); }
   summary { font-weight: 800; font-size: 19px; padding: 10px 0; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
@@ -194,16 +171,6 @@
           <ul class="rows" id="rows"></ul>
         </div>
         <div class="content" id="viewLine" hidden><div class="line" id="lineText"></div></div>
-        <div class="content" id="viewTuner" hidden>
-          <div class="tunehead">
-            <button id="tunePrev" type="button" aria-label="Previous tuning">&lsaquo;</button>
-            <span id="tuneName"></span>
-            <button id="tuneNext" type="button" aria-label="Next tuning">&rsaquo;</button>
-          </div>
-          <div class="tunebig" id="tuneBig"><span class="note" id="tuneNote"></span><span class="cents" id="tuneCents"></span></div>
-          <div class="scale" id="tuneScale"><div class="needle" id="tuneNeedle"></div></div>
-          <div class="strings" id="tuneStrings"></div>
-        </div>
         <div class="content" id="viewAnswer" hidden>
           <div class="asked" id="askedText"></div>
           <div class="answer" id="answerText" aria-live="polite"></div>
@@ -230,13 +197,6 @@
     <input id="dropUrl" type="url" inputmode="url" placeholder="Paste a link to drop" value="">
   </div>
   <p class="note">Typing here runs the real matcher that ships in the app. Try <b>yt</b>, <b>you</b>, <b>yt berserk amv</b>, <b>play me some youtube</b>, <b>steem</b>, <b>timer 10s</b>. Capture a thought: <b>remind me to call mom tomorrow at 5</b>, <b>note buy new strings</b>. Or just ask something: <b>what is a closure</b>, <b>how do i undo a git commit?</b> Holding a key to talk needs the Mac's microphone, but spoken words go through this same matcher.</p>
-
-  <div class="tunerpad">
-    <button class="btn" id="btnTune" type="button">Tuner<small>type &ldquo;tune&rdquo;</small></button>
-    <button class="btn" id="btnPluck" type="button">Pluck for me<small>fake guitar</small></button>
-    <button class="btn" id="btnMic" type="button">Use my mic<small>real guitar</small></button>
-  </div>
-  <p class="note" id="tunerNote">The tuner runs the real pitch detector. &ldquo;Pluck for me&rdquo; plays a slightly flat string and slowly tunes it up, so you can watch the needle. 13 guitar tunings, 4 ukulele tunings, and a chromatic mode.</p>
 
   <details open>
     <summary>Motion</summary>
@@ -301,7 +261,6 @@
 </div>
 
 <script>/*__CORE__*/</script>
-<script>/*__TUNER__*/</script>
 <script>/*__EXTRAS__*/</script>
 <script>/*__CAPTURE__*/</script>
 <script>
@@ -312,8 +271,6 @@
   var BANK = /*__LINES__*/{};
   var SOUNDS = /*__SOUNDS__*/{};
   var capture = self.ConsigliereCapture;
-  var tunerCore = self.ConsigliereTuner;
-  var TUNINGS = /*__TUNINGS__*/[];
 
   var DEFAULTS = {
     motion: { stiffness: 260, damping: 24 },
@@ -357,7 +314,7 @@
   var closeTimer = null;
 
   var stage = $('stage'), notch = $('notch'), cmd = $('cmd');
-  var views = { input: $('viewInput'), line: $('viewLine'), pull: $('viewPull'), tuner: $('viewTuner'), answer: $('viewAnswer') };
+  var views = { input: $('viewInput'), line: $('viewLine'), pull: $('viewPull'), answer: $('viewAnswer') };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ------------------------------------------------------- spring physics
@@ -422,7 +379,6 @@
   }
   function close() {
     clearTimeout(closeTimer);
-    if (typeof stopSources === 'function') stopSources();
     if (askCtl) { try { askCtl.abort(); } catch (e) {} askCtl = null; }
     mode = 'closed'; open.target = 0; cmd.blur();
     notch.setAttribute('aria-expanded', 'false');
@@ -550,7 +506,7 @@
     cmd.blur();
     if (plan.type === 'openTool' && plan.tool === 'timer') { startCountdown(plan.argument); return; }
     if (plan.type === 'openTool' && (plan.tool === 'note' || plan.tool === 'reminder')) { captureThought(plan.tool, plan.argument, entry.name); return; }
-    if (plan.type === 'openTool') { sayLine('open_tool', entry.name); openTuner(); return; }
+    if (plan.type === 'openTool') { showLine(sayLine('open_tool', entry.name)); return; }
     var category = plan.type === 'openURL' ? 'open_site' : plan.type === 'openApp' ? 'open_app' : 'open_path';
     showLine(sayLine(category, entry.name));
   }
@@ -586,117 +542,18 @@
   }
 
 
-  // ---------------------------------------------------------------- tuner
-  var tuningIndex = 0, tuneSession = tunerCore.newSession(), resolvedTuning = null, tuneTimer = null;
-  var audioCtx = null, osc = null, oscGain = null, micStream = null, analyser = null, micBuffer = null;
-  var MODES = TUNINGS.concat([{ id: 'chromatic', instrument: 'any', name: 'Chromatic', strings: [] }]);
-
-  function setTuning(i) {
-    tuningIndex = (i + MODES.length) % MODES.length;
-    var t = MODES[tuningIndex];
-    resolvedTuning = t.strings.length ? tunerCore.resolveTuning(t, 440) : null;
-    tuneSession = tunerCore.newSession();
-    $('tuneName').textContent = (t.instrument === 'any' ? '' : t.instrument + ' / ') + t.name;
-    var row = $('tuneStrings'); row.innerHTML = '';
-    t.strings.forEach(function (n) { var sp = document.createElement('span'); sp.textContent = n; row.appendChild(sp); });
-    paintTuner({ state: 'idle', cents: 0, inTune: false, label: null });
-    refit();
-  }
-  function paintTuner(d) {
-    var spans = $('tuneStrings').children;
-    for (var i = 0; i < spans.length; i++) {
-      spans[i].classList.toggle('active', d.state !== 'idle' && d.stringIndex === i);
-      spans[i].classList.toggle('locked', tuneSession.lockedStrings.indexOf(i) >= 0);
-    }
-    var c = Math.max(-50, Math.min(50, d.cents || 0));
-    $('tuneNeedle').style.left = (50 + c) + '%';
-    $('tuneNeedle').style.opacity = d.state === 'idle' ? .3 : 1;
-    $('tuneScale').classList.toggle('intune', !!d.inTune);
-    $('tuneBig').classList.toggle('intune', !!d.inTune);
-    var note = $('tuneNote'), cents = $('tuneCents');
-    note.textContent = ''; cents.textContent = '';
-    if (d.state === 'idle') { note.textContent = '\u2013'; cents.textContent = 'pluck a string'; return; }
-    var m = /^([A-G][#b]?)(-?\d+)?$/.exec(d.label + (d.octave == null ? '' : d.octave)) || [null, d.label, ''];
-    note.appendChild(document.createTextNode(m[1]));
-    if (m[2]) { var sm = document.createElement('small'); sm.textContent = m[2]; note.appendChild(sm); }
-    var r = Math.round(d.cents), big = document.createElement('b');
-    big.textContent = d.inTune ? 'in tune' : (r > 0 ? '+' : r < 0 ? '\u2212' : '') + Math.abs(r);
-    cents.appendChild(big);
-    cents.appendChild(document.createTextNode(d.inTune ? '' : r < 0 ? 'cents, tune up' : 'cents, tune down'));
-  }
-  function heard(reading) {
-    var d = tunerCore.feed(tuneSession, reading, Date.now(), resolvedTuning, 440);
-    paintTuner(d);
-    if (d.inTune && !lastLocked && !d.allInTuneNow) feedback('tunerLock');
-    lastLocked = !!d.inTune;
-    if (d.allInTuneNow) { feedback('allInTune'); var pick = sayLine('all_in_tune', null, true); if (pick) log('Every string locked. He says: ' + pick.text); }
-  }
-  function openTuner() {
-    unlockVoice(); clearTimeout(closeTimer);
-    setTuning(tuningIndex); show('tuner');
-    log('Opened the Tuner in the notch');
-  }
-  function stopSources() {
-    clearInterval(tuneTimer); tuneTimer = null;
-    if (oscGain) { try { oscGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05); } catch (e) {} }
-    if (micStream) { micStream.getTracks().forEach(function (t) { t.stop(); }); micStream = null; analyser = null; }
-  }
-  function ensureAudio() {
-    if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; audioCtx = new AC(); }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return true;
-  }
-  // A fake guitar: each string starts flat and is slowly "tuned up", through the real detector.
-  function pluckForMe() {
-    if (mode !== 'tuner') openTuner();
-    stopSources();
-    if (!resolvedTuning) setTuning(0);
-    var strings = resolvedTuning.strings, si = 0, tick = 0, PER = 34, sound = ensureAudio();
-    if (sound) {
-      if (!osc) { osc = audioCtx.createOscillator(); osc.type = 'triangle'; oscGain = audioCtx.createGain(); oscGain.gain.value = 0; osc.connect(oscGain); oscGain.connect(audioCtx.destination); osc.start(); }
-    }
-    tuneTimer = setInterval(function () {
-      if (mode !== 'tuner') { stopSources(); return; }
-      if (si >= strings.length) { stopSources(); heard(null); return; }
-      var progress = Math.min(1, tick / 22);
-      var cents = -38 * (1 - progress) * (1 - progress);
-      var f = strings[si].frequency * Math.pow(2, cents / 1200);
-      if (sound) { osc.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.02); oscGain.gain.setTargetAtTime(tick % PER < PER - 3 ? 0.12 : 0, audioCtx.currentTime, 0.03); }
-      heard(tunerCore.detectPitch(tunerCore.synthString(f, 44100, 4096, { weakFundamental: f < 100, noise: 0.01 }), 44100));
-      tick++;
-      if (tick >= PER) { tick = 0; si++; }
-    }, 100);
-  }
-  function useMic() {
-    if (mode !== 'tuner') openTuner();
-    stopSources();
-    var note = $('tunerNote');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !ensureAudio()) { note.textContent = 'This viewer does not allow the microphone. The Mac app will use the real one.'; return; }
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
-      micStream = stream;
-      var src = audioCtx.createMediaStreamSource(stream);
-      analyser = audioCtx.createAnalyser(); analyser.fftSize = 4096; src.connect(analyser);
-      micBuffer = new Float32Array(4096);
-      note.textContent = 'Listening on your phone\u2019s mic. Pluck a string near it.';
-      tuneTimer = setInterval(function () {
-        if (mode !== 'tuner' || !analyser) { stopSources(); return; }
-        analyser.getFloatTimeDomainData(micBuffer);
-        heard(tunerCore.detectPitch(Array.prototype.slice.call(micBuffer), audioCtx.sampleRate));
-      }, 90);
-    }).catch(function () { note.textContent = 'The microphone is blocked here. Try opening the page in your browser, or use \u201CPluck for me\u201D.'; });
-  }
-  $('btnTune').addEventListener('click', openTuner);
-  $('btnPluck').addEventListener('click', pluckForMe);
-  $('btnMic').addEventListener('click', useMic);
-  $('tunePrev').addEventListener('click', function (e) { e.stopPropagation(); stopSources(); setTuning(tuningIndex - 1); });
-  $('tuneNext').addEventListener('click', function (e) { e.stopPropagation(); stopSources(); setTuning(tuningIndex + 1); });
 
 
 
 
   // --------------------------------------------------------------- sounds
   // The same WAV files that ship in the Mac app, so this is exactly what you will hear there.
-  var soundBuffers = {}, soundsLoading = false, lastLocked = false;
+  var soundBuffers = {}, soundsLoading = false, audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; audioCtx = new AC(); }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return true;
+  }
   function loadSounds() {
     if (soundsLoading || !ensureAudio()) return;
     soundsLoading = true;
@@ -907,7 +764,7 @@
     $('swatches').appendChild(b);
   });
 
-  [['open', 'Open'], ['close', 'Close'], ['saved', 'Save'], ['pulled', 'Pull'], ['unknown', 'Nope'], ['answer', 'Answer'], ['tunerLock', 'In tune'], ['timerDone', 'Done']].forEach(function (pair) {
+  [['open', 'Open'], ['close', 'Close'], ['saved', 'Save'], ['pulled', 'Pull'], ['unknown', 'Nope'], ['answer', 'Answer'], ['timerDone', 'Done']].forEach(function (pair) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = pair[1]; b.style.minHeight = '44px'; b.style.padding = '6px 12px';
     b.addEventListener('click', function () { loadSounds(); setTimeout(function () { feedback(pair[0]); }, soundBuffers[core.FEEDBACK[pair[0]].sound] ? 0 : 350); });
     $('auditions').appendChild(b);
@@ -923,7 +780,7 @@
   if (canSpeak) speechSynthesis.onvoiceschanged = loadVoices;
   else $('voiceNote').textContent = 'This viewer cannot speak. Open the page in your browser to hear him.';
 
-  window.__consigliere = { openTuner: openTuner, pluckForMe: pluckForMe, run: run, startTyping: startTyping, pull: pull, drop: drop, state: function () { return { mode: mode, open: open.x, log: $('logText').textContent, line: $('lineText').textContent }; } };
+  window.__consigliere = { run: run, startTyping: startTyping, pull: pull, drop: drop, state: function () { return { mode: mode, open: open.x, log: $('logText').textContent, line: $('lineText').textContent }; } };
 })();
 </script>
 </body>

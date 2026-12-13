@@ -17,7 +17,6 @@ Written so that someone (or a Claude session) who has never seen the code can fi
                                         ├──▶ NotchController ──▶ DynamicNotchKit (opens, closes, glow, spring)
                                         ├──▶ SoundPlayer     sounds and trackpad taps     ◀── Feedback.spec
                                         ├──▶ Mouth           the Italian voice            ◀── Lines.pick
-                                        ├──▶ MicTuner ─────▶ PitchDetector ─▶ TunerSession ─▶ TunerDisplay
                                         ├──▶ CaptureWriter   Apple Notes, Apple Reminders ◀── ReminderParser
                                         ├──▶ AskClient       Ollama's cloud, Keychain, budget ◀── Ask.build / Ask.shape
                                         └──▶ stores          config, usage, stash, line history, phone files
@@ -38,19 +37,18 @@ Two ideas explain most of the design:
 | `ActionPlan.swift` | Turns a `Decision` into a plain instruction: open this URL in this profile, open this app, show this tool, ask this question. |
 | `Stash.swift` | Saved things, and the rules for handing one back (never repeat, mix fresh and old, skipped things go to the back). |
 | `Lines.swift` | Which line he says, never repeating the last five, and whether it is spoken this time. |
-| `Tuner.swift` | Note maths, YIN pitch detection, string matching, and `TunerSession`, which steadies the display. |
 | `Extras.swift` | The timer (reading "1h30", counting down, adding time, words that mean stop), living bookmarks (which entry moves), and folding the iPhone's files into the stash. |
 | `CaptureLog.swift` | The short list of notes and reminders made from the notch, for the glance; and `InstalledApps`, which turns the apps found on disk into things the box can open. |
 | `CatalogMigration.swift` | Keeps an existing `config.json` in step with new built-in commands added in later updates — see the note below. |
 | `Capture.swift` | Reading "call mom tomorrow at 5" into a title and a time. |
 | `Jobs.swift` | The day's jobs: reading "read 30 min, duolingo by 10pm", which of his things starts each job, carrying unfinished jobs to the next day, and `Jobs.nextNudge`, which decides when the character comes out, about what, and how boldly. Port of `reference-js/jobs.js`. Also folders: `work: …` when typing, `Jobs.sections` for the list, `fillIn` for suggestions that may only fill what is empty. |
+| `Gnani.swift` | Talking through Gnani: the 16 kHz WAV, the form fields and key terms, reading every shape of answer, and `choose` (Gnani's words if it heard any, else Apple's). Swift only, tested in `GnaniTests`; it is a file format and a web API, not brain behaviour, so it has no JavaScript twin. |
 | `Smart.swift` | Smart jobs without the internet: which new jobs need the model's help, the words sent (the JSON shape asked for in words, since Ollama's cloud takes no schema), the request body, and checking the reply (read loosely, out of a fence or a sentence) so only real names come through. Port of `reference-js/smart.js`. The call itself is `AskClient.sortJobs`. |
-| `TextReplacement.swift` | Text replacement for Brave: `TypingBuffer` decides when typed text ends in a shortcut, what to delete and what to type; `MacTextReplacements` reads the list from System Settings. Port of `reference-js/replace.js`. |
 | `Ask.swift` | What is sent with a question, when the clipboard is included, and splitting the reply into text and a command. |
 | `Feedback.swift` | Which sound and which trackpad tap go with each event. |
 | `Config.swift` | Every setting, each with a default, so a partial or old config file always loads. |
 | `Stores.swift` | Where files live, and reading and writing them safely (atomic writes; a broken file is never deleted). |
-| `DefaultCatalog.swift`, `DefaultTunings.swift` | **Generated** from `defaults/*.json`. Do not edit by hand. |
+| `DefaultCatalog.swift` | **Generated** from `defaults/catalog.json`. Do not edit by hand. |
 
 Each of these is a port of a file in `reference-js/`. The port is kept honest by `fixtures/*.json`: the JavaScript tests write them, and the Swift tests must reproduce them.
 
@@ -59,20 +57,20 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | File | Job |
 |---|---|
 | `ConsigliereApp.swift` | Entry point. No main window. `AppDelegate` creates the `Brain`. |
-| `Brain.swift` | **Start here.** Every feature is a short method: `openBox`, `submit`, `run`, `showLine`, `pull`, `saveFrontTab`, `markMyPlace`, `startTalking`, `openTuner`, `startTimer`, `capture`, `ask`. |
+| `Brain.swift` | **Start here.** Every feature is a short method: `openBox`, `submit`, `run`, `showLine`, `pull`, `saveFrontTab`, `markMyPlace`, `startTalking`, `startTimer`, `capture`, `ask`. |
 | `NotchModel.swift` | Everything the notch shows, as published properties, plus the closures the views call. |
 | `NotchController.swift` | Wraps DynamicNotchKit. Adds what a launcher needs: the keyboard from the first moment, Escape, arrow keys, click-away. |
 | `NotchSensor.swift` | An invisible window over the physical notch that is always there, because DynamicNotchKit removes its own window when closed. Click = pull, right-click = menu, drop = save. |
-| `Views/` | One file per screen: `InputScreen`, `LineScreen` (also `PullScreen`, `ChooserScreen`), `TunerScreen`, `AnswerScreen`, `TimerScreen`, `GlanceScreen`, and `NotchRootView`, which switches between them and holds the small timer shown beside the closed notch. |
+| `Views/` | One file per screen: `InputScreen`, `LineScreen` (also `PullScreen`, `ChooserScreen`), `AnswerScreen`, `TimerScreen`, `GlanceScreen`, and `NotchRootView`, which switches between them and holds the small timer shown beside the closed notch. |
 | `Theme.swift` | The Nocturne look: config values turned into the accent, ink colours, Helvetica and mono fonts, the spring, the grain texture; registers the bundled fonts at launch. |
-| `HotkeyCenter.swift` | "ctrl+opt+space" from the config into a registered hotkey, with key-down and key-up. |
+| `HotkeyCenter.swift` | "ctrl+opt+space" from the config into a registered hotkey, with key-down and key-up. Also the tap shortcuts (`KeyGestures`) and `AccessibilityPermission`, which opens the System Settings page they need. |
 | `Opener.swift` | Carries out an `ActionPlan`. Web pages go to the browser in `config.browser` (Search), asked for by bundle identifier. If that is Brave, it launches Brave's program file directly so the profile flag survives. |
 | `TabGrabber.swift` | Asks the front browser for its page, by AppleScript. |
 | `Mouth.swift` | The voice: an Italian system voice reading English, or a recorded clip if one exists for the line. |
 | `SoundPlayer.swift` | Plays the eight sounds and the trackpad taps. |
-| `Ears.swift` | Hold-to-talk speech recognition. |
-| `MicTuner.swift` | Microphone into the pitch detector, about twenty-three readings a second. |
-| `Microphone.swift` | `MicStream`: listens to one chosen microphone through `AVCaptureSession`, a fresh one per listen. Uses the default only when it is the Mac's own or a wired one; otherwise (Bluetooth, aggregate, virtual) the built-in microphone, so headphones never drop into muffled headset mode. Used by `Ears` and `MicTuner`. |
+| `Ears.swift` | Hold-to-talk speech recognition. With Gnani on, also keeps the raw sound (`SoundTape`, memory only, 30 s at most) for `GnaniClient`. |
+| `GnaniClient.swift` | Sends one held-to-talk clip to Gnani's speech-to-text and logs only timing and success to `~/.consigliere/gnani.log`. The key is in the Keychain (`gnani-api-key`). |
+| `Microphone.swift` | `MicStream`: listens to one chosen microphone through `AVCaptureSession`, a fresh one per listen. Uses the default only when it is the Mac's own or a wired one; otherwise (Bluetooth, aggregate, virtual) the built-in microphone, so headphones never drop into muffled headset mode. Used by `Ears`. |
 | `ClockTimer.swift` | Hands timers to the Mac's Clock app by running two shortcuts (`Consigliere Timer`, `Consigliere Timer Stop`) with `/usr/bin/shortcuts`. Brain falls back to its own countdown when they are missing or fail. |
 | `Music/SpotifyAuth.swift` | Logs in to his Spotify account once (authorization code with PKCE; a tiny listener on 127.0.0.1:8973 catches the answer). Refresh token in the Keychain. |
 | `Music/SpotifyWeb.swift` | Spotify's Web API as him: recently played, playlists, liked songs, artists, what is inside a playlist/album/artist, search, and play (Premium). Turns answers into `LibraryItem`s. |
@@ -89,7 +87,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Character/CharacterSprite.swift` | The character's frames (from `~/.consigliere/character/`, else the bundled dragon) and the animated view. |
 | `Character/Roamer.swift` | The small window he flies around the screen in. The window *is* him, so every other click goes through. Paths per boldness level, flying out from and back into the notch. |
 | `Character/JobCard.swift` | The card beside him when he is clicked: the job, a line, two or three buttons. |
-| `Character/MenuBarHead.swift` | His head as a real menu bar item while a job is active, animated, click for the jobs list. A menu bar item gets its own slot, so it never covers other apps' icons. |
+| `Character/MenuBarHead.swift` | His head as a real menu bar item, always there: still when no job is active, short bursts of animation about once a minute when one is (constant image changes cost about 20% CPU in macOS's MenuBarAgent). Click for the jobs list and its "add a job" field. A menu bar item gets its own slot, so it never covers other apps' icons. |
 | `FocusFilter.swift` | A Focus filter (AppIntents) that keeps him in the notch during the Focus modes Adi picks. |
 | `MusicPlayer.swift` | "play beabadoobee": Spotify's search (with a free key) or Apple Music's library, then AppleScript to play. Pause, next, volume. |
 | `SettingsWindow.swift` | The settings window: a dark sidebar of pages (General, Things, Music, Jobs, Voice and sound, Ask, Advanced) built from small `Card`, `Row` and `More` pieces. `SettingsState` saves every change through the Brain half a second after it is made. |
@@ -144,7 +142,7 @@ Every other feature follows the same pattern: a trigger, a decision from the bra
 
 ## Threads
 
-Everything in the app runs on the main thread (`@MainActor`) except two things that would make it stutter: pitch detection (`MicTuner` uses its own queue and hops back to the main thread with each reading) and the network call in `AskClient` (async/await). Speech recognition calls back on its own thread and hops to the main thread at once.
+Everything in the app runs on the main thread (`@MainActor`) except the network calls (`AskClient` and the music code use async/await). Speech recognition calls back on its own thread and hops to the main thread at once.
 
 ## Files it reads and writes
 

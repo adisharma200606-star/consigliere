@@ -64,10 +64,6 @@ BANK = {
     "Time's up, boss.", "Basta. That's the time.", "Ding. Finito.", "The clock says stop.", "And that's time.",
     "Pencils down.", "The sand ran out.", "Time. Like you asked.", "She's done. Take her out the oven.", "Tick tock, finito.",
   ]),
-  "all_in_tune": ("at", [
-    "Bellissimo. She sings.", "Perfetto. Now play something.", "In tune. Like family.", "Six for six. Beautiful.",
-    "Now that is a guitar.", "Music to my ears. Literally.", "She's ready for the stage.", "Every string, an angel.",
-  ]),
   "bookmark_moved": ("bm", [
     "I remember where you stopped.", "Page marked. Go live your life.", "Dog-eared, nice and neat.",
     "Your place is safe with me.", "Bookmark moved. Very organised.", "I put a finger on the page.",
@@ -112,10 +108,6 @@ BANK = {
   ]),
   "target:downloads": ("dl", ["Everything you ever downloaded. Everything.", "The junk drawer.", "Downloads. No judgement."]),
   "target:desktop": ("dk", ["The desk. As you left it.", "Desktop. A little messy, a little genius.", "Your desk, signore."]),
-  "target:tuner": ("tu", [
-    "Let's hear her sing.", "Strings, eh. We fix them.", "Pluck. I listen.", "My ears are all yours.",
-    "Bring her here. We make her sing.", "The tuning fork is out.",
-  ]),
   "target:note": ("nt", [
     "Noted.", "Written down. In ink.", "I remember, so you can forget.", "It's in the little black book.", "On paper. Safe.",
   ]),

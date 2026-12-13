@@ -861,6 +861,72 @@
           "youtube"
         ]
       }
+    },
+    {
+      "existing": [
+        {
+          "name": "youtube",
+          "aliases": [],
+          "kind": "site",
+          "target": "https://youtube"
+        },
+        {
+          "name": "tuner",
+          "aliases": [],
+          "kind": "tool",
+          "target": "tuner"
+        },
+        {
+          "name": "flip",
+          "aliases": [],
+          "kind": "tool",
+          "target": "flip"
+        },
+        {
+          "name": "tuner2",
+          "aliases": [],
+          "kind": "site",
+          "target": "https://tuner2"
+        }
+      ],
+      "defaults": [
+        {
+          "name": "youtube",
+          "aliases": [],
+          "kind": "site",
+          "target": "https://youtube"
+        }
+      ],
+      "offered": [
+        "tuner",
+        "youtube"
+      ],
+      "result": {
+        "catalog": [
+          {
+            "name": "youtube",
+            "aliases": [],
+            "kind": "site",
+            "target": "https://youtube"
+          },
+          {
+            "name": "flip",
+            "aliases": [],
+            "kind": "tool",
+            "target": "flip"
+          },
+          {
+            "name": "tuner2",
+            "aliases": [],
+            "kind": "site",
+            "target": "https://tuner2"
+          }
+        ],
+        "offered": [
+          "tuner",
+          "youtube"
+        ]
+      }
     }
   ]
 }

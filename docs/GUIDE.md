@@ -20,7 +20,7 @@ When the app runs on your Mac, every Status line gets updated and anything that 
 4. [Saving things (the stash)](#4-saving-things-the-stash)
 5. [Getting things back](#5-getting-things-back)
 6. [Bookmarks that remember where you stopped](#6-bookmarks-that-remember-where-you-stopped)
-7. [The tuner](#7-the-tuner)
+7. [(Removed: the tuner)](#7-removed-the-tuner)
 8. [The timer](#8-the-timer)
 9. [Notes and reminders](#9-notes-and-reminders)
 9½. [Flipping the screen](#9-flipping-the-screen)
@@ -38,7 +38,7 @@ When the app runs on your Mac, every Status line gets updated and anything that 
 21. [The character](#21-the-character)
 22. [The diary](#22-the-diary)
 23. [Music](#23-music)
-24. [Text replacement in Brave](#24-text-replacement-in-brave)
+24. [(Removed: text replacement in Brave)](#24-removed-text-replacement-in-brave)
 
 ---
 
@@ -115,12 +115,23 @@ If it is a single word he does not know, he shows `?`, says something like "Neve
 
 **With Bluetooth headphones on**, it listens with the MacBook's own microphone, not the headphones'. Using the headphone microphone would drop them into muffled "call quality" sound while music plays. The same goes for any mic that isn't the Mac's own or on a cable (an aggregate device, BlackHole). A wired or USB microphone you plugged in is still used as it is. (Added 15 Nov 2026; rebuilt 6 Dec 2026 after Adi still heard the sound go bad the moment he held the key. Not yet confirmed by listening.)
 
-- Speech is recognised on the Mac itself. Nothing is sent anywhere.
+- Speech is recognised on the Mac itself, unless you turn on Gnani (below).
 - You do not say "Consigliere". Just say the thing: "YouTube", "open Steam", "timer ten minutes".
 - Mishearings are handled: "you to", "get hub", "what's app", "linked in" all land correctly.
 - **If he is not sure, he does not guess.** He shows his best guess with a `?` and waits for Enter. Opening the wrong thing is worse than opening nothing.
 
 Expect to type more than you talk. Typing `yt` is faster than speaking, and it works in class.
+
+### Hearing you with Gnani (13 December 2026)
+
+**Status:** built and unit-tested (the sound file, the form, every kind of answer) · the real endpoint answers as the code expects (checked without a key) · **not yet tried with a key on Adi's Mac**
+
+Apple's recogniser is weakest exactly where you talk: Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech API is called Vachana) is built for that. Turn it on in **Settings → General → Talking**, and paste a key from app.gnani.ai/voice. New accounts get ₹5,000 of free credit; after that it is ₹20 per hour of sound, and a command is a couple of seconds.
+
+How it works: Apple still listens while you hold the key, so your words appear in the box as you speak. When you let go, the sound (at most 30 seconds, kept only in memory) goes to Gnani once, with the names of your things as hints. If Gnani hears something within 3 seconds (`gnani.timeoutSeconds`), its words are used; if it has no key, fails or is slow, Apple's are. So turning it on can never make talking worse, only, at worst, a little slower.
+
+- **Language:** `en-IN` (the default) hears English and Hinglish and writes it in English letters, which is what the box matches. `hi-IN,en-IN` also writes Hindi, in Devanagari.
+- **If it seems to do nothing,** `cat ~/.consigliere/gnani.log`. Each line says how long the request took and whether it worked (never the sound or the words). `401 INVALID_API_KEY` means the key is wrong; `429 RATE_LIMITED` means two requests in one second.
 
 ---
 
@@ -178,70 +189,9 @@ Limit: he can open the page. He cannot press play or scroll to your line. For Ne
 
 ---
 
-## 7. The tuner
+## 7. (Removed: the tuner)
 
-**Status:** brain tested (accurate to about a quarter of a cent on test tones) · Swift written · Mac screen and microphone hookup build, never run
-
-**Reworked 10 Nov 2026, not yet confirmed on Adi's Mac.** It used to sit on "pluck a string" with a real instrument: its limits for "loud enough" and "clear enough" were set on computer-made notes, and a guitar through a laptop microphone is quieter and less pure. Those limits are now looser (`minRms` 0.003, `minClarity` 0.7, set in `Brain.setTuning`), and it reads about 23 times a second instead of about 10.
-
-**The screen now:** the note in the middle, **flat** on the left and **sharp** on the right (the one that applies lights up), a scale with a needle and a band for "close enough", and one plain line: `12 cents flat · tighten`, `8 cents sharp · loosen`, or `in tune`. The strings are circles: the one you are playing is ringed, the ones already in tune are filled. The thin bar at the bottom is the microphone's level. **If that bar does not move when you play, the Mac is not hearing the instrument**, and if the microphone permission is off, the screen says so.
-
-Type `tune`, `tuner` or `uke`. The notch becomes a tuner. Pluck a string.
-
-### Reading it
-
-- The **big letter** is the string it thinks you are tuning. It works this out by itself.
-- The **needle** shows how far off you are. Left is flat (tune up), right is sharp (tune down). The number is in *cents*; 100 cents is one fret.
-- When the needle sits in the middle and holds for about a third of a second, the display flips to **in tune**. It waits that moment on purpose so a passing wobble does not count.
-- Strings you have already got right are underlined.
-- When **every** string has been in tune once, he says one line ("Bellissimo. She sings."). Once per session, not once per string.
-
-One stray sound (a knock on the desk, a harmonic) will not make it jump to another string. It only switches when two readings in a row agree.
-
-### Tunings
-
-Arrows flip through them.
-
-| Guitar | Strings (low to high) |
-|---|---|
-| Standard | E A D G B E |
-| Half step down | Eb Ab Db Gb Bb Eb |
-| Full step down | D G C F A D |
-| Drop D | D A D G B E |
-| Double drop D | D A D G B D |
-| DADGAD | D A D G A D |
-| Open G | D G D G B D |
-| Open D | D A D F# A D |
-| Open E | E B E G# B E |
-| Open C | C G C G C E |
-| Drop C | C G C F A D |
-| Drop B | B F# B E G# C# |
-| Drop A | A E A D F# B |
-
-| Ukulele | Strings (4th to 1st) |
-|---|---|
-| Standard (high G) | G C E A |
-| Low G | G C E A, with the G an octave lower |
-| Baritone | D G B E |
-| D tuning | A D F# B |
-
-**Chromatic** mode shows the nearest note of any kind, with its octave. Use it for anything not in the list, or for other instruments.
-
-### Your own tunings
-
-Add them under `tuner.customTunings` in the config (section 16). Notes are written as letter, optional `#` or `b`, and octave number: `E2`, `F#3`, `Bb3`. Middle C is `C4`.
-
-### Settings
-
-- `tuner.a4` — the pitch of A. 440 unless you are playing along with something tuned differently.
-- `tuner.toleranceCents` — how close counts as in tune. Default 5. A good ear stops hearing the difference around there.
-
-### Honest limits
-
-- **Drop B and Drop A** put the lowest strings around 55 to 62 Hz. Laptop microphones are weak down there. Those strings will read, but slower and jumpier than the rest.
-- While the tuner is open, macOS shows its orange microphone dot. That is normal. The microphone turns off when the tuner closes.
-- With Bluetooth headphones on, the tuner listens through the MacBook's microphone, so your music keeps its full quality (and the guitar is heard better than through a headset microphone).
-- A slack new string far below pitch shows as "way flat" on the nearest string. It never pretends to be in tune.
+The guitar and ukulele tuner was taken out on 13 December 2026, to keep Consigliere to what other people would pay for. If your config still had a `tuner` command, it is removed by itself the next time Consigliere starts. The code is in git history (last in commit `47fbb3d`) if it is ever wanted back.
 
 ---
 
@@ -341,7 +291,9 @@ The first time, macOS will ask whether Consigliere may add to your Reminders and
 
 ## 9½. Flipping the screen
 
-**Status:** works on Adi's Mac, including with an HDMI screen connected (confirmed 9 Oct 2026) · uses a private part of macOS (see below)
+**Status:** works on Adi's Mac, including with an HDMI screen connected (confirmed 9 Oct 2026) · uses a private part of macOS (see below) · **not offered to new installs** since 13 December 2026
+
+Flip is Adi's own: useful to him, too niche for everyone. Since 13 December 2026 it is not in the built-in list, so a new install never has it. A config that already has it (Adi's) keeps it, and it works as before. To add it by hand, put this in `catalog` (section 16): `{"name": "flip", "display": "Flip the screen", "aliases": ["one eighty", "180", "rotate", "flip screen", "upside down"], "kind": "tool", "target": "flip"}`.
 
 Type `one eighty` (or `180`, `flip`, `rotate`, `upside down`). The screen turns upside down. Type it again to turn it back. You can also hold the talk key and say "one eighty".
 
@@ -409,7 +361,7 @@ The API key is stored in the Mac's Keychain, never in the config file. Questions
 
 ### What he says
 
-Lines live in one file, `lines.json`. Each belongs to a category: opening a site, opening an app, saved, pulled, another, empty stash, unknown, timer done, all strings in tune, and so on.
+Lines live in one file, `lines.json`. Each belongs to a category: opening a site, opening an app, saved, pulled, another, empty stash, unknown, timer done, job done, and so on.
 
 Some things have their own lines. Open YouTube and you usually get a YouTube line; otherwise a general one. He never repeats any of the last five lines he used in a category.
 
@@ -447,8 +399,7 @@ Eight small sounds, all soft and glassy, none longer than a second. They are gen
 | pull | he hands something back, or you ask for another |
 | nope | he does not know what you typed |
 | answer | an answer has finished arriving |
-| lock | a string comes into tune |
-| done | the timer ends, or every string is in tune |
+| done | the timer ends, or a job is done |
 
 Opening a site or an app makes no sound. The thing appearing is the feedback.
 
@@ -462,7 +413,7 @@ Settings, under `feedback` in the config: `sounds` (on or off), `volume` (0 to 1
 
 **Status:** brain tested · settings window in use on Adi's Mac
 
-**The window (redesigned 9 December 2026).** Dark, in the notch's colours, with pages down the side: **General** (the shortcuts and whether they are listening, his voice on or off, the browser, text replacement), **Things**, **Music**, **Jobs**, **Voice and sound**, **Ask**, and **Advanced** (hotkeys, the character's files, the menu bar icon, the config file). Settings you change rarely are folded under a grey **›** line on their page. Every change saves itself half a second later (the word *saved* flashes under the name), so there is no Save button. The icon is new too: the notch as a fedora, with two eyes in its shadow (`assets/logo.svg`).
+**The window (redesigned 9 December 2026).** Dark, in the notch's colours, with pages down the side: **General** (the shortcuts and whether they are listening, his voice on or off, the browser), **Things**, **Music**, **Jobs**, **Voice and sound**, **Ask**, and **Advanced** (hotkeys, the character's files, the menu bar icon, the config file). Settings you change rarely are folded under a grey **›** line on their page. Every change saves itself half a second later (the word *saved* flashes under the name), so there is no Save button. The icon is new too: the notch as a fedora, with two eyes in its shadow (`assets/logo.svg`).
 
 Everything he can open is an **entry**. You add entries in the settings window, so you never have to touch a file. Open it with one click on the **gear** (top right of the open notch, or the gear icon in the menu bar), with **⌘,** while the notch is open, or by typing `settings`.
 
@@ -495,10 +446,9 @@ If a new name is exactly the same as one you already have, it warns you.
 The look is **Nocturne, liner notes**: the back of a CD booklet, at night. It was drawn from Adi's own desktop (the dark blue Deftones wallpaper with its beam of light), then stripped of anything cute.
 
 - **The notch** stays black like the hardware. Along its bottom edge runs one thin line of steel-blue light, and a little film grain sits on its surface. A faint cold light surrounds it while it is open.
-- **Type.** What matters is in thin Helvetica Neue, large, lowercase. Everything else (hints, where a thing opens, the tuning, "cents · tune up") is in small monospaced type, IBM Plex Mono, which ships inside the app.
+- **Type.** What matters is in thin Helvetica Neue, large, lowercase. Everything else (hints, where a thing opens, the time left) is in small monospaced type, IBM Plex Mono, which ships inside the app.
 - **Lists** read like a track list: `01 youtube ········ brave / personal`. The highlighted row gets a hairline of steel on its left edge, not a filled box. Rows are separated by hairlines.
 - **His line** appears quietly after a dash, lowercase, in steel: `— it's done. don't ask how.`
-- **The tuner** shows the note huge and thin; the needle is a short steel bar that turns white when the string is in tune. Strings already in tune turn steel.
 - **The timer** is a big thin countdown over a thin steel bar.
 - **Buttons** are outlines with a small monospaced label. There are no coloured fills anywhere.
 - **One accent colour.** Everything that is not ink is the same steel blue.
@@ -552,7 +502,7 @@ Change them by typing `settings` in the notch → **Advanced**. They take effect
 
 Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the highlight, **Escape** closes, and so does a click anywhere else.
 
-**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** **Right-click his head in the menu bar** (while a job is active), click the **gear icon in the menu bar** if it is switched on (Adi switched it off on 6 Dec 2026), or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while the timer shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Advanced* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
+**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** **Right-click his head in the menu bar**, click the **gear icon in the menu bar** if it is switched on (Adi switched it off on 6 Dec 2026), or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while the timer shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Advanced* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
 
 **The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
 
@@ -573,12 +523,12 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   },
   "speak": true,
   "speechLocale": "en-IN",
+  "gnani": { "on": false, "model": "prisma-v3.0", "language": "en-IN", "timeoutSeconds": 3 },
   "theme": {
     "motion": { "stiffness": 260, "damping": 24 },
     "look":   { "palette": "nocturne", "accent": "#A9BBD6", "glowColors": ["#7890C8", "#16233C", "#0B1222"], "glowStrength": 0.35, "grain": 0.06, "textSize": 19, "caretBlinkMs": 600 },
     "voice":  { "voiceName": "", "rate": 0.95, "pitch": 0.9, "frequency": 0.6 }
   },
-  "tuner": { "a4": 440, "toleranceCents": 5, "lastTuningID": "guitar-standard", "customTunings": [] },
   "ask":   { "model": "gemma4:31b", "effort": "", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
   "feedback": { "sounds": true, "volume": 0.5, "haptics": true },
   "includeInstalledApps": true,
@@ -597,6 +547,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles. Found on day one. |
 | `speak` | master switch for the voice |
 | `speechLocale` | the accent the Mac should expect when you talk to it. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. |
+| `gnani.*` | hearing you with Gnani: on or off, the model (`prisma-v3.0` or `prisma-v2.5`), the language, and how many seconds to wait (section 3). The key is in the Keychain, not here. |
 | `theme.motion.stiffness` | how hard the notch snaps open. Higher is snappier. |
 | `theme.motion.damping` | how quickly it settles. Lower is bouncier. |
 | `theme.look.accent` | the one accent colour (section 14) |
@@ -607,7 +558,6 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `theme.voice.voiceName` | which system voice. Empty means the best Italian one installed. |
 | `theme.voice.rate`, `pitch` | 1.0 is the voice's normal speed and pitch |
 | `theme.voice.frequency` | 0 to 1, how often lines are spoken as well as shown |
-| `tuner.*` | see section 7 |
 | `ask.*` | see section 10 |
 | `feedback.*` | see section 12 |
 | `includeInstalledApps` | every installed app opens by name without an entry (section 13) |
@@ -621,7 +571,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   "target": "https://…", "profile": "personal", "living": true }
 ```
 
-`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.valvesoftware.steam`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `tuner`, `timer`, `note`, `reminder`, `flip`, `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `playpause`, `next`, `louder`, `quieter` and `volume`.
+`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.valvesoftware.steam`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `timer`, `note`, `reminder`, `flip` (section 9½), `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `playpause`, `next`, `louder`, `quieter` and `volume`.
 
 ---
 
@@ -655,7 +605,6 @@ This section will grow once the app has actually run. What can already be predic
 | Save hotkey does nothing | macOS blocked Consigliere from asking the browser for its tab | System Settings → Privacy & Security → Automation → allow Consigliere to control Search (or Brave) |
 | The voice is not Italian | no Italian voice installed | System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → Italian |
 | Settings seem ignored after you edited the file | a typo broke the file, so defaults are in use | fix the typo. Your file was not touched. |
-| The tuner is jumpy on the lowest string in Drop B or Drop A | laptop microphones are weak at those pitches | pluck closer to the laptop, or tune that string by ear from the one above |
 
 ---
 
@@ -663,11 +612,11 @@ This section will grow once the app has actually run. What can already be predic
 
 | Piece | State |
 |---|---|
-| Matcher, stash, line picker, tuner maths, timer, living bookmarks, iPhone sync, reading reminders, asking | **Built and tested in JavaScript** (36 tests) |
+| Matcher, stash, line picker, timer, living bookmarks, iPhone sync, reading reminders, asking | **Built and tested in JavaScript** (36 tests) |
 | The same, in Swift | **Compiles and passes all 41 tests on GitHub's cloud Mac** |
-| Phone prototype (notch feel, typing, stash, tuner, voice preview) | **Working** |
+| Phone prototype (notch feel, typing, stash, voice preview) | **Working** |
 | Cloud-Mac build and test workflow | **Running on every push.** First run all green. |
-| The Mac app: notch, hotkeys, opening things, drag to save, voice, sounds, settings window, tuner, timer, notes and reminders, hold-to-talk, Ask | **Runs on Adi's MacBook** (first launch 25 September 2026). Built and tested on every push by GitHub's cloud Mac. |
+| The Mac app: notch, hotkeys, opening things, drag to save, voice, sounds, settings window, timer, notes and reminders, hold-to-talk, Ask | **Runs on Adi's MacBook** (first launch 25 September 2026). Built and tested on every push by GitHub's cloud Mac. |
 | Ask | **Brain built and tested; works in the phone prototype.** On the Mac it answers all at once rather than word by word. |
 | Full line bank | **243 lines written**, in `defaults/lines.json`. Edit freely. |
 | Saving from the iPhone, and Bored on the iPhone | **Mac-side logic built and tested.** The two shortcuts are written up step by step in `docs/IPHONE.md` and have not been built on a real phone yet. |
@@ -737,7 +686,7 @@ Shortcuts from the box, if you prefer them:
 
 **Status:** in use on Adi's Mac since 12 Oct 2026 (`pet`, the head beside the notch, a custom GIF) · head beside the notch confirmed again 4 Nov 2026, after the fly-out-setting fix · the timing of when he comes out is brain tested
 
-**His head in the menu bar.** If there is any job not ticked off and not skipped, his head sits in the menu bar as an icon of its own, among your other menu bar apps; when there is none, he is gone. He takes his own slot, so he never covers another app's icon (until 6 Dec 2026 he sat in a black wing beside the notch, which floated over the icons underneath). **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. In the menu bar he faces the other way from the notch. Click him for the jobs list; right-click him for Settings, Mute and Quit. A job you started, put off with **later**, or that has a time later today still counts. He is checked every 30 seconds. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
+**His head in the menu bar.** His head is always in the menu bar, as an icon of its own among your other menu bar apps (since 14 Dec 2026; before that he showed only while a job was active). If there is any job not ticked off and not skipped, he moves: about 4 seconds of his idle animation, then still, again about once a minute (moving all the time kept the Mac busy: 14 Dec 2026). With no such job he sits still, and clicking him opens the list ready for you to type a new job in the **add a job** field. He takes his own slot, so he never covers another app's icon (until 6 Dec 2026 he sat in a black wing beside the notch, which floated over the icons underneath). **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. In the menu bar he faces the other way from the notch. Click him for the jobs list; right-click him for Settings, Mute and Quit. A job you started, put off with **later**, or that has a time later today still counts. He changes the moment a job is added, ticked or skipped, and is checked again every 30 seconds. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
 
 He lives in the notch: he sits beside his lines when the notch opens. **He does not come out about jobs** (Adi turned that off on 13 October 2026: it was annoying). A waiting job shows his head in the menu bar, always, whatever the fly-out switch says (since 29 October 2026; before that a stray fly-out setting could hide the head completely). Click the head for the list. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided. If `character.roam` is switched back on, he also flies out silently when a job is due, and a click opens a card with **start it · later · skip today**; while he is out, the head is not shown.
 
@@ -862,26 +811,15 @@ The first time, macOS asks whether Consigliere may control Spotify (or Music). S
 
 ---
 
-## 24. Text replacement in Brave
+## 24. (Removed: text replacement in Brave)
 
-**Status:** brain tested (when to replace, what to delete, what to type) · works on Adi's Mac in Brave (4 Nov 2026)
-
-The shortcuts you keep in **System Settings → Keyboard → Text Replacements** (`omw` → *On my way!*) work in Safari and Apple's apps, but not in Brave: Chromium browsers handle typing in web pages themselves and skip macOS's text system. Consigliere fills the gap. Type a shortcut in Brave, then a space or punctuation, and it is replaced, the same as everywhere else.
-
-- **The list is the one you already have.** Add, change or delete shortcuts in System Settings as usual; Consigliere reads them again within 30 seconds of switching apps. To add shortcuts only for Brave, put them under `textReplacement.extra` in the config: `[{ "shortcut": "addr", "phrase": "Bengaluru" }]`. Those win when a shortcut is in both.
-- **When it fires:** a shortcut at the start of a word, followed by a space or `. , ! ? ; : )`. The space or punctuation is kept. Case does not matter (`OMW` works). `now` never fires inside `known`.
-- **Only in Brave**, including Brave web apps. Other apps already have macOS's own, and so does **Search**: it runs on WebKit, as Safari does, so your Text Replacements work there with no help (Search's Edit › Substitutions › Text Replacement, on when the Mac's own setting is). Never add Search to this list, or each shortcut would be replaced twice. Shortcuts under `textReplacement.extra` work only in Brave. The list of apps is `textReplacement.apps`; switch it all off with `textReplacement.on: false`.
-- **Permission, once:** macOS asks to let Consigliere control the computer. Say yes, or turn it on in **System Settings → Privacy & Security → Accessibility → Consigliere**. It starts working within two seconds of the switch going on, no restart needed.
-
-**What it can see.** To notice a shortcut it has to follow the keys typed while Brave is in front. It keeps only the last few characters, in memory, and forgets them on any click, arrow key, ⌘ shortcut or app switch. Nothing typed is ever saved or sent anywhere, and macOS keeps password fields away from it entirely. `~/.consigliere/text-replacement.log` says whether it is on, whether the permission is there, and how many shortcuts it found: never what was typed.
-
-**If nothing happens**, `cat ~/.consigliere/text-replacement.log`. "waiting for the Accessibility permission" means the switch above is off. "System Settings: 0" means macOS would not let it read your list; add them under `textReplacement.extra` instead.
+Taken out on 13 December 2026, with the tuner. It watched what was typed in Brave, which is hard to explain to people who did not choose it. Search, the default browser, does macOS's own text replacement already. Last in commit `47fbb3d`.
 
 ---
 
 ## Updating to a new version
 
-When new code is ready, one command does everything: gets it, builds it, signs it, replaces the app in Applications and starts it. New built-in commands (like `flip`, `settings`, `help` and `bored`, all added after the first release) are added to your config automatically the next time Consigliere starts after an update. If you had deliberately deleted one of them in Settings, it stays deleted; only genuinely new commands get added.
+When new code is ready, one command does everything: gets it, builds it, signs it, replaces the app in Applications and starts it. New built-in commands (like `settings`, `help` and `bored`, all added after the first release) are added to your config automatically the next time Consigliere starts after an update. If you had deliberately deleted one of them in Settings, it stays deleted; only genuinely new commands get added. Built-in commands that were removed from Consigliere (the `tuner`, 13 December 2026) are taken out of your config the same way.
 
 ```
 ~/Code/consigliere/scripts/install.sh

@@ -56,6 +56,7 @@ final class SettingsState: ObservableObject {
     @Published var apiKey: String = ""
     @Published var spotifyID: String = ""
     @Published var spotifySecret: String = ""
+    @Published var gnaniKey: String = ""
     @Published var note: String = ""
     @Published var page: SettingsPage = .general
 
@@ -65,6 +66,7 @@ final class SettingsState: ObservableObject {
         self.apiKey = AskClient.Keychain.read() ?? ""
         self.spotifyID = AskClient.Keychain.read(account: MusicPlayer.clientIDAccount) ?? ""
         self.spotifySecret = AskClient.Keychain.read(account: MusicPlayer.clientSecretAccount) ?? ""
+        self.gnaniKey = AskClient.Keychain.read(account: GnaniClient.keyAccount) ?? ""
         saving = [
             $config.dropFirst().debounce(for: .milliseconds(500), scheduler: RunLoop.main)
                 .sink { [weak self] config in self?.brain.update(config); self?.saidSaved() },
@@ -74,7 +76,9 @@ final class SettingsState: ObservableObject {
             $spotifyID.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
                 .sink { [weak self] id in AskClient.Keychain.write(id.filter { !$0.isWhitespace }, account: MusicPlayer.clientIDAccount); self?.saidSaved() },
             $spotifySecret.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
-                .sink { [weak self] secret in AskClient.Keychain.write(secret.filter { !$0.isWhitespace }, account: MusicPlayer.clientSecretAccount); self?.saidSaved() }
+                .sink { [weak self] secret in AskClient.Keychain.write(secret.filter { !$0.isWhitespace }, account: MusicPlayer.clientSecretAccount); self?.saidSaved() },
+            $gnaniKey.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
+                .sink { [weak self] key in AskClient.Keychain.write(key.filter { !$0.isWhitespace }, account: GnaniClient.keyAccount); self?.saidSaved() }
         ]
     }
 
@@ -383,7 +387,7 @@ private struct GeneralPage: View {
                         Text(trusted ? "Listening." : "Off until Accessibility is allowed (without it, ⌘C then ⌘V would look like a double tap).")
                             .font(.system(size: 12)).foregroundStyle(trusted ? NotchTheme.secondary : Color.orange)
                         Spacer()
-                        if !trusted { Button("Allow…") { TextReplacer.openAccessibilitySettings() } }
+                        if !trusted { Button("Allow…") { AccessibilityPermission.openSettings() } }
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         shortcut("⌘ ⌘", "open the box")
@@ -404,9 +408,16 @@ private struct GeneralPage: View {
                     }
                     .labelsHidden().frame(width: 160)
                 }
-                ToggleRow(title: "Text replacements in Brave", detail: "Your Text Replacements from System Settings, working in Brave too. Needs Accessibility.",
-                          on: $state.config.textReplacement.on)
                 ToggleRow(title: "Every app on this Mac opens by name", on: $state.config.includeInstalledApps)
+            }
+            Card(title: "Talking", footnote: "With Gnani on, what you say while holding the talk key is also sent to Gnani (api.vachana.ai) when you let go, with the names of your things as hints. Apple's words are used if Gnani has no key, is slow or fails. The key stays in this Mac's Keychain.") {
+                ToggleRow(title: "Hear me with Gnani", detail: "Better with Indian English, Hindi and the two mixed.", on: $state.config.gnani.on)
+                if state.config.gnani.on {
+                    Row(title: "Gnani API key", detail: "From app.gnani.ai/voice") {
+                        SecureField("", text: $state.gnaniKey).textFieldStyle(.roundedBorder).frame(width: 260)
+                    }
+                    FieldRow(title: "Language", detail: "en-IN hears English and Hinglish in English letters. hi-IN,en-IN also writes Hindi.", text: $state.config.gnani.language, width: 120)
+                }
             }
         }
         .onReceive(timer) { _ in trusted = AXIsProcessTrusted() }
@@ -730,7 +741,7 @@ private struct EntryForm: View {
         case .site: return "Address"
         case .app: return "Bundle identifier, like com.valvesoftware.steam"
         case .path: return "Path, like ~/Downloads"
-        case .tool: return "Tool name: tuner, timer, note, reminder, flip, pull, help or settings"
+        case .tool: return "Tool name: timer, note, reminder, pull, help or settings"
         }
     }
 }

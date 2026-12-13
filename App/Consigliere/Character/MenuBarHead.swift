@@ -1,6 +1,10 @@
 import AppKit
 
-/// His head in the menu bar while a job is active: a real menu bar item, like every other app's icon.
+/// His head in the menu bar: a real menu bar item, like every other app's icon.
+///
+/// Since 14 December 2026 he is always there (Adi: "him make be there always, regardless of a job being active").
+/// While a job is active he moves now and then and a click opens the jobs list; with nothing active he sits still
+/// and a click opens the same list, whose "add a job" field is ready to type in.
 ///
 /// Why: until 6 December 2026 the head was drawn by the notch library as a little black wing beside the notch.
 /// That wing is a window floating *over* the menu bar, so it covered whatever icons sat under it. Adi keeps
@@ -11,7 +15,7 @@ import AppKit
 /// The item is made once and only shown or hidden afterwards, so it keeps the place he was dragged to.
 @MainActor
 final class MenuBarHead {
-    /// Clicking him: opens the jobs list.
+    /// Clicking him: opens the jobs list (with the "add a job" field ready).
     var onClick: () -> Void = {}
     /// Right-clicking him: the same menu as the gear icon (Settings, Mute, Quit), so the gear can be switched off.
     var rightClickMenu: () -> NSMenu? = { nil }
@@ -19,27 +23,54 @@ final class MenuBarHead {
     private var item: NSStatusItem?
     private var frames: [NSImage] = []
     private var interval = 0.55
-    private var timer: Timer?
+    /// Changes the picture during a burst. Nil while he rests.
+    private var frameTimer: Timer?
+    /// Starts a new burst about once a minute while he is shown.
+    private var restTimer: Timer?
+    /// Frames still to show in the current burst.
+    private var framesLeft = 0
+    /// Goes up each time the timers are stopped or restarted, so a tick already on its way is ignored.
+    private var generation = 0
     private var index = 0
+    /// A job is active: he plays his bursts. Otherwise he rests on his first frame and no timer runs at all.
+    private var waiting = false
+
+    /// How long each burst of animation lasts, and how long he rests between bursts.
+    private let burstSeconds = 4.0
+    private let restSeconds = 60.0
 
     /// The pictures he cycles through, already sized for the menu bar. Call again when his art changes.
     func use(_ character: CharacterFrames) {
         frames = character.idle.map(MenuBarHead.menuBarSized)
         interval = max(character.idleInterval, 0.1)
         index = 0
-        if item?.isVisible == true { startAnimating() }
+        if item?.isVisible == true { animate() }
     }
 
-    /// Adi's rule (10 Nov 2026): "if active jobs, keep gengar ON notch, else NO." Only where he sits changed.
-    func show(_ on: Bool) {
+    /// `on` is false only while he is out on the screen being played with (`pet`), so he is never in two places.
+    /// `waiting`: a job is active. Then he moves in bursts and says "Jobs waiting"; otherwise he sits still.
+    func show(_ on: Bool, waiting: Bool) {
+        self.waiting = waiting
         if on {
             let item = self.item ?? makeItem()
             item.isVisible = true
-            startAnimating()
+            item.button?.toolTip = waiting ? "Jobs waiting" : "Add a job"
+            item.button?.setAccessibilityLabel(waiting ? "Consigliere: jobs waiting" : "Consigliere: add a job")
+            animate()
         } else {
             item?.isVisible = false
-            timer?.invalidate()
-            timer = nil
+            stopTimers()
+        }
+    }
+
+    /// Bursts while a job is active; otherwise still on the first frame, with every timer stopped.
+    private func animate() {
+        if waiting {
+            startBursts()
+        } else {
+            stopTimers()
+            index = 0
+            showFrame()
         }
     }
 
@@ -47,8 +78,6 @@ final class MenuBarHead {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.autosaveName = "consigliere.head"
         item.button?.imageScaling = .scaleProportionallyDown
-        item.button?.toolTip = "Jobs waiting"
-        item.button?.setAccessibilityLabel("Consigliere: jobs waiting")
         item.button?.target = self
         item.button?.action = #selector(clicked)
         // Hear right clicks as well as left ones, so `clicked` can tell them apart.
@@ -71,24 +100,65 @@ final class MenuBarHead {
         item.menu = nil
     }
 
-    /// Changes the picture every `interval` seconds: the same idle animation as in the notch. Swapping an image
-    /// a couple of times a second costs next to nothing.
-    private func startAnimating() {
-        timer?.invalidate()
+    /// Plays the idle animation in short bursts: about 4 seconds of it, then he rests on his first frame, and
+    /// another burst about once a minute for as long as he is shown.
+    ///
+    /// Why (14 Dec 2026): changing a menu bar item's picture is not cheap. Each change makes AppKit redraw the
+    /// item for every copy of the menu bar (one per screen and Space) and send it to macOS's MenuBarAgent. Doing
+    /// that every 0.55 seconds, all day while a job was active, kept Consigliere at about 20% CPU and MenuBarAgent
+    /// at another 20% while the Mac sat idle. Smaller pictures would not fix it: the cost is changing the picture
+    /// at all. Resting between bursts brings both back to near 0%, and he still moves now and then.
+    private func startBursts() {
+        stopTimers()
+        let generation = self.generation
+        playBurst()
+        restTimer = Timer.scheduledTimer(withTimeInterval: restSeconds, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self = self, self.generation == generation, self.item?.isVisible == true else { return }
+                self.playBurst()
+            }
+        }
+    }
+
+    /// One burst: the frames at their usual speed for about `burstSeconds`, then back to the first frame.
+    private func playBurst() {
+        frameTimer?.invalidate()
+        frameTimer = nil
+        index = 0
         showFrame()
         guard frames.count > 1 else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+        framesLeft = max(Int((burstSeconds / interval).rounded()), 1)
+        let generation = self.generation
+        frameTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                guard let self = self else { return }
-                self.index = (self.index + 1) % self.frames.count
+                guard let self = self, self.generation == generation, self.frameTimer != nil else { return }
+                self.framesLeft -= 1
+                if self.framesLeft <= 0 {
+                    // Rest on the first frame until the next burst; only the once-a-minute timer is left running.
+                    self.frameTimer?.invalidate()
+                    self.frameTimer = nil
+                    self.index = 0
+                } else {
+                    self.index = (self.index + 1) % self.frames.count
+                }
                 self.showFrame()
             }
         }
     }
 
+    /// Stops both timers. A tick that was already on its way sees the new `generation` and does nothing.
+    private func stopTimers() {
+        generation &+= 1
+        frameTimer?.invalidate()
+        frameTimer = nil
+        restTimer?.invalidate()
+        restTimer = nil
+    }
+
     private func showFrame() {
-        guard frames.indices.contains(index) else { return }
-        item?.button?.image = frames[index]
+        guard frames.indices.contains(index), let button = item?.button else { return }
+        // Setting the same picture again would still make AppKit redo the menu bar copies, so skip it.
+        if button.image !== frames[index] { button.image = frames[index] }
     }
 
     /// 18 points tall (the height of menu bar icons), drawn with hard pixel edges so the sprite is not blurred.

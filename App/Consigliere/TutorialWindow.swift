@@ -68,10 +68,10 @@ final class TutorialWindow {
                 (symbols(hotkeys.markPlace), "remembers where you stopped reading.")
             ]),
             Slide(title: "Little tools.", lines: [
-                ("tune", "a guitar and ukulele tuner.  timer 10  counts down."),
+                ("timer 10", "counts down ten minutes beside the notch."),
                 ("remind me…", "to call mom tomorrow at 5.  note  buy strings."),
                 ("notes · reminders", "glance at what you saved, tick things off."),
-                ("one eighty", "flips the screen.  settings  ·  help  ·  right-click the notch.")
+                ("settings · help", "or right-click the notch.")
             ])
         ]
     }

@@ -39,11 +39,7 @@
     "sound": "answer",
     "haptic": null
   },
-  "tunerLock": {
-    "sound": "lock",
-    "haptic": "alignment"
-  },
-  "allInTune": {
+  "jobDone": {
     "sound": "done",
     "haptic": "generic"
   },

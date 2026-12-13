@@ -32,12 +32,10 @@ final class Brain {
     private let mouth = Mouth()
     private let sounds = SoundPlayer()
     private let ears = Ears()
-    private let micTuner = MicTuner()
     private let settingsWindow = SettingsWindow()
     private let tutorialWindow = TutorialWindow()
     private let roamer = Roamer()
     private let jobCard = JobCard()
-    private let textReplacer = TextReplacer()
     private let gestures = KeyGestures()
     /// His head in the menu bar while a job is active (it used to sit in a wing beside the notch).
     private let menuBarHead = MenuBarHead()
@@ -45,10 +43,8 @@ final class Brain {
     // What is going on right now.
     private var decision: Decision?
     private var closeTask: Task<Void, Never>?
-    private var tunerSession = TunerSession()
-    private var tuning: ResolvedTuning?
-    private var tuningIndex = 0
-    private var wasInTune = false
+    /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
+    private var talkSerial = 0
     private var countdown: CountdownTimer?
     private var countdownTicker: Timer?
     /// The whole length asked for (plus any time added), which the ring is measured against.
@@ -185,7 +181,6 @@ final class Brain {
     }
 
     func shutDown() {
-        micTuner.stop()
         mouth.stop()
         persistStash()
         JobsStore.save(jobDay)
@@ -211,11 +206,9 @@ final class Brain {
         mouth.apply(config.theme.voice)
         sounds.apply(config.feedback)
         ears.setLocale(config.speechLocale)
-        tunerSession.options.toleranceCents = config.tuner.toleranceCents
         model.character = CharacterFrames.load(folder: config.character.folder, facesLeft: config.character.facesLeft)
         menuBarHead.use(model.character)
         ClockTimer.refreshIfStale()
-        textReplacer.apply(config.textReplacement)
         showMenuBarIcon(config.menuBarIcon)
 
         hotkeys.removeAll()
@@ -242,7 +235,6 @@ final class Brain {
         model.onSubmit = { [weak self] index in self?.submit(choosing: index) }
         model.onAnother = { [weak self] in self?.pull(another: true) }
         model.onChoose = { [weak self] index in self?.choose(index) }
-        model.onTuningStep = { [weak self] step in self?.stepTuning(step) }
         model.onCopyCommand = { [weak self] in self?.copyCommand() }
         model.onTimerTap = { [weak self] in self?.showTimer() }
         model.onMusicTap = { [weak self] in self?.openMusic() }
@@ -280,7 +272,6 @@ final class Brain {
 
     private func openBox(listening: Bool = false) {
         cancelAutoClose()
-        stopTuner()
         model.text = ""
         model.isListening = listening
         model.screen = .input
@@ -372,7 +363,6 @@ final class Brain {
         case .openTool(let tool, let argument, let entry):
             count(entry)
             switch tool {
-            case "tuner": openTuner(entry: entry)
             case "timer": startTimer(argument, entry: entry)
             case "note": capture(note: argument, entry: entry)
             case "reminder": capture(reminder: argument, entry: entry)
@@ -454,7 +444,6 @@ final class Brain {
         cancelAutoClose()
         askTask?.cancel()
         askTask = nil
-        stopTuner()
         if ears.isListening { ears.stop { _ in } }
         model.isListening = false
         model.inputHint = nil
@@ -609,10 +598,11 @@ final class Brain {
 
     private func startTalking() {
         guard !ears.isListening else { return }
+        talkSerial += 1
         mouth.stop()
         openBox(listening: true)
         let hints = searchable.flatMap { $0.keys }
-        ears.start(hints: hints) { [weak self] heard in
+        ears.start(hints: hints, keepSound: config.gnani.on && GnaniClient.hasKey) { [weak self] heard in
             guard let self = self, self.model.isListening else { return }
             self.model.text = heard
         }
@@ -620,95 +610,41 @@ final class Brain {
 
     private func stopTalking() {
         guard ears.isListening else { return }
-        ears.stop { [weak self] heard in
+        ears.stop { [weak self] appleHeard in
             guard let self = self else { return }
-            self.model.isListening = false
-            let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
-            if text.isEmpty {
-                self.close()
+            let sound = self.ears.takeSound()
+            guard self.config.gnani.on, !sound.samples.isEmpty else {
+                self.heardWhileTalking(appleHeard)
                 return
             }
-            self.model.text = text
-            self.textChanged(text)
-            // Opening the wrong thing is worse than opening nothing: only act by itself when sure.
-            if self.decision?.confident == true {
-                self.submit(choosing: nil)
+            // Apple's words stay in the box while Gnani listens to the clip; whichever is better is acted on.
+            self.model.text = appleHeard
+            let hints = self.searchable.flatMap { $0.keys }
+            let gnaniConfig = self.config.gnani
+            let talk = self.talkSerial
+            Task { @MainActor [weak self] in
+                let reply = await GnaniClient.transcribe(samples: sound.samples, rate: sound.rate, hints: hints, config: gnaniConfig)
+                // Closed the box, or started talking again, while Gnani was listening: this answer is stale.
+                guard let self = self, self.talkSerial == talk, self.model.isListening else { return }
+                self.heardWhileTalking(Gnani.choose(gnani: reply, apple: appleHeard))
             }
         }
     }
 
-    // MARK: - The tuner
-
-    private var tunings: [Tuning] {
-        return config.tuner.allTunings + [Tuning(id: "chromatic", instrument: "", name: "Chromatic", strings: [])]
-    }
-
-    private func openTuner(entry: String) {
-        cancelAutoClose()
-        tuningIndex = tunings.firstIndex { $0.id == config.tuner.lastTuningID } ?? 0
-        setTuning()
-        model.screen = .tuner
-        if !controller.isOpen { controller.open(takeKeyboard: true) }
-
-        let pick = Lines.pick(bank: lineBank, state: &lineState, category: "open_tool", target: entry,
-                              frequency: config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-        if let pick = pick, config.speak { mouth.say(pick) }
-
-        model.tunerProblem = nil
-        model.tunerLevel = 0
-        micTuner.start(onReading: { [weak self] reading, level in self?.heard(reading, level: level) },
-                       onProblem: { [weak self] problem in self?.model.tunerProblem = problem })
-    }
-
-    private func setTuning() {
-        let chosen = tunings[tuningIndex]
-        tuning = chosen.strings.isEmpty ? nil : ResolvedTuning(chosen, a4: config.tuner.a4)
-        tunerSession = TunerSession()
-        tunerSession.options.toleranceCents = config.tuner.toleranceCents
-        // Looser than the defaults, which were set on computer-made notes. A real guitar through a laptop
-        // microphone is quieter and less pure: with the strict values most plucks were thrown away and the
-        // tuner sat on "pluck a string". The session still takes the median of several readings, so a looser
-        // gate does not make the needle jumpy.
-        tunerSession.options.minRms = 0.003
-        tunerSession.options.minClarity = 0.7
-        model.tunerTolerance = config.tuner.toleranceCents
-        wasInTune = false
-        model.tuningName = chosen.instrument.isEmpty ? chosen.name : "\(chosen.instrument.capitalized), \(chosen.name.lowercased())"
-        model.tuningStrings = chosen.strings
-        model.lockedStrings = []
-        model.tuner = .idle
-    }
-
-    private func stepTuning(_ step: Int) {
-        tuningIndex = (tuningIndex + step + tunings.count) % tunings.count
-        setTuning()
-        var updated = config
-        updated.tuner.lastTuningID = tunings[tuningIndex].id
-        config = updated
-        try? ConfigStore.save(config)
-    }
-
-    private func heard(_ reading: PitchReading?, level: Double) {
-        guard model.screen == .tuner else { return }
-        // Square root, so quiet playing still moves the bar: 0.01 shows as about a fifth, 0.2 as full.
-        model.tunerLevel = min(1, level.squareRoot() * 2.2)
-        let shown = tunerSession.feed(reading, nowMs: SystemClock.nowMs(), tuning: tuning, a4: config.tuner.a4)
-        model.tuner = shown
-        model.lockedStrings = tunerSession.lockedStringIndexes
-
-        if shown.allInTuneNow {
-            sounds.play(.allInTune)
-            let pick = Lines.pick(bank: lineBank, state: &lineState, category: "all_in_tune", target: nil,
-                                  frequency: 1, rng: { Double.random(in: 0..<1) })
-            if let pick = pick, config.speak { mouth.say(pick) }
-        } else if shown.inTune && !wasInTune {
-            sounds.play(.tunerLock)
+    /// What to do with the words once talking is over, whoever heard them.
+    private func heardWhileTalking(_ heard: String) {
+        model.isListening = false
+        let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty {
+            close()
+            return
         }
-        wasInTune = shown.inTune
-    }
-
-    private func stopTuner() {
-        micTuner.stop()
+        model.text = text
+        textChanged(text)
+        // Opening the wrong thing is worse than opening nothing: only act by itself when sure.
+        if decision?.confident == true {
+            submit(choosing: nil)
+        }
     }
 
     // MARK: - The timer
@@ -1109,6 +1045,8 @@ final class Brain {
 
     private func saveJobs() {
         JobsStore.save(jobDay)
+        // The head starts or stops moving the moment the list changes, not at the next 30-second check.
+        refreshHead()
     }
 
     /// Past 04:00, a new job day starts and whatever was not finished comes along, owed one more day.
@@ -1131,6 +1069,8 @@ final class Brain {
         jobTicker = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.checkJobs() }
         }
+        // He is in the menu bar from launch, not only after the first 30-second check.
+        refreshHead()
     }
 
     /// "jobs read 30 min, swift course, duolingo by 10pm", or "jobs" on its own for the list.
@@ -1293,7 +1233,7 @@ final class Brain {
             jobDay.finish(id, now: nowWall)
             if countdownJobID == id { cancelTimer() }
             model.boom = NotchModel.Boom(rowID: id, serial: (model.boom?.serial ?? 0) + 1)
-            sounds.play(.allInTune)
+            sounds.play(.jobDone)
             // He answers the tick, but the list stays where it is: no line screen in the way.
             let pick = Lines.pick(bank: lineBank, state: &lineState, category: "job_done", target: nil,
                                   frequency: config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
@@ -1389,7 +1329,7 @@ final class Brain {
         jobDay.finish(id, now: nowWall)
         saveJobs()
         if countdownJobID == id { cancelTimer() }
-        sounds.play(.allInTune)
+        sounds.play(.jobDone)
         showLine(category: "job_done", target: nil, hold: 2.4)
     }
 
@@ -1448,18 +1388,14 @@ final class Brain {
         let now = nowWall
         let held = FocusQuiet.isOn || !config.character.roam || (jobDay.quietUntil.map { now < $0 } ?? false)
 
-        // Adi's rule, word for word (10 Nov 2026): "if active jobs, keep gengar ON notch, else NO."
-        // Active means not ticked off and not skipped: a job he started, put off with "later", or that has a
-        // time later today still counts. The only time the head is not shown is while he is out playing (`pet`),
-        // because then he is already on the screen.
-        let showHead = hasActiveJobs && !roamer.isOut
+        // Adi, 14 Dec 2026: "him make be there always, regardless of a job being active". This replaces his
+        // rule of 10 Nov ("if active jobs, keep gengar ON notch, else NO"): the head is always in the menu bar,
+        // and an active job is what makes him move. Active means not ticked off and not skipped: a job he started,
+        // put off with "later", or that has a time later today still counts. The only time the head is not shown
+        // is while he is out playing (`pet`), because then he is already on the screen.
         // Since 6 Dec 2026 the head is a menu bar item, not a wing beside the notch: the wing floated over the
         // menu bar and covered other apps' icons. A menu bar item takes its own place among them.
-        if model.jobWaiting != showHead || !wroteHeadLog {
-            model.jobWaiting = showHead
-            menuBarHead.show(showHead)
-            writeHeadLog(showHead: showHead, now: now)
-        }
+        refreshHead()
         // Every 30 seconds, check that the timer beside the notch is really there. macOS can take the little window
         // away (sleep, a screen plugged in or out) while the notch library still believes it is showing.
         controller.ensureClosedShowing()
@@ -1493,17 +1429,31 @@ final class Brain {
     private var activeJobs: [Job] { jobDay.jobs.filter { $0.status == .open || $0.status == .started } }
     private var hasActiveJobs: Bool { !activeJobs.isEmpty }
 
+    /// Puts the head in the menu bar (moving if a job is active, still if not). Does nothing unless something
+    /// changed, so it is cheap to call whenever the jobs are saved.
+    private func refreshHead() {
+        let showHead = !roamer.isOut
+        let waiting = hasActiveJobs
+        guard model.jobWaiting != waiting || headShown != showHead || !wroteHeadLog else { return }
+        model.jobWaiting = waiting
+        headShown = showHead
+        menuBarHead.show(showHead, waiting: waiting)
+        writeHeadLog(showHead: showHead, now: nowWall)
+    }
+
     /// Whether his head is beside the notch, and why, written to ~/.consigliere/notch.log each time it changes
     /// (and once after launch). If he is missing while a job is due, `cat ~/.consigliere/notch.log` shows which
     /// build is running and what it decided, so the cause never has to be guessed again.
     private var wroteHeadLog = false
+    /// Whether the head was last put in the menu bar (false only while he is out playing).
+    private var headShown = false
     private func writeHeadLog(showHead: Bool, now: Int) {
         wroteHeadLog = true
         let build = Bundle.main.object(forInfoDictionaryKey: "ConsigliereCommit") as? String ?? "unknown build"
         let due = activeJobs.map(\.title)
         // Built in small pieces: one long expression is too much for the Swift compiler to work out quickly.
         let stamp = ISO8601DateFormatter().string(from: Date())
-        let head: String = showHead ? "SHOWN" : "hidden"
+        let head: String = showHead ? (hasActiveJobs ? "SHOWN, moving" : "SHOWN, still") : "hidden"
         let dueText: String = due.isEmpty ? "none" : due.joined(separator: ", ")
         let out: Bool = roamer.isOut
         let flyOut: Bool = config.character.roam
@@ -1833,7 +1783,6 @@ final class Brain {
     /// Opens the player in the look chosen in Settings, or the click-wheel one when `wheel` is true ("ipod").
     private func openMusic(wheel: Bool? = nil) {
         cancelAutoClose()
-        stopTuner()
         if config.music.player == "spotify" && !config.music.startSpotifyHidden { SpotifyLocal.shared.askPermission() }
         if wheel ?? (config.music.look == "wheel") {
             model.wheel.onHide = { [weak self] in

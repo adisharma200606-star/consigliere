@@ -95,7 +95,6 @@ Tick these off. When one fails, look it up in `BLIND_SPOTS.md` before anything e
 - [ ] clicking the closed notch opens something you saved; **another** gives a different one
 - [ ] right-clicking the notch shows Settings, Mute, Quit
 - [ ] holding ⌃⌥Space, saying "YouTube", letting go: it opens
-- [ ] `tune`: pluck a string, the needle moves, it locks green, you hear the chime
 - [ ] `timer 10s`: the time shows beside the notch, and he tells you when it ends
 - [ ] `remind me to stretch in 2 minutes`: it appears in Reminders, and your iPhone buzzes
 - [ ] `note testing` appears in Notes

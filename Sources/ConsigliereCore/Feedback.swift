@@ -19,8 +19,7 @@ public enum FeedbackEvent: String, CaseIterable, Equatable {
     case another
     case unknown
     case answer
-    case tunerLock
-    case allInTune
+    case jobDone
     case timerDone
 }
 
@@ -44,8 +43,7 @@ public enum Feedback {
         case .another: return FeedbackSpec(sound: "pull", haptic: nil)
         case .unknown: return FeedbackSpec(sound: "nope", haptic: .generic)
         case .answer: return FeedbackSpec(sound: "answer", haptic: nil)
-        case .tunerLock: return FeedbackSpec(sound: "lock", haptic: .alignment)
-        case .allInTune: return FeedbackSpec(sound: "done", haptic: .generic)
+        case .jobDone: return FeedbackSpec(sound: "done", haptic: .generic)
         case .timerDone: return FeedbackSpec(sound: "done", haptic: .generic)
         }
     }
