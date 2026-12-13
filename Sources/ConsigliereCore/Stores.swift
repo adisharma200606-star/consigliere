@@ -157,8 +157,10 @@ public enum JSONFile {
 }
 
 public enum ConfigStore {
-    /// Loads the config. A missing file is created with defaults. A broken file is left untouched and
-    /// defaults are used for this run, so a typo in the config never deletes his settings.
+    /// Loads the config. A missing file is a new install: it is created with the (neutral) defaults. A file
+    /// from an older build is migrated first (ConfigMigration: the old defaults are pinned into it, so nothing
+    /// changes for it) and written back once. A broken file is left untouched and the OLD defaults are used
+    /// for this run, so a typo in the config never deletes his settings or moves his links to another browser.
     public static func load(from url: URL = ConsiglierePaths.configFile) -> (config: Config, problem: LoadProblem?) {
         if !JSONFile.exists(url) {
             let fresh = Config()
@@ -166,9 +168,11 @@ public enum ConfigStore {
             return (fresh, nil)
         }
         do {
-            return (try JSONFile.read(Config.self, from: url), nil)
+            let decoded = try ConfigMigration.decode(try Data(contentsOf: url))
+            if decoded.migrated { try? JSONFile.write(decoded.config, to: url) }
+            return (decoded.config, nil)
         } catch {
-            return (Config(), .malformed(path: url.path, detail: String(describing: error)))
+            return (ConfigMigration.fallbackForExistingInstall, .malformed(path: url.path, detail: String(describing: error)))
         }
     }
 

@@ -103,9 +103,11 @@ public enum Gnani {
 
     /// The form fields Gnani wants beside the audio. Key terms only go with prisma-v3.0, which is the only
     /// model that reads them; v2.5 would reject or ignore them.
-    public static func fields(config: GnaniConfig, hints: [String]) -> [(name: String, value: String)] {
+    /// `systemLocale` is only used when `config.language` is empty.
+    public static func fields(config: GnaniConfig, hints: [String],
+                              systemLocale: String = Locale.current.identifier) -> [(name: String, value: String)] {
         var fields: [(name: String, value: String)] = [
-            ("language_code", config.language),
+            ("language_code", config.resolvedLanguage(systemLocale: systemLocale)),
             ("model", config.model)
         ]
         if config.model == "prisma-v3.0" {
@@ -192,11 +194,13 @@ public struct GnaniConfig: Codable, Equatable {
     public var model: String
     /// "en-IN" hears English, and English mixed with Hindi, and writes it in English letters, which is what the
     /// box matches. "hi-IN,en-IN" (v3.0 only) is a hint that both are spoken; Hindi then comes back in Devanagari.
+    /// Empty (the default since configVersion 1) means the Mac's own language and region; older configs keep
+    /// "en-IN" (ConfigMigration).
     public var language: String
     /// How long to wait for Gnani after the key comes up, before using Apple's words instead.
     public var timeoutSeconds: Double
 
-    public init(on: Bool = false, model: String = "prisma-v3.0", language: String = "en-IN", timeoutSeconds: Double = 3) {
+    public init(on: Bool = false, model: String = "prisma-v3.0", language: String = "", timeoutSeconds: Double = 3) {
         self.on = on
         self.model = model
         self.language = language
@@ -212,5 +216,11 @@ public struct GnaniConfig: Codable, Equatable {
         model = try c.decodeIfPresent(String.self, forKey: .model) ?? d.model
         language = try c.decodeIfPresent(String.self, forKey: .language) ?? d.language
         timeoutSeconds = try c.decodeIfPresent(Double.self, forKey: .timeoutSeconds) ?? d.timeoutSeconds
+    }
+
+    /// The language code to send: `language`, or the Mac's own as a tag ("en_IN" becomes "en-IN") when empty.
+    public func resolvedLanguage(systemLocale: String = Locale.current.identifier) -> String {
+        let chosen = language.trimmingCharacters(in: .whitespaces)
+        return chosen.isEmpty ? Config.languageTag(systemLocale) : chosen
     }
 }

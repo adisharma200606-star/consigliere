@@ -136,8 +136,9 @@ final class MatcherTests: XCTestCase {
     }
 
     func testDefaultCatalogMatchesTheSharedJSON() throws {
+        // The matcher's golden cases run on the frozen version-0 catalog (defaults/catalog-v0.json).
         let file = try Fixtures.load(FileFixture.self, "matcher.json")
-        XCTAssertEqual(DefaultCatalog.entries, file.catalog, "run scripts/gen_default_catalog.py")
+        XCTAssertEqual(DefaultCatalog.version0, file.catalog, "run scripts/gen_default_catalog.py")
     }
 
     func testTextHelpers() {
@@ -158,7 +159,7 @@ final class MatcherTests: XCTestCase {
     }
 
     func testTappingARowOpensThatRow() {
-        let catalog = DefaultCatalog.entries
+        let catalog = DefaultCatalog.version0
         let decision = Matcher.match("", catalog: catalog, usage: ["steam": 9, "gmail": 4])
         XCTAssertEqual(decision.results.map { $0.entry.name }, ["steam", "gmail", "youtube", "youtube music"])
         XCTAssertNil(ActionPlan.make(from: decision), "nothing typed and nothing chosen opens nothing")

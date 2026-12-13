@@ -4,7 +4,9 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const core = require('./core.js');
-const catalog = require('../defaults/catalog.json');
+// The frozen version-0 catalog (Adi's built-ins up to 13 Dec 2026), kept as rich, realistic test data:
+// trimming the new-install catalog must not change what these tests check.
+const catalog = require('../defaults/catalog-v0.json');
 
 // Scripted randomness: tests and fixtures hand the code an explicit list of
 // numbers, so the JS reference and the Swift port consume identical values.

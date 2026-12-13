@@ -61,9 +61,11 @@ final class ConfigTests: XCTestCase {
         let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
         XCTAssertEqual(config.jobs.groups, ["Work", "side project"], "trimmed, blanks dropped, each once")
         XCTAssertFalse(config.jobs.smart)
+        // Decoded straight, with no migration: the neutral defaults of configVersion 1.
         let plain = try JSONDecoder().decode(Config.self, from: Data("{}".utf8))
-        XCTAssertEqual(plain.jobs.groups, ["work", "general"])
-        XCTAssertTrue(plain.jobs.smart)
+        XCTAssertEqual(plain.jobs.groups, [])
+        XCTAssertFalse(plain.jobs.smart)
+        XCTAssertEqual(plain.jobs.openListAt, "")
         XCTAssertTrue(plain.menuBarIcon, "the menu bar icon is on unless turned off")
         XCTAssertFalse(try JSONDecoder().decode(Config.self, from: Data(#"{ "menuBarIcon": false }"#.utf8)).menuBarIcon)
     }
@@ -94,7 +96,9 @@ final class ConfigTests: XCTestCase {
         try broken.write(to: url)
 
         let loaded = ConfigStore.load(from: url)
-        XCTAssertEqual(loaded.config, Config())
+        XCTAssertEqual(loaded.config.browser, Config.searchBrowser, "an existing install runs on the OLD defaults meanwhile")
+        XCTAssertEqual(loaded.config.jobs.groups, ["work", "general"])
+        XCTAssertEqual(loaded.config.catalog, DefaultCatalog.version0)
         XCTAssertNotNil(loaded.problem)
         XCTAssertEqual(try Data(contentsOf: url), broken, "a typo in the config must never wipe it")
     }
@@ -143,9 +147,12 @@ final class ConfigTests: XCTestCase {
     }
 
     func testBrowserChoice() throws {
-        XCTAssertEqual(Config().browser, Config.searchBrowser)
+        XCTAssertEqual(Config().browser, "", "a new install uses the Mac's default browser")
+        XCTAssertTrue(Config().usesDefaultBrowser)
         XCTAssertFalse(Config().usesBrave)
-        XCTAssertEqual(Config().browserName, "Search")
+        XCTAssertEqual(Config().browserName, "browser")
+        XCTAssertEqual(Config(browser: Config.searchBrowser).browserName, "Search")
+        XCTAssertFalse(Config(browser: Config.searchBrowser).usesDefaultBrowser)
 
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("browser-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }

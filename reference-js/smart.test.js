@@ -5,7 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const jobs = require('./jobs.js');
 const smart = require('./smart.js');
-const defaults = require('../defaults/catalog.json');
+// The frozen version-0 catalog (Adi's built-ins up to 13 Dec 2026), kept as rich, realistic test data:
+// trimming the new-install catalog must not change what these tests check.
+const defaults = require('../defaults/catalog-v0.json');
 
 const NOW = Date.UTC(2026, 10, 15, 10, 0);
 const GROUPS = ['work', 'general'];

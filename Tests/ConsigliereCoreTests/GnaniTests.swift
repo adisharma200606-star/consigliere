@@ -59,7 +59,7 @@ final class GnaniTests: XCTestCase {
     }
 
     func testFieldsSendKeytermsOnlyToV3() {
-        let v3 = Gnani.fields(config: GnaniConfig(), hints: ["youtube", "yt"])
+        let v3 = Gnani.fields(config: GnaniConfig(), hints: ["youtube", "yt"], systemLocale: "en_IN")
         XCTAssertEqual(v3.map { $0.name }, ["language_code", "model", "keyterms"])
         XCTAssertEqual(v3[0].value, "en-IN")
         XCTAssertEqual(v3[1].value, "prisma-v3.0")
@@ -118,6 +118,10 @@ final class GnaniTests: XCTestCase {
         XCTAssertFalse(Config().gnani.on)
         let old = try JSONDecoder().decode(Config.self, from: Data(#"{"speak": true}"#.utf8))
         XCTAssertEqual(old.gnani, GnaniConfig())
+        XCTAssertEqual(GnaniConfig().language, "", "empty: the Mac's own language")
+        XCTAssertEqual(GnaniConfig().resolvedLanguage(systemLocale: "en_US@rg=gbzzzz"), "en-US")
+        XCTAssertEqual(GnaniConfig(language: "hi-IN,en-IN").resolvedLanguage(systemLocale: "en_US"), "hi-IN,en-IN")
+        XCTAssertEqual(Gnani.fields(config: GnaniConfig(language: "en-IN"), hints: [], systemLocale: "fr_FR")[0].value, "en-IN")
         let partial = try JSONDecoder().decode(Config.self, from: Data(#"{"gnani": {"on": true, "language": "hi-IN,en-IN"}}"#.utf8))
         XCTAssertTrue(partial.gnani.on)
         XCTAssertEqual(partial.gnani.language, "hi-IN,en-IN")

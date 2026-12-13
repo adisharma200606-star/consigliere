@@ -308,19 +308,24 @@ public struct JobsConfig: Codable, Equatable {
     /// Minutes he roams before giving up and flying home.
     public var roamMinutes: Double
     /// The list opens by itself once a day, the first time you are at the Mac after this. Empty: never.
+    /// Empty by default since configVersion 1 (14 December 2026): opening a window unasked is something to
+    /// switch on, not something a stranger finds on day one. Older configs keep "10:00" (ConfigMigration).
     public var openListAt: String
     /// Words he has learned start a particular thing: "read" to "books". Filled in when you pick one.
     public var bindings: [String: String]
-    /// The folders on the list, in order. Type "work: email the landlord" to put a job in one, or let Claude
-    /// sort it. Empty: no folders, one plain list.
+    /// The folders on the list, in order. Type "work: email the landlord" to put a job in one, or let the
+    /// model on Ollama sort it. Empty: no folders, one plain list (the default since configVersion 1; older
+    /// configs keep "work" and "general").
     public var groups: [String]
-    /// Ask Claude what opens a job and which folder it goes in, when the plain rules cannot tell. Needs the
-    /// Claude key (settings, Ask); uses the same monthly budget as Ask.
+    /// Ask the model on Ollama's cloud (since 24 November 2026; Claude before) what opens a job and which folder
+    /// it goes in, when the plain rules cannot tell. Needs the Ollama key (settings, Ask); uses the same monthly
+    /// budget as Ask. Off by default since configVersion 1, because it sends job titles off the Mac; older
+    /// configs keep it on.
     public var smart: Bool
 
     public init(dayStart: String = "09:00", bedtime: String = "00:30", cooldownMinutes: Int = 45, laterMinutes: Int = 30,
-                maxLevel: Int = 3, roamMinutes: Double = 3, openListAt: String = "10:00", bindings: [String: String] = [:],
-                groups: [String] = ["work", "general"], smart: Bool = true) {
+                maxLevel: Int = 3, roamMinutes: Double = 3, openListAt: String = "", bindings: [String: String] = [:],
+                groups: [String] = [], smart: Bool = false) {
         self.dayStart = dayStart
         self.bedtime = bedtime
         self.cooldownMinutes = cooldownMinutes
@@ -445,15 +450,21 @@ public struct MusicConfig: Codable, Equatable {
 }
 
 public struct Config: Codable, Equatable {
+    /// Which defaults this file was written against. A file without it, or with an older number, is brought
+    /// up to date by `ConfigMigration` before it is decoded, so its missing keys keep their OLD defaults.
+    /// Decoded straight from JSON without one, it is 0.
+    public var configVersion: Int
     public var hotkeys: Hotkeys
-    /// The browser web pages open in, by bundle identifier. Search since 24 November 2026, when Adi moved
-    /// off Brave. Set it to `Config.braveBrowser` and sites open in Brave again, each in its profile.
+    /// The browser web pages open in, by bundle identifier. Empty (the default since configVersion 1) means
+    /// the Mac's default browser. Older configs keep Search (`Config.searchBrowser`), Adi's browser since
+    /// 24 November 2026. Set it to `Config.braveBrowser` and sites open in Brave, each in its profile.
     public var browser: String
     /// Only used while `browser` is Brave: Search has no way to be told which profile to open a link in.
     public var brave: BraveConfig
     /// Master switch for the voice. The text line shows either way.
     public var speak: Bool
-    /// The accent the Mac should expect when you talk to it. "en-IN" is English as spoken in India.
+    /// The accent the Mac should expect when you talk to it. "en-IN" is English as spoken in India. Empty (the
+    /// default since configVersion 1) means the Mac's own language and region; see `resolvedSpeechLocale`.
     public var speechLocale: String
     /// Talking through Gnani instead of only Apple's recogniser (see Gnani.swift). Off by default.
     public var gnani: GnaniConfig
@@ -478,6 +489,23 @@ public struct Config: Codable, Equatable {
     /// Whether links go to Brave, which is started in a different way (see `Opener.openInBrave`).
     public var usesBrave: Bool { browser == Config.braveBrowser }
 
+    /// Whether links go to whatever the Mac's default browser is (`browser` left empty).
+    public var usesDefaultBrowser: Bool { browser.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// The locale to listen in: `speechLocale`, or the Mac's own when that is empty.
+    public func resolvedSpeechLocale(systemLocale: String = Locale.current.identifier) -> String {
+        let chosen = speechLocale.trimmingCharacters(in: .whitespaces)
+        return chosen.isEmpty ? Config.languageTag(systemLocale) : chosen
+    }
+
+    /// A Mac locale identifier ("en_IN", "en_US@rg=gbzzzz") as a language tag ("en-IN", "en-US"), the form
+    /// speech services expect. Nothing usable: "en-US".
+    public static func languageTag(_ identifier: String) -> String {
+        let base = identifier.split(separator: "@", maxSplits: 1).first.map(String.init) ?? ""
+        let tag = base.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "_", with: "-")
+        return tag.isEmpty ? "en-US" : tag
+    }
+
     /// A short name for where links open, for the grey text beside a site in the box.
     public var browserName: String {
         switch browser {
@@ -488,12 +516,13 @@ public struct Config: Codable, Equatable {
         }
     }
 
-    public init(hotkeys: Hotkeys = Hotkeys(), browser: String = Config.searchBrowser, brave: BraveConfig = BraveConfig(), speak: Bool = true, speechLocale: String = "en-IN", gnani: GnaniConfig = GnaniConfig(),
+    public init(configVersion: Int = ConfigMigration.currentVersion, hotkeys: Hotkeys = Hotkeys(), browser: String = "", brave: BraveConfig = BraveConfig(), speak: Bool = true, speechLocale: String = "", gnani: GnaniConfig = GnaniConfig(),
                 theme: Theme = Theme(), ask: AskConfig = AskConfig(),
                 feedback: FeedbackConfig = FeedbackConfig(), includeInstalledApps: Bool = true,
                 jobs: JobsConfig = JobsConfig(), character: CharacterConfig = CharacterConfig(), music: MusicConfig = MusicConfig(),
                 menuBarIcon: Bool = true,
                 catalog: [CatalogEntry] = DefaultCatalog.entries) {
+        self.configVersion = configVersion
         self.hotkeys = hotkeys
         self.browser = browser
         self.brave = brave
@@ -511,16 +540,20 @@ public struct Config: Codable, Equatable {
         self.catalog = catalog
     }
 
-    private enum CodingKeys: String, CodingKey { case hotkeys, browser, brave, speak, speechLocale, gnani, theme, ask, feedback, includeInstalledApps, jobs, character, music, menuBarIcon, catalog }
+    private enum CodingKeys: String, CodingKey { case configVersion, hotkeys, browser, brave, speak, speechLocale, gnani, theme, ask, feedback, includeInstalledApps, jobs, character, music, menuBarIcon, catalog }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        // Missing (or not a whole number): written before configVersion existed. ConfigStore.load migrates
+        // first, so by the time a file gets here it normally has the current number.
+        configVersion = (try? c.decodeIfPresent(Int.self, forKey: .configVersion)) ?? 0
         hotkeys = try c.decodeIfPresent(Hotkeys.self, forKey: .hotkeys) ?? Hotkeys()
-        // A config from before 24 November 2026 has no browser: it moves to Search, as Adi asked.
-        browser = try c.decodeIfPresent(String.self, forKey: .browser) ?? Config.searchBrowser
+        // The defaults below are the neutral ones. An old config that left these out had them pinned to the
+        // old values by ConfigMigration before it got here (Search, "en-IN", and so on).
+        browser = try c.decodeIfPresent(String.self, forKey: .browser) ?? ""
         brave = try c.decodeIfPresent(BraveConfig.self, forKey: .brave) ?? BraveConfig()
         speak = try c.decodeIfPresent(Bool.self, forKey: .speak) ?? true
-        speechLocale = try c.decodeIfPresent(String.self, forKey: .speechLocale) ?? "en-IN"
+        speechLocale = try c.decodeIfPresent(String.self, forKey: .speechLocale) ?? ""
         gnani = try c.decodeIfPresent(GnaniConfig.self, forKey: .gnani) ?? GnaniConfig()
         theme = try c.decodeIfPresent(Theme.self, forKey: .theme) ?? Theme()
         ask = try c.decodeIfPresent(AskConfig.self, forKey: .ask) ?? AskConfig()

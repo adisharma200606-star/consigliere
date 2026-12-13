@@ -4,7 +4,9 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const jobs = require('./jobs.js');
-const defaults = require('../defaults/catalog.json');
+// The frozen version-0 catalog (Adi's built-ins up to 13 Dec 2026), kept as rich, realistic test data:
+// trimming the new-install catalog must not change what these tests check.
+const defaults = require('../defaults/catalog-v0.json');
 
 // Saturday 11 October 2026, 10:00 on the wall clock.
 const at = (h, m, day) => Date.UTC(2026, 9, day || 11, h, m || 0);
