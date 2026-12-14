@@ -68,4 +68,5 @@ Sources/ConsigliereCore/*.swift  --(swift test)-->  must reproduce fixtures/*.js
 - Comments explain *why*, in plain words, because the owner of this code is learning. Keep that up.
 - The app target is deliberately thin. Logic belongs in `ConsigliereCore`, where it can be tested without a Mac's UI.
 - `Brain.swift` is the only class that knows about all the others. Views never do work; they read `NotchModel` and call the closures on it.
+- For agents working in this repo (Adi, 15 December 2026): never run Python through a stdin heredoc (`python3 - <<'EOF'`); it triggers a permission prompt every time. Edit files with the Edit tool. For a script, save it to a file first (in the scratchpad, not the repo), then run that file.
 - Secrets: the Ollama API key (Ask and smart jobs, since 24 November 2026; Claude before) and the Spotify keys live in the Keychain (`AskClient.Keychain`). Never write them to a file or a log.
