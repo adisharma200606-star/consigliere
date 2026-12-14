@@ -205,7 +205,7 @@ Two ideas explain most of the design.
 
 **1. The brain decides, the app does.** `ConsigliereCore` is a Swift package with no UI, no network, no clock and no randomness of its own: time and random numbers are passed in. That makes every decision (what did he mean, which saved thing comes back, which line is said, when is this job due) testable without a Mac, deterministic, and comparable line by line against a reference implementation. The app target is deliberately thin.
 
-**2. One class knows everything; nothing else does.** `Brain.swift` is the only file that touches all the parts. Views hold no logic: they read a `NotchModel` and call closures on it. Every helper does one job and knows nothing about the others. Adding a feature is one short method on `Brain` plus whatever it calls.
+**2. One class knows everything; nothing else does.** `Brain.swift` is the only file that touches all the parts. Views hold no logic: they read a `NotchModel` and call closures on it. Every helper does one job and knows nothing about the others. Each feature is its own object in `Features/` with its own state, sharing the notch, sounds and voice through a `Stage`; a built-in tool is a small struct in `Tools/` registered by name, so adding one never touches `Brain`'s routing.
 
 ### The test pipeline
 
@@ -225,7 +225,7 @@ Every push to `main` and every pull request runs on a GitHub `macos-15` runner, 
 
 1. the 81 JavaScript tests,
 2. a check that the committed fixtures are exactly what the JavaScript produces,
-3. `swift test` (94 tests),
+3. `swift test` (115 tests),
 4. `xcodegen` + a full `xcodebuild` of the app,
 5. the real install script in build-only mode.
 

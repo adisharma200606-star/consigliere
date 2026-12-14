@@ -16,7 +16,7 @@ Ollama, Gnani and Spotify need a key or a login that you add yourself; without o
 - **Off:** do not add an Ollama key (Settings → Ask). Without a key, nothing is sent; the notch asks for one.
 - Ollama's own privacy policy covers what happens to the question after that.
 
-Code: `AskClient.ask`, `Ask.build` and `Ask.wantsClipboard` in `Sources/ConsigliereCore/Ask.swift`, `Brain.ask`.
+Code: `AskClient.ask`, `Ask.build` and `Ask.wantsClipboard` in `Sources/ConsigliereCore/Ask.swift`, `AskFeature.ask`.
 
 ### Smart jobs: Ollama's cloud (ollama.com)
 
@@ -26,7 +26,7 @@ Code: `AskClient.ask`, `Ask.build` and `Ask.wantsClipboard` in `Sources/Consigli
 - **To:** the same address and key as Ask.
 - **Switch:** Settings → Jobs → **Ollama sorts new jobs** (`jobs.smart`). Configs from before December 2026 had it on; check yours.
 
-Code: `Smart` in `Sources/ConsigliereCore/Smart.swift`, `AskClient.sortJobs`, `Brain.sortWithOllama`.
+Code: `Smart` in `Sources/ConsigliereCore/Smart.swift`, `AskClient.sortJobs`, `JobsFeature.sortWithOllama`.
 
 ### Hold-to-talk with Gnani (api.vachana.ai)
 
