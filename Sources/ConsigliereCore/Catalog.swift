@@ -6,6 +6,8 @@ public enum EntryKind: String, Codable, Equatable, Sendable {
     case app
     case path
     /// Something built into Consigliere itself, like the timer. `target` names the tool.
+    /// His own script commands are tools too while the app runs ("script:weather.sh"); on disk they are
+    /// `"kind": "script"`. See `ScriptCommand` for why.
     case tool
 }
 
@@ -53,8 +55,14 @@ public struct CatalogEntry: Codable, Equatable, Sendable {
         name = try c.decode(String.self, forKey: .name)
         display = try c.decodeIfPresent(String.self, forKey: .display)
         aliases = try c.decodeIfPresent([String].self, forKey: .aliases) ?? []
-        kind = try c.decode(EntryKind.self, forKey: .kind)
-        target = try c.decode(String.self, forKey: .target)
+        // "script" is read as a tool whose target starts with "script:" (see ScriptCommand).
+        if (try? c.decode(String.self, forKey: .kind)) == "script" {
+            kind = .tool
+            target = ScriptCommand.targetPrefix + (try c.decode(String.self, forKey: .target))
+        } else {
+            kind = try c.decode(EntryKind.self, forKey: .kind)
+            target = try c.decode(String.self, forKey: .target)
+        }
         profile = try c.decodeIfPresent(String.self, forKey: .profile)
         searchTemplate = try c.decodeIfPresent(String.self, forKey: .searchTemplate)
         takesWords = try c.decodeIfPresent(Bool.self, forKey: .takesWords) ?? false
@@ -67,8 +75,14 @@ public struct CatalogEntry: Codable, Equatable, Sendable {
         try c.encode(name, forKey: .name)
         try c.encodeIfPresent(display, forKey: .display)
         try c.encode(aliases, forKey: .aliases)
-        try c.encode(kind, forKey: .kind)
-        try c.encode(target, forKey: .target)
+        if let file = scriptFile {
+            try c.encode("script", forKey: .kind)
+            try c.encode(file, forKey: .target)
+        } else {
+            try c.encode(kind, forKey: .kind)
+            try c.encode(target, forKey: .target)
+        }
+
         try c.encodeIfPresent(profile, forKey: .profile)
         try c.encodeIfPresent(searchTemplate, forKey: .searchTemplate)
         if takesWords { try c.encode(true, forKey: .takesWords) }

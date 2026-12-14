@@ -99,21 +99,24 @@
    *  1. a word he has bound before ("read" -> "books")
    *  2. the whole title matches confidently ("duolingo", "read a chapter" -> books through "read")
    *  3. the end of the title exactly names an entry ("finish the swift course" -> "swift course")
-   * Tools never start a job: "timer" in a job title is not a reason to open the timer.
+   * Tools never start a job: "timer" in a job title is not a reason to open the timer. Neither do his own
+   * script commands: a starter is something that opens.
    */
   function bindStarter(title, catalog, bindings) {
     bindings = bindings || {};
     var tokens = String(title).split(/\s+/).filter(Boolean);
-    var hasEntry = function (name) { return catalog.some(function (e) { return e.name === name && e.kind !== 'tool'; }); };
+    var opens = function (e) { return e.kind !== 'tool' && e.kind !== 'script'; };
+    var hasEntry = function (name) { return catalog.some(function (e) { return e.name === name && opens(e); }); };
     for (var i = 0; i < tokens.length; i++) {
       var bound = bindings[core.normalize(tokens[i])];
       if (bound && hasEntry(bound)) return bound;
     }
     var d = core.match(title, catalog, {});
-    if (d.mode === 'open' && d.confident && d.results.length && d.results[0].entry.kind !== 'tool') return d.results[0].entry.name;
+    if (d.mode === 'open' && d.confident && d.results.length && opens(d.results[0].entry)) return d.results[0].entry.name;
     for (var start = 1; start < tokens.length; start++) {
       var ranked = core.rank(core.normalize(tokens.slice(start).join('')), catalog, {});
-      if (ranked.length && ranked[0].band === core.BAND.exact && ranked[0].entry.kind !== 'tool') return ranked[0].entry.name;
+      if (ranked.length && ranked[0].band === core.BAND.exact && opens(ranked[0].entry)) return ranked[0].entry.name;
+
     }
     return null;
   }

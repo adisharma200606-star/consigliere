@@ -460,6 +460,12 @@ Make an entry for an app when you want a nickname (`wa` for WhatsApp, say) or to
 
 If a new name is exactly the same as one you already have, it warns you.
 
+### Your own commands
+
+**Status:** built and tested in code; not yet tried on the Mac.
+
+A small program of your own in `~/.consigliere/commands/` can be run by name, like `weather rome`. What it prints becomes his line, or a list to pick from. How to write one, and why only that folder can run: `docs/COMMANDS.md`.
+
 ---
 
 ## 14. Look and feel
@@ -614,6 +620,9 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `~/.consigliere/jobs.json` | today's jobs: what is done, skipped, still owed, and when he last came out |
 | `~/.consigliere/character/` | your own pictures for the character, if you have any (section 21) |
 | `~/.consigliere/images/` | images you dropped on the notch |
+| `~/.consigliere/commands/` | your own commands, and nothing else may run (`docs/COMMANDS.md`) |
+| `~/.consigliere/command-preferences.json` | the settings your commands ask for (passwords go to the Keychain) |
+
 | `~/.consigliere/spotify-library.json` | your Spotify library, for the player (section 23) |
 | `~/.consigliere/lyrics/` | the words of songs already looked up (section 23) |
 | `~/.consigliere/*.log` | step-by-step logs for when something goes wrong: `notch.log`, `music.log`, `flip.log`, `keys.log`, `gnani.log` |

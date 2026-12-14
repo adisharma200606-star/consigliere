@@ -195,10 +195,12 @@ public enum Matcher {
     }
 
     /// Entries that accept more words around their name: searchable sites ("yt berserk amv") and tools that
-    /// take words ("timer 10"). `toolsOnly` is used for the trailing form ("10 min timer").
+    /// take words ("timer 10"). `toolsOnly` is used for the trailing form ("10 min timer"), which is for
+    /// built-in tools only: his script commands take words after their name, never before it.
     private static func exactEntryWithSearch(_ head: String, catalog: [CatalogEntry], toolsOnly: Bool = false) -> CatalogEntry? {
         for entry in catalog {
-            let takes = toolsOnly ? (entry.kind == .tool && entry.takesWords) : (entry.searchTemplate != nil || entry.takesWords)
+            let takes = toolsOnly ? (entry.kind == .tool && !entry.isScript && entry.takesWords) : (entry.searchTemplate != nil || entry.takesWords)
+
             if !takes { continue }
             for key in entry.keys where TextTools.normalize(key) == head {
                 return entry

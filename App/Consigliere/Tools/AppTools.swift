@@ -1,0 +1,53 @@
+import ConsigliereCore
+
+// Tools that belong to no bigger feature: the timer's name in the box, flipping the screen, and the two windows.
+
+/// "timer", "timer 10", "10 min timer", "timer stop".
+struct TimerTool: Tool {
+    let timer: TimerFeature
+    let name = "timer"
+    func subtitle(searching: Bool) -> String { "in the notch" }
+    func run(_ call: ToolCall) { timer.command(call.argument, entry: call.entry) }
+}
+
+/// "one eighty": turns the screen upside down, or back. (Adi keeps it in his config; new installs never get it.)
+struct FlipTool: Tool {
+    let stage: Stage
+    let name = "flip"
+    func subtitle(searching: Bool) -> String { "the screen" }
+
+    func run(_ call: ToolCall) {
+        stage.close()
+        let entry = call.entry
+        // Let the notch get out of the way before the whole screen turns. ScreenRotator then checks that
+        // the screen really moved, trying other ways of asking if it did not (which can take a couple of
+        // seconds with an HDMI screen plugged in), so the line is only said once it has actually turned.
+        Task { @MainActor [stage] in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            let outcome = await ScreenRotator.toggleOneEighty()
+            switch outcome {
+            case .rotated:
+                stage.speak("open_tool", target: entry)
+            case .busy:
+                break
+            case .failed(let problem):
+                stage.refuse(problem, hold: 6)
+            }
+        }
+    }
+}
+
+/// "help" and "settings": the notch closes, then a window opens.
+struct WindowTool: Tool {
+    let name: String
+    /// Its grey text in the box.
+    let `where`: String
+    let stage: Stage
+    let show: () -> Void
+    func subtitle(searching: Bool) -> String { self.where }
+
+    func run(_ call: ToolCall) {
+        stage.close()
+        show()
+    }
+}

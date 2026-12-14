@@ -484,8 +484,10 @@ public enum Jobs {
     ///  1. a word he has bound before ("read" to "books")
     ///  2. the whole title matches confidently ("duolingo", "read a chapter" through "read")
     ///  3. the end of the title exactly names an entry ("finish the swift course" to "swift course")
-    /// Tools never start a job: "timer" in a job title is not a reason to open the timer.
-    public static func bindStarter(_ title: String, catalog: [CatalogEntry], bindings: [String: String] = [:]) -> String? {
+    /// Tools never start a job: "timer" in a job title is not a reason to open the timer. His script commands
+    /// are tools in memory (see `ScriptCommand`), so they never start one either.
+    public static func bindStarter(
+_ title: String, catalog: [CatalogEntry], bindings: [String: String] = [:]) -> String? {
         let tokens = title.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         let hasEntry: (String) -> Bool = { name in catalog.contains { $0.name == name && $0.kind != .tool } }
         for token in tokens {

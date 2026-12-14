@@ -232,7 +232,7 @@ public struct Theme: Codable, Equatable {
 }
 
 /// Settings for "Ask". The key itself is never stored here: it lives in the Mac's Keychain.
-public struct AskConfig: Codable, Equatable {
+public struct AskConfig: Codable, Equatable, Sendable {
     /// Which model answers, on Ollama's cloud (ollama.com). Since 24 November 2026; Claude before that.
     /// The names are the ones `curl https://ollama.com/api/tags` lists, without the ":cloud" ending the
     /// Ollama app uses. Gemma 4 (31b) is the one Ollama's own examples use.
