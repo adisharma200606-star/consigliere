@@ -25,6 +25,8 @@ final class Brain {
     private let character: CharacterFeature
     private let jobs: JobsFeature
     private let asking: AskFeature
+    /// His own commands in ~/.consigliere/commands (docs/COMMANDS.md).
+    let commands: CommandLibrary
     /// Every built-in tool, found by the target of its catalog entry.
     private var tools = ToolRegistry<any Tool>()
 
@@ -56,6 +58,8 @@ final class Brain {
         character = CharacterFeature(stage: stage)
         jobs = JobsFeature(stage: stage, timer: timer, character: character)
         asking = AskFeature(stage: stage)
+        commands = CommandLibrary()
+
     }
 
     // MARK: - Starting and stopping
@@ -69,12 +73,13 @@ final class Brain {
         }
         jobs.openBox = { [weak self] in self?.openBox() }
         tools = Toolbox.registry(timer: timer, capture: capture, jobs: jobs, music: music, character: character,
-                                 stage: stage,
+                                 scripts: ScriptTool(stage: stage, commands: commands), stage: stage,
                                  showTutorial: { [weak self] in self?.showTutorial() },
                                  showSettings: { [weak self] in
                                      guard let self = self else { return }
                                      self.settingsWindow.show(brain: self)
                                  })
+        commands.reload()
         wireModel()
         applyConfig()
         stage.sounds.preload()
@@ -125,11 +130,11 @@ final class Brain {
         }
     }
 
-    /// What the box matches against: his own entries first, then every installed app.
+    /// What the box matches against: his own entries first, then his commands, then every installed app.
     private var searchable: [CatalogEntry] {
-        return config.includeInstalledApps ? config.catalog + installedApps : config.catalog
+        let own = config.catalog + commands.entries
+        return config.includeInstalledApps ? own + installedApps : own
     }
-
 
     func showTutorial() {
         tutorialWindow.show(hotkeys: config.hotkeys, theme: model.theme)

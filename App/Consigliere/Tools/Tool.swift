@@ -31,7 +31,7 @@ extension ToolRegistry where Handler == any Tool {
 @MainActor
 enum Toolbox {
     static func registry(timer: TimerFeature, capture: CaptureFeature, jobs: JobsFeature, music: MusicFeature,
-                         character: CharacterFeature,
+                         character: CharacterFeature, scripts: ScriptTool,
                          stage: Stage, showTutorial: @escaping () -> Void, showSettings: @escaping () -> Void) -> ToolRegistry<any Tool> {
         var tools = ToolRegistry<any Tool>()
         tools.register(TimerTool(timer: timer))
@@ -50,7 +50,9 @@ enum Toolbox {
         for control in MusicControlTool.names { tools.register(MusicControlTool(name: control, music: music)) }
         tools.register(PetTool(character: character))
         tools.register(HomeTool(character: character))
-
+        // His own commands in ~/.consigliere/commands: every "script:..." target (docs/COMMANDS.md).
+        tools.register(scripts, prefix: ScriptCommand.targetPrefix)
         return tools
+
     }
 }
