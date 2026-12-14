@@ -17,11 +17,10 @@ final class Brain {
     private let timer: TimerFeature
     private let capture: CaptureFeature
     private let music: MusicFeature
+    private let character: CharacterFeature
+    private let jobs: JobsFeature
     var config: Config { stage.config }
 
-    // State that lives in files (see docs/GUIDE.md, "Where your files live").
-    /// Today's jobs (~/.consigliere/jobs.json). Rolled over to a new day at 04:00, unfinished jobs carried along.
-    private var jobDay: JobDay
     /// Every installed app, as catalog entries. Filled in shortly after launch.
     private var installedApps: [CatalogEntry] = []
 
@@ -35,11 +34,7 @@ final class Brain {
     private let ears = Ears()
     private let settingsWindow = SettingsWindow()
     private let tutorialWindow = TutorialWindow()
-    private let roamer = Roamer()
-    private let jobCard = JobCard()
     private let gestures = KeyGestures()
-    /// His head in the menu bar while a job is active (it used to sit in a wing beside the notch).
-    private let menuBarHead = MenuBarHead()
     /// Sparkle, for copies downloaded from GitHub Releases. Off until the signing key is set up.
     private let updater = Updater()
 
@@ -47,24 +42,13 @@ final class Brain {
     private var decision: Decision?
     /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
     private var talkSerial = 0
-
-
     private var askTask: Task<Void, Never>?
-
-    /// What he is out of the notch about, while he is.
-    private var outNudge: Nudge?
-    private var jobTicker: Timer?
-
-    /// A job that has nothing to open yet. Whatever he opens next from the box becomes its starter.
-    private var pendingBindJobID: String?
 
     init() {
         let loaded = ConfigStore.load()
         var config = loaded.config
         if let problem = loaded.problem { NSLog("Consigliere: config problem, using defaults for now: \(problem)") }
 
-        jobDay = Jobs.rollover(JobsStore.load(), to: Jobs.dayKey(ReminderParser.wall(from: Date())))
-        JobsStore.save(jobDay)
 
         // Bring an existing config up to date with any built-in command added since it was first written
         // (config.json otherwise keeps whatever catalog it had on day one, forever — see CatalogMigration).
@@ -102,6 +86,8 @@ final class Brain {
         timer = TimerFeature(stage: stage)
         capture = CaptureFeature(stage: stage)
         music = MusicFeature(stage: stage)
+        character = CharacterFeature(stage: stage)
+        jobs = JobsFeature(stage: stage, timer: timer, character: character)
     }
 
     // MARK: - Starting and stopping
@@ -114,8 +100,8 @@ final class Brain {
             self.askTask?.cancel()
             self.askTask = nil
             if self.ears.isListening { self.ears.stop { _ in } }
-            self.pendingBindJobID = nil
         }
+        jobs.openBox = { [weak self] in self?.openBox() }
         wireModel()
         applyConfig()
         sounds.preload()
@@ -132,14 +118,14 @@ final class Brain {
         controller.onEnter = { [weak self] in
             guard let self = self else { return }
             if self.model.screen == .jobs {
-                self.addDraftJobs()
+                self.jobs.addDraft()
             } else if self.model.screen == .timer {
                 self.timer.startFromSetup()
             } else {
                 self.submit(choosing: nil)
             }
         }
-        startJobs()
+        jobs.start()
         refreshInstalledApps()
         if music.start() {
             #if DEBUG
@@ -178,7 +164,7 @@ final class Brain {
     func shutDown() {
         mouth.stop()
         capture.persistStash()
-        JobsStore.save(jobDay)
+        JobsStore.save(jobs.jobDay)
     }
 
     /// Called by the settings window. Saves, then re-applies everything that depends on the config.
@@ -200,8 +186,7 @@ final class Brain {
         mouth.apply(config.theme.voice)
         sounds.apply(config.feedback)
         ears.setLocale(config.resolvedSpeechLocale())
-        model.character = CharacterFrames.load(folder: config.character.folder, facesLeft: config.character.facesLeft)
-        menuBarHead.use(model.character)
+        character.apply()
         ClockTimer.refreshIfStale()
         showMenuBarIcon(config.menuBarIcon)
 
@@ -237,25 +222,21 @@ final class Brain {
         model.onTimerSet = { [weak self] seconds in self?.timer.setSetup(seconds) }
         model.onTimerStart = { [weak self] in self?.timer.startFromSetup() }
         model.onTimerPause = { [weak self] in self?.timer.pauseOrResume() }
-        timer.onJobTimeUp = { [weak self] id in
-            guard let self = self, let job = self.jobDay.job(id), job.status == .started else { return false }
-            self.askIfDone(job)
-            return true
-        }
+
         model.onGlanceOpen = { [weak self] index in self?.capture.openGlanceItem(index) }
         model.onGlanceTick = { [weak self] index in self?.capture.tickGlanceItem(index) }
         model.onGlanceButton = { [weak self] index in self?.capture.glanceButton(index) }
-        model.onJobWaitingTap = { [weak self] in self?.showJobs() }
-        menuBarHead.onClick = { [weak self] in self?.showJobs() }
-        menuBarHead.rightClickMenu = { [weak self] in self?.contextMenu() }
-        model.onJobToggle = { [weak self] id in self?.toggleJob(id) }
-        model.onJobStart = { [weak self] id in self?.startJob(id) }
-        model.onJobDelete = { [weak self] id in self?.deleteJob(id) }
+        model.onJobWaitingTap = { [weak self] in self?.jobs.show() }
+        character.head.onClick = { [weak self] in self?.jobs.show() }
+        character.head.rightClickMenu = { [weak self] in self?.contextMenu() }
+        model.onJobToggle = { [weak self] id in self?.jobs.toggle(id) }
+        model.onJobStart = { [weak self] id in self?.jobs.start(id) }
+        model.onJobDelete = { [weak self] id in self?.jobs.delete(id) }
         model.onSettings = { [weak self] in self?.openSettings() }
-        model.onFolderToggle = { [weak self] id in self?.toggleFolder(id) }
-        model.onJobMove = { [weak self] id, group in self?.moveJob(id, to: group) }
+        model.onFolderToggle = { [weak self] id in self?.jobs.toggleFolder(id) }
+        model.onJobMove = { [weak self] id, group in self?.jobs.move(id, to: group) }
         model.onJobDraftChange = { [weak self] in self?.cancelAutoClose() }
-        model.onCharacterTap = { [weak self] in self?.pet() }
+        model.onCharacterTap = { [weak self] in self?.character.pet() }
     }
 
     // MARK: - The box
@@ -356,7 +337,7 @@ final class Brain {
             // Rule 1: the thing opens first.
             Opener.run(plan, config: config)
             count(plan.entryName)
-            if let jobID = pendingBindJobID { bindStarter(jobID, to: plan.entryName) }
+            jobs.opened(plan.entryName)
             showLine(category: plan.lineCategory, target: plan.entryName)
 
         case .openTool(let tool, let argument, let entry):
@@ -373,15 +354,15 @@ final class Brain {
             case "settings":
                 close()
                 settingsWindow.show(brain: self)
-            case "jobs": jobsCommand(argument)
-            case "done": doneCommand(argument)
-            case "diary": diary(argument)
-            case "quiet": quietForToday()
+            case "jobs": jobs.command(argument)
+            case "done": jobs.doneCommand(argument)
+            case "diary": jobs.diary(argument)
+            case "quiet": jobs.quietForToday()
             case "music": music.command(argument)
             case "ipod": music.open(wheel: true)
             case "playpause", "next", "louder", "quieter", "volume": music.control(tool, argument)
-            case "pet": pet()
-            case "home": sendHome()
+            case "pet": character.pet()
+            case "home": character.sendHome()
             default:
                 sounds.play(.unknown)
                 showLine(category: "unknown", target: nil)
@@ -531,614 +512,6 @@ final class Brain {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(command, forType: .string)
         model.didCopy = true
-    }
-
-    // MARK: - Jobs
-    //
-    // The day's list, Sopranos style. Each job has a "starter", the thing "start it" opens, because the
-    // incentive is taking away the first step, not guilt. When a job is due he flies out of the notch and
-    // roams the screen without a word; the voice only comes once he is clicked.
-
-    private var nowWall: Int {
-        return ReminderParser.wall(from: Date())
-    }
-
-    private func saveJobs() {
-        JobsStore.save(jobDay)
-        // The head starts or stops moving the moment the list changes, not at the next 30-second check.
-        refreshHead()
-    }
-
-    /// Past 04:00, a new job day starts and whatever was not finished comes along, owed one more day.
-    private func rollJobs() {
-        let key = Jobs.dayKey(nowWall)
-        guard jobDay.day != key else { return }
-        jobDay = Jobs.rollover(jobDay, to: key)
-        saveJobs()
-    }
-
-    private func startJobs() {
-        roamer.onClick = { [weak self] in self?.roamerClicked() }
-        roamer.onGaveUp = { [weak self] in self?.roamerGaveUp() }
-        roamer.menuProvider = { [weak self] in self?.roamerMenu() }
-        roamer.onPetted = { [weak self] in self?.dragonSays("petted", always: false) }
-        roamer.onThrown = { [weak self] in self?.dragonSays("thrown", always: true) }
-        roamer.onFetched = { [weak self] in self?.dragonSays("fetched", always: true) }
-        jobCard.onButton = { [weak self] index in self?.cardButton(index) }
-        jobCard.onDismiss = { [weak self] in self?.cardDismissed() }
-        jobTicker = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.checkJobs() }
-        }
-        // He is in the menu bar from launch, not only after the first 30-second check.
-        refreshHead()
-    }
-
-    /// "jobs read 30 min, swift course, duolingo by 10pm", or "jobs" on its own for the list.
-    private func jobsCommand(_ argument: String?) {
-        rollJobs()
-        let words = (argument ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if words.isEmpty {
-            showJobs()
-            return
-        }
-        let drafts = Jobs.parse(words, nowWall: nowWall, catalog: searchable, bindings: config.jobs.bindings, groups: config.jobs.groups)
-        guard !drafts.isEmpty else {
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "I could not find a job in that.", hold: 2.6)
-            return
-        }
-        let ids = jobDay.add(drafts, now: nowWall)
-        saveJobs()
-        sortWithOllama(ids)
-        sounds.play(.captured)
-        // Say back what was understood, so a misread never goes unnoticed: "read · duolingo by 22:00".
-        let said = drafts.map { draft in draft.title + (draft.dueWall.map { " by \(Jobs.clockText($0))" } ?? "") }
-        showLine(category: "job_added", target: nil, text: "on the books: " + said.joined(separator: " · "), hold: 3.4)
-    }
-
-    /// The checklist. It stays open while you work in it. `byItself` is the once-a-day opening: then it does not
-    /// take the keyboard (you may be typing somewhere else) and closes after a minute if you never touch it.
-    private func showJobs(byItself: Bool = false) {
-        rollJobs()
-        cancelAutoClose()
-        model.jobDraft = ""
-        refreshJobRows()
-        model.screen = .jobs
-        controller.open(takeKeyboard: !byItself)
-        if byItself { closeAfter(60) }
-    }
-
-    private static let jobsDateFormat: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEEE d MMMM"
-        return formatter
-    }()
-
-    private func refreshJobRows() {
-        model.jobsDate = Brain.jobsDateFormat.string(from: Date())
-        let done = jobDay.jobs.filter { $0.status == .done }.count
-        model.jobsCount = jobDay.jobs.isEmpty ? "" : "\(done) of \(jobDay.jobs.count) done"
-        model.jobGroups = config.jobs.groups
-        let folded = collapsedFolders
-        let sections = Jobs.sections(jobDay, groups: config.jobs.groups, now: nowWall)
-        model.jobFolders = sections.map { section in
-            let rows = section.ids.compactMap { jobDay.job($0) }.map { job -> NotchModel.JobRow in
-                let canStart = job.starter.map { name in searchable.contains { $0.name == name } } ?? false
-                return NotchModel.JobRow(id: job.id, title: job.title, detail: describe(job), done: job.status == .done,
-                                         canStart: canStart, group: job.group)
-            }
-            // With no folders set up there is one section and no header: the plain list, as before.
-            let title = config.jobs.groups.isEmpty ? nil : (section.group ?? "other")
-            let id = section.group?.lowercased() ?? ""
-            var summary = section.left == 0 ? "all done" : "\(section.left) left"
-            if section.due > 0 { summary += " · \(section.due) due" }
-            return NotchModel.JobFolder(id: id, title: title, summary: summary, hasDue: section.due > 0,
-                                        collapsed: title != nil && folded.contains(id), rows: rows)
-        }
-    }
-
-    /// Enter on the checklist: whatever is in the field goes on the books, and the field is ready for more.
-    private func addDraftJobs() {
-        rollJobs()
-        cancelAutoClose()
-        let text = model.jobDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        let drafts = Jobs.parse(text, nowWall: nowWall, catalog: searchable, bindings: config.jobs.bindings, groups: config.jobs.groups)
-        guard !drafts.isEmpty else {
-            sounds.play(.unknown)
-            return
-        }
-        let ids = jobDay.add(drafts, now: nowWall)
-        saveJobs()
-        sortWithOllama(ids)
-        sounds.play(.captured)
-        model.jobDraft = ""
-        refreshJobRows()
-        model.newestJobID = ids.last
-    }
-
-    // MARK: - Smart jobs
-
-    /// Jobs being asked about right now, so a quick second Enter does not ask (and pay) twice.
-    private var sortingJobIDs = Set<String>()
-
-    /// Asks Ollama's cloud what opens each new job and which folder it goes in, for the ones the plain rules could
-    /// not place. The job is already on the list (rule 1: nothing waits for the internet); the answer fills
-    /// in a second or so later, and only fills what is still empty. Silent either way: he never speaks first,
-    /// and a failure (no key, no internet, budget used up) just leaves the job as it was.
-    private func sortWithOllama(_ ids: [String]) {
-        guard config.jobs.smart else { return }
-        let groups = config.jobs.groups
-        let asking = Smart.needingHelp(jobDay, ids: ids, groups: groups).filter { !sortingJobIDs.contains($0.id) }
-        guard !asking.isEmpty, let key = AskClient.Keychain.read(), !key.isEmpty else { return }
-        asking.forEach { sortingJobIDs.insert($0.id) }
-        let catalog = searchable
-        let askConfig = config.ask
-        let day = jobDay.day
-        Task { @MainActor [weak self] in
-            let result: Result<[Smart.Suggestion], Error>
-            do {
-                result = .success(try await AskClient.sortJobs(asking, catalog: catalog, groups: groups, config: askConfig))
-            } catch {
-                result = .failure(error)
-            }
-            guard let self = self else { return }
-            asking.forEach { self.sortingJobIDs.remove($0.id) }
-            switch result {
-            case .failure(let error):
-                NSLog("Consigliere: smart jobs did not work: \(AskClient.explain(error))")
-            case .success(let suggestions):
-                // A new day started while waiting: these ids now belong to other jobs, so leave them.
-                guard self.jobDay.day == day, !suggestions.isEmpty else { return }
-                for suggestion in suggestions {
-                    self.jobDay.fillIn(suggestion.id, starter: suggestion.starter, group: suggestion.group)
-                }
-                self.saveJobs()
-                self.refreshJobRows()
-            }
-        }
-    }
-
-    // MARK: - Folders
-
-    /// Folders he folded, by lower-case name ("" is the no-folder section). Remembered between openings and
-    /// restarts; a per-Mac convenience, so it lives in the app's preferences rather than the config.
-    private var collapsedFolders: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: "jobs.collapsedFolders") ?? []) }
-        set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: "jobs.collapsedFolders") }
-    }
-
-    private func toggleFolder(_ id: String) {
-        cancelAutoClose()
-        var folded = collapsedFolders
-        if folded.contains(id) { folded.remove(id) } else { folded.insert(id) }
-        collapsedFolders = folded
-        refreshJobRows()
-    }
-
-    private func moveJob(_ id: String, to group: String?) {
-        cancelAutoClose()
-        jobDay.setGroup(id, to: group)
-        saveJobs()
-        refreshJobRows()
-    }
-
-    /// A box on the checklist: done (with the explosion), or, if it was done, back on the list.
-    private func toggleJob(_ id: String) {
-        guard let job = jobDay.job(id) else { return }
-        cancelAutoClose()
-        if job.status == .done {
-            jobDay.reopen(id)
-        } else {
-            jobDay.finish(id, now: nowWall)
-            timer.cancel(ifJob: id)
-            model.boom = NotchModel.Boom(rowID: id, serial: (model.boom?.serial ?? 0) + 1)
-            sounds.play(.jobDone)
-            // He answers the tick, but the list stays where it is: no line screen in the way.
-            stage.speak("job_done")
-        }
-        saveJobs()
-        refreshJobRows()
-    }
-
-    private func deleteJob(_ id: String) {
-        cancelAutoClose()
-        timer.cancel(ifJob: id)
-        jobDay.remove(id)
-        saveJobs()
-        refreshJobRows()
-    }
-
-    /// "by 22:00 · 30 min · opens books".
-    private func describe(_ job: Job) -> String {
-        var parts = [Jobs.describe(job)].filter { !$0.isEmpty }
-        if let starter = job.starter, job.status == .open || job.status == .started {
-            let shown = searchable.first { $0.name == starter }?.shownName ?? starter
-            parts.append("opens \(shown)")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    /// "done read". On its own: the one job that was started, if there is only one.
-    private func doneCommand(_ argument: String?) {
-        rollJobs()
-        let words = (argument ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let started = jobDay.jobs.filter { $0.status == .started }
-        let job = words.isEmpty ? (started.count == 1 ? started.first : nil) : jobDay.find(words)
-        guard let found = job else {
-            if words.isEmpty {
-                showJobs()
-            } else {
-                sounds.play(.unknown)
-                showLine(category: "unknown", target: nil, text: "No job called that on the books.", hold: 2.6)
-            }
-            return
-        }
-        finishJob(found.id)
-    }
-
-    /// "start it": the starter opens first (rule 1), then the timer for the job's length, then the line.
-    private func startJob(_ id: String) {
-        rollJobs()
-        guard let job = jobDay.job(id) else { return }
-        let entry = job.starter.flatMap { name in searchable.first { $0.name == name } }
-        let plan = entry.flatMap { entry in
-            ActionPlan.make(from: Decision(mode: .open, results: [Hit(entry: entry, band: .exact, quality: 1, usage: 0)],
-                                           query: nil, confident: true))
-        }
-        if let plan = plan {
-            Opener.run(plan, config: config)
-            count(plan.entryName)
-        }
-        jobDay.start(id, now: nowWall)
-        saveJobs()
-        if let minutes = job.minutes { timer.begin(seconds: minutes * 60, job: id) }
-
-        if plan == nil {
-            // Nothing opens this job yet. Open the box and ask: whatever he opens next becomes its starter,
-            // and the first word of the job is remembered, so "read" opens it every day after.
-            openBox()
-            model.inputHint = "what opens “\(job.title)”?"
-            pendingBindJobID = id
-            return
-        }
-        sounds.play(.saved)
-        let text = job.minutes.map { "\(job.title) · \($0) min on the clock" }
-        showLine(category: "job_started", target: nil, text: text, hold: 2.6)
-    }
-
-    /// Remembers what opens a job, for this job and every later one that starts with the same word.
-    private func bindStarter(_ jobID: String, to entryName: String) {
-        pendingBindJobID = nil
-        model.inputHint = nil
-        guard !entryName.isEmpty, let index = jobDay.jobs.firstIndex(where: { $0.id == jobID }),
-              let entry = searchable.first(where: { $0.name == entryName }), entry.kind != .tool else { return }
-        jobDay.jobs[index].starter = entryName
-        saveJobs()
-        if let word = TextTools.words(jobDay.jobs[index].title).first {
-            var updated = config
-            updated.jobs.bindings[word] = entryName
-            update(updated)
-        }
-    }
-
-    private func finishJob(_ id: String) {
-        jobDay.finish(id, now: nowWall)
-        saveJobs()
-        timer.cancel(ifJob: id)
-        sounds.play(.jobDone)
-        showLine(category: "job_done", target: nil, hold: 2.4)
-    }
-
-    private func laterJob(_ id: String) {
-        jobDay.later(id, now: nowWall, settings: config.jobs.settings)
-        saveJobs()
-        showLine(category: "job_later", target: nil, hold: 2.2)
-    }
-
-    private func skipJob(_ id: String) {
-        jobDay.skip(id)
-        saveJobs()
-        timer.cancel(ifJob: id)
-        showLine(category: "job_skipped", target: nil, hold: 2.2)
-    }
-
-    /// The timer for a job ran out. He asked to be told, so this one is spoken.
-    private func askIfDone(_ job: Job) {
-        cancelAutoClose()
-        stage.speak("timer_done", always: true)
-        let id = job.id
-        stage.choose(title: "\(job.title): time's up. done?", options: ["done", "not yet", "skip it"]) { [weak self] index in
-            switch index {
-            case 0: self?.finishJob(id)
-            case 1: self?.laterJob(id)
-            default: self?.skipJob(id)
-            }
-        }
-        controller.open(takeKeyboard: false)
-        closeAfter(30)
-    }
-
-    /// "quiet": he stays in the notch until the job day ends.
-    private func quietForToday() {
-        let now = nowWall
-        let shifted = now - Jobs.rolloverHour * 3_600_000
-        let dayStart = shifted - ((shifted % 86_400_000) + 86_400_000) % 86_400_000 + Jobs.rolloverHour * 3_600_000
-        jobDay.quietUntil = dayStart + 86_400_000
-        saveJobs()
-        jobCard.close()
-        outNudge = nil
-        roamer.goHome()
-        showLine(category: "quiet_on", target: nil, hold: 2.2)
-    }
-
-    // MARK: Coming out of the notch
-
-    /// Every 30 seconds: is there a job he should come out about?
-    private func checkJobs() {
-        rollJobs()
-        let now = nowWall
-        let held = FocusQuiet.isOn || !config.character.roam || (jobDay.quietUntil.map { now < $0 } ?? false)
-
-        // Adi, 14 Dec 2026: "him make be there always, regardless of a job being active". This replaces his
-        // rule of 10 Nov ("if active jobs, keep gengar ON notch, else NO"): the head is always in the menu bar,
-        // and an active job is what makes him move. Active means not ticked off and not skipped: a job he started,
-        // put off with "later", or that has a time later today still counts. The only time the head is not shown
-        // is while he is out playing (`pet`), because then he is already on the screen.
-        // Since 6 Dec 2026 the head is a menu bar item, not a wing beside the notch: the wing floated over the
-        // menu bar and covered other apps' icons. A menu bar item takes its own place among them.
-        refreshHead()
-        // Every 30 seconds, check that the timer beside the notch is really there. macOS can take the little window
-        // away (sleep, a screen plugged in or out) while the notch library still believes it is showing.
-        controller.ensureClosedShowing()
-
-        guard !roamer.isOut, !jobCard.isOpen, !controller.isOpen else { return }
-        // Seconds since the last key press or mouse movement. Only how long, never what: no screen is read.
-        let anyInput = CGEventType(rawValue: ~0) ?? .mouseMoved
-        let idle = Int(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput))
-
-        // Once a day, from jobs.openListAt (10:00), the list opens by itself so the day can be planned. Silent.
-        if !config.jobs.openListAt.isEmpty,
-           Jobs.shouldOpenList(jobDay, now: now, settings: config.jobs.settings, quiet: FocusQuiet.isOn, idleSeconds: idle) {
-            jobDay.markListOpened()
-            saveJobs()
-            showJobs(byItself: true)
-            return
-        }
-
-        guard !held else { return }
-        guard let nudge = Jobs.nextNudge(jobDay, now: now, settings: config.jobs.settings, quiet: false, idleSeconds: idle) else { return }
-
-        outNudge = nudge
-        jobDay.appeared(nudge, now: now)
-        saveJobs()
-        // Out he flies. No sound, no voice: rule 4.
-        roamer.flyOut(level: nudge.level, size: CGFloat(config.character.size), frames: model.character,
-                      roamSeconds: config.jobs.roamMinutes * 60)
-    }
-
-    /// Jobs that are not ticked off and not skipped. Any of them means his head sits beside the notch.
-    private var activeJobs: [Job] { jobDay.jobs.filter { $0.status == .open || $0.status == .started } }
-    private var hasActiveJobs: Bool { !activeJobs.isEmpty }
-
-    /// Puts the head in the menu bar (moving if a job is active, still if not). Does nothing unless something
-    /// changed, so it is cheap to call whenever the jobs are saved.
-    private func refreshHead() {
-        let showHead = !roamer.isOut
-        let waiting = hasActiveJobs
-        guard model.jobWaiting != waiting || headShown != showHead || !wroteHeadLog else { return }
-        model.jobWaiting = waiting
-        headShown = showHead
-        menuBarHead.show(showHead, waiting: waiting)
-        writeHeadLog(showHead: showHead, now: nowWall)
-    }
-
-    /// Whether his head is beside the notch, and why, written to ~/.consigliere/notch.log each time it changes
-    /// (and once after launch). If he is missing while a job is due, `cat ~/.consigliere/notch.log` shows which
-    /// build is running and what it decided, so the cause never has to be guessed again.
-    private var wroteHeadLog = false
-    /// Whether the head was last put in the menu bar (false only while he is out playing).
-    private var headShown = false
-    private func writeHeadLog(showHead: Bool, now: Int) {
-        wroteHeadLog = true
-        let build = Bundle.main.object(forInfoDictionaryKey: "ConsigliereCommit") as? String ?? "unknown build"
-        let due = activeJobs.map(\.title)
-        // Built in small pieces: one long expression is too much for the Swift compiler to work out quickly.
-        let stamp = ISO8601DateFormatter().string(from: Date())
-        let head: String = showHead ? (hasActiveJobs ? "SHOWN, moving" : "SHOWN, still") : "hidden"
-        let dueText: String = due.isEmpty ? "none" : due.joined(separator: ", ")
-        let out: Bool = roamer.isOut
-        let flyOut: Bool = config.character.roam
-        let hasNotch: Bool = NotchController.preferredScreen.consigliereNotchFrame != nil
-        var line = "\(stamp) build \(build): head \(head)"
-        line += " · active jobs: \(dueText)"
-        line += " · out on screen: \(out) · fly-out setting: \(flyOut)"
-        line += " · notch on this screen: \(hasNotch)\n"
-        let url = ConsiglierePaths.configDirectory.appendingPathComponent("notch.log")
-        // Keep the last 200 lines so the file never grows without end.
-        let old = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        let lines: [String] = old.split(separator: "\n", omittingEmptySubsequences: true).suffix(199).map { String($0) }
-        let text: String = (lines + [line.trimmingCharacters(in: .newlines)]).joined(separator: "\n") + "\n"
-        try? text.write(to: url, atomically: true, encoding: .utf8)
-    }
-
-    /// Someone clicked him: he stops, and his card opens beside him.
-    private func roamerClicked() {
-        guard let nudge = outNudge else {
-            roamer.goHome()
-            return
-        }
-        roamer.hold()
-        let shown: (String) -> String = { [weak self] category in
-            guard let self = self else { return "" }
-            return self.stage.pickLine(category, frequency: 0)?.text ?? ""
-        }
-        switch nudge.kind {
-        case .sleep:
-            jobCard.show(line: shown("bedtime"), title: "bed", detail: "the books close when you go",
-                         buttons: ["going", "10 more"], theme: model.theme, beside: roamer.frame)
-        case .job, .check:
-            guard let id = nudge.jobID, let job = jobDay.job(id) else {
-                outNudge = nil
-                roamer.goHome()
-                return
-            }
-            let category = nudge.kind == .check ? "job_check" : (job.owedDays > 0 ? "job_owed" : "job_card")
-            let buttons = nudge.kind == .check ? ["done", "not yet", "skip it"] : ["start it", "later", "skip today"]
-            jobCard.show(line: shown(category), title: job.title, detail: describe(job), buttons: buttons,
-                         theme: model.theme, beside: roamer.frame)
-        }
-    }
-
-    private func cardButton(_ index: Int) {
-        guard let nudge = outNudge else { return }
-        outNudge = nil
-        // The action first, then he flies home.
-        switch nudge.kind {
-        case .sleep:
-            if index == 0 {
-                goToSleep()
-            } else {
-                jobDay.sleepLater(now: nowWall, minutes: 10)
-                saveJobs()
-                showLine(category: "job_later", target: nil, text: "ten more minutes. i'm counting.", hold: 2.4)
-            }
-        case .job, .check:
-            guard let id = nudge.jobID else { break }
-            switch (nudge.kind, index) {
-            case (.job, 0): startJob(id)
-            case (.check, 0): finishJob(id)
-            case (_, 1): laterJob(id)
-            default: skipJob(id)
-            }
-        }
-        roamer.goHome()
-    }
-
-    /// A click somewhere else while his card was open: not now. He was noticed, so this is not "ignored".
-    private func cardDismissed() {
-        outNudge = nil
-        roamer.goHome()
-    }
-
-    /// Nobody clicked him. Next time he comes out bolder.
-    private func roamerGaveUp() {
-        guard let nudge = outNudge else { return }
-        outNudge = nil
-        jobDay.ignored(nudge)
-        saveJobs()
-    }
-
-    private func roamerMenu() -> NSMenu {
-        let menu = NSMenu()
-        if roamer.isPlaying {
-            menu.addItem(MenuAction("Follow me") { [weak self] in
-                self?.roamer.startFollowing()
-                self?.dragonSays("follow_on", always: true)
-            })
-            menu.addItem(MenuAction("Fetch") { [weak self] in self?.roamer.startFetch() })
-            menu.addItem(.separator())
-            menu.addItem(MenuAction("Go home") { [weak self] in
-                self?.dragonSays("pet_bye", always: true)
-                self?.roamer.goHome()
-            })
-            return menu
-        }
-        if let nudge = outNudge, nudge.kind != .sleep, let id = nudge.jobID {
-            menu.addItem(MenuAction("Done") { [weak self] in
-                self?.outNudge = nil
-                self?.finishJob(id)
-                self?.roamer.goHome()
-            })
-            menu.addItem(MenuAction("Not today") { [weak self] in
-                self?.outNudge = nil
-                self?.skipJob(id)
-                self?.roamer.goHome()
-            })
-        }
-        menu.addItem(MenuAction("Leave me alone today") { [weak self] in self?.quietForToday() })
-        return menu
-    }
-
-    /// "going": the day's record goes into the diary, the books close, and he stops asking.
-    private func goToSleep() {
-        jobDay.closeBooks()
-        if let id = CaptureWriter.appendToDiary(noteID: jobDay.diaryNoteID, title: diaryTitle, lines: Jobs.ledger(jobDay)) {
-            jobDay.diaryNoteID = id
-        }
-        saveJobs()
-        showLine(category: "sleep_going", target: nil, alwaysSpeak: true, hold: 2.6)
-    }
-
-    // MARK: - The dragon, out to play
-
-    /// "pet": he flies out of the notch to be played with. Already out playing: he comes to the cursor.
-    /// Out about a job: he is already here; click him for the job.
-    private func pet() {
-        close()
-        if roamer.isOut && !roamer.isPlaying { return }
-        let wasOut = roamer.isOut
-        roamer.comeOutToPlay(size: CGFloat(config.character.size), frames: model.character)
-        if !wasOut { dragonSays("pet_hello", always: true) }
-    }
-
-    /// "go home", "go back", "scram": wherever he is, back into the notch. Out about a job, it counts as
-    /// "not now" (like closing his card), not as ignoring him.
-    private func sendHome() {
-        close()
-        guard roamer.isOut else {
-            showLine(category: "unknown", target: nil, text: "He's already home.", hold: 1.8)
-            return
-        }
-        if roamer.isPlaying {
-            dragonSays("pet_bye", always: true)
-        } else {
-            jobCard.close()
-            outNudge = nil
-        }
-        roamer.goHome()
-    }
-
-    /// A line from him while he is out: always in his speech bubble, spoken like any other line.
-    /// `always` for answers to something you just did to him; petting uses the usual frequency dial.
-    private func dragonSays(_ category: String, always: Bool) {
-        guard let pick = stage.pickLine(category, frequency: always ? 1 : nil) else { return }
-        roamer.say(pick.text)
-        if config.speak { mouth.say(pick) }
-    }
-
-    // MARK: - The diary
-
-    /// "Consigliere diary · 11 Oct 2026": one note per job day.
-    private var diaryTitle: String {
-        let parse = DateFormatter()
-        parse.dateFormat = "yyyy-MM-dd"
-        parse.locale = Locale(identifier: "en_US_POSIX")
-        let show = DateFormatter()
-        show.dateFormat = "d MMM yyyy"
-        let date = parse.date(from: jobDay.day).map { show.string(from: $0) } ?? jobDay.day
-        return "Consigliere diary · \(date)"
-    }
-
-    /// "diary long day, good one" adds a line to today's diary note. "diary" on its own opens it.
-    private func diary(_ argument: String?) {
-        rollJobs()
-        let text = (argument ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.isEmpty {
-            close()
-            CaptureWriter.showNote(id: jobDay.diaryNoteID)
-            return
-        }
-        guard let id = CaptureWriter.appendToDiary(noteID: jobDay.diaryNoteID, title: diaryTitle,
-                                                   lines: "\(Jobs.clockText(nowWall))  \(text)") else {
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "Notes would not take it. Check Privacy, Automation.", hold: 3)
-            return
-        }
-        jobDay.diaryNoteID = id
-        saveJobs()
-        sounds.play(.captured)
-        showLine(category: "diary_saved", target: nil, hold: 2.2)
     }
 
     // MARK: - The right-click menu, and a test line for the settings window
