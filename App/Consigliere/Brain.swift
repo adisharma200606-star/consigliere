@@ -39,6 +39,8 @@ final class Brain {
     private let gestures = KeyGestures()
     /// His head in the menu bar while a job is active (it used to sit in a wing beside the notch).
     private let menuBarHead = MenuBarHead()
+    /// Sparkle, for copies downloaded from GitHub Releases. Off until the signing key is set up.
+    private let updater = Updater()
 
     // What is going on right now.
     private var decision: Decision?
@@ -1869,6 +1871,10 @@ final class Brain {
         })
         if countdown != nil {
             menu.addItem(MenuAction("Cancel the timer") { [weak self] in self?.cancelTimer() })
+        }
+        // Only in copies with a real update key (downloaded releases); see Updater.swift.
+        if updater.isAvailable {
+            menu.addItem(MenuAction("Check for Updates…") { [weak self] in self?.updater.checkForUpdates() })
         }
         menu.addItem(.separator())
         menu.addItem(MenuAction("Quit Consigliere") { NSApp.terminate(nil) })
