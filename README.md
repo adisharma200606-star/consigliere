@@ -221,7 +221,7 @@ Behaviour is defined **once**, in plain JavaScript that runs anywhere (including
 
 ### CI as the compiler
 
-Every push to `main` runs on a GitHub `macos-15` runner:
+Every push to `main` and every pull request runs on a GitHub `macos-15` runner, and any red step fails the run:
 
 1. the 81 JavaScript tests,
 2. a check that the committed fixtures are exactly what the JavaScript produces,
@@ -229,7 +229,7 @@ Every push to `main` runs on a GitHub `macos-15` runner:
 4. `xcodegen` + a full `xcodebuild` of the app,
 5. the real install script in build-only mode.
 
-The regenerated Xcode project is committed back to `main` automatically, so opening the app needs no Homebrew or XcodeGen. Full logs are pushed to a `ci-logs` branch, readable with a plain `git fetch`: before the Mac arrived, that branch was how compiler errors reached a phone.
+The Xcode project is not kept in git: XcodeGen makes it from `App/project.yml` in CI and in `scripts/install.sh`. Full logs are attached to each run as a downloadable artifact. Pushing a `v*` tag builds a release (zip and DMG, with Sparkle update signatures); see `docs/RELEASING.md`.
 
 ---
 
@@ -354,7 +354,7 @@ node --test reference-js/*.test.js   # the specification
 swift test                           # the Swift brain against the golden fixtures
 ```
 
-Notes for anyone else running it: sites open in **Brave** with `personal` / `work` profiles (change the entries in settings), Ask needs your own Ollama API key, and Spotify playback needs a free Spotify developer key. All keys go into the Keychain from the settings window.
+Notes for anyone else running it: sites open in your Mac's default browser unless you pick another in settings, Ask needs your own Ollama API key, and Spotify playback needs a free Spotify developer key. All keys go into the Keychain from the settings window.
 
 ---
 
