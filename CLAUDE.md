@@ -10,7 +10,7 @@ After pushing a change, wait for the CI run to pass, then Adi runs `~/Code/consi
 
 **Consigliere runs on Adi's MacBook and he uses it every day** (version 1 since 25 September 2026, version 2 since 11 October). Confirmed by use: opening things, the notch and its look, settings, the timer, flip (with and without an HDMI screen), music on Spotify, jobs, the character (and his head beside the notch when a job is due). Not yet confirmed one by one: hold-to-talk, Ask, Notes/Reminders/diary, living bookmarks, the Focus filter, Apple Music. `BLIND_SPOTS.md` sections B and E list the runtime guesses behind those.
 
-Also tested: the JavaScript reference implementation of the brain (`reference-js/`, 81 passing tests; 94 Swift tests) and the phone prototype built on it.
+Also tested: the JavaScript reference implementation of the brain (`reference-js/`, 92 passing tests; 115 Swift tests) and the phone prototype built on it.
 
 ## What to do, in order
 
@@ -67,6 +67,6 @@ Sources/ConsigliereCore/*.swift  --(swift test)-->  must reproduce fixtures/*.js
 
 - Comments explain *why*, in plain words, because the owner of this code is learning. Keep that up.
 - The app target is deliberately thin. Logic belongs in `ConsigliereCore`, where it can be tested without a Mac's UI.
-- `Brain.swift` is the only class that knows about all the others. Views never do work; they read `NotchModel` and call the closures on it.
+- `Brain.swift` is the coordinator: since 15 December 2026 the work lives in `Features/` (timer, capture, jobs, music, character, ask), each owning its own state, and built-in tools are small structs in `Tools/` found through `Toolbox.registry`. To add a tool: a struct conforming to `Tool`, one line in the registry, and an entry in `defaults/catalog.json`. People's own commands are scripts in `~/.consigliere/commands/` (`docs/COMMANDS.md`). Views never do work; they read `NotchModel` and call the closures on it.
 - For agents working in this repo (Adi, 15 December 2026): never run Python through a stdin heredoc (`python3 - <<'EOF'`); it triggers a permission prompt every time. Edit files with the Edit tool. For a script, save it to a file first (in the scratchpad, not the repo), then run that file.
 - Secrets: the Ollama API key (Ask and smart jobs, since 24 November 2026; Claude before) and the Spotify keys live in the Keychain (`AskClient.Keychain`). Never write them to a file or a log.
