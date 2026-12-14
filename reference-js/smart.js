@@ -61,11 +61,12 @@
     }).slice(0, MAX_JOBS);
   }
 
-  /** Names that can be picked: every entry except tools (a job never starts the timer), each name once. */
+  /** Names that can be picked: every entry except tools and script commands (a job never starts the timer), each name once. */
   function candidates(catalog) {
     var seen = {}, out = [];
     catalog.forEach(function (e) {
-      if (e.kind === 'tool') return;
+      if (e.kind === 'tool' || e.kind === 'script') return;
+
       var key = core.normalize(e.name);
       if (!key || seen[key]) return;
       seen[key] = true;

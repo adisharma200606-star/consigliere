@@ -178,7 +178,9 @@
   }
 
   // Entries that accept more words after their name: searchable sites ("yt berserk amv")
-  // and tools that take an argument ("timer 10"). `toolsOnly` is used for the trailing form ("10 min timer").
+  // and tools that take an argument ("timer 10"). `toolsOnly` is used for the trailing form ("10 min timer"),
+  // which is for built-in tools only: his script commands (kind 'script') take words after their name, never before.
+
   function exactEntryWithSearch(head, catalog, toolsOnly) {
     for (var i = 0; i < catalog.length; i++) {
       var e = catalog[i];
@@ -319,11 +321,23 @@
 
   // ---------------------------------------------------------- action plan ----
 
+  /**
+   * Words split at spaces, tabs and line breaks, for a script command's arguments. Only these four characters
+   * count, so the Swift port splits in exactly the same places.
+   */
+  function splitWords(text) {
+    return String(text || '').split(/[ \t\r\n]+/).filter(Boolean);
+  }
+
   /** Turn a match decision into a plain description of what the shell should do. */
   function plan(decision) {
     if (decision && decision.mode === 'ask') return decision.query ? { type: 'ask', question: decision.query } : null;
     if (!decision || !decision.results.length || decision.mode === 'empty' || decision.mode === 'none') return null;
     var e = decision.results[0].entry;
+    // His own commands (docs/COMMANDS.md): the words typed after the name become the program's arguments.
+    if (e.kind === 'script') {
+      return { type: 'runScript', script: e.target, args: decision.mode === 'search' ? splitWords(decision.query) : [], entry: e.name };
+    }
     if (decision.mode === 'search' && e.kind === 'tool') {
       return { type: 'openTool', tool: e.target, argument: decision.query, entry: e.name };
     }
@@ -534,7 +548,8 @@
   var api = {
     normalize: normalize, words: words, editDistance: editDistance, subsequenceSpan: subsequenceSpan,
     encodeQuery: encodeQuery, BAND: BAND, bandName: bandName, scoreKey: scoreKey, rank: rank,
-    match: match, plan: plan, FILLER: FILLER, QUESTION_WORDS: QUESTION_WORDS,
+    match: match, plan: plan, splitWords: splitWords, FILLER: FILLER, QUESTION_WORDS: QUESTION_WORDS,
+
     newStash: newStash, addItem: addItem, serve: serve, another: another, remaining: remaining,
     FRESH_DAYS: FRESH_DAYS, SKIP_LIMIT: SKIP_LIMIT, DAY_MS: DAY_MS,
     pickLine: pickLine, FEEDBACK: FEEDBACK,
