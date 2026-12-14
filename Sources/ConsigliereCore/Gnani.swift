@@ -188,7 +188,7 @@ public enum Gnani {
 }
 
 /// Settings for talking through Gnani. Off until he turns it on in Settings and gives it a key.
-public struct GnaniConfig: Codable, Equatable {
+public struct GnaniConfig: Codable, Equatable, Sendable {
     public var on: Bool
     /// "prisma-v3.0" (the newer model, reads key terms, can be given several languages) or "prisma-v2.5".
     public var model: String

@@ -123,12 +123,16 @@ final class Brain {
             return
         }
         let catalog = config.catalog
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            let found = AppIndex.scan()
-            let entries = InstalledApps.entries(from: found, excluding: catalog)
-            DispatchQueue.main.async { self?.installedApps = entries }
+        Task.detached(priority: .utility) { [weak self] in
+            let entries = InstalledApps.entries(from: AppIndex.scan(), excluding: catalog)
+            await self?.use(installedApps: entries)
         }
     }
+
+    private func use(installedApps entries: [CatalogEntry]) {
+        installedApps = entries
+    }
+
 
     /// What the box matches against: his own entries first, then his commands, then every installed app.
     private var searchable: [CatalogEntry] {
