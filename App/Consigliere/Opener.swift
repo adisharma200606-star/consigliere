@@ -19,7 +19,8 @@ enum Opener {
         }
     }
 
-    /// Opens a web address in the browser from the config: Search, unless it has been set back to Brave.
+    /// Opens a web address in the browser from the config: the Mac's default browser when none is chosen
+    /// (the default for new installs), or a chosen one such as Search or Brave.
     ///
     /// Search is asked for by bundle identifier and handed the address directly, so it opens there even if
     /// the Mac's default browser changes. It opens in whichever Search window is in front: Search cannot be
@@ -29,6 +30,8 @@ enum Opener {
             return openInBrave(address, profileDirectory: config.brave.profileDirectory(for: profile), brave: config.brave)
         }
         guard let url = URL(string: address) else { return false }
+        // No browser chosen: whatever the Mac's default browser is, exactly like clicking a link anywhere.
+        if config.usesDefaultBrowser { return NSWorkspace.shared.open(url) }
         if let browser = NSWorkspace.shared.urlForApplication(withBundleIdentifier: config.browser) {
             NSWorkspace.shared.open([url], withApplicationAt: browser, configuration: NSWorkspace.OpenConfiguration()) { _, error in
                 if let error = error { NSLog("Consigliere: \(config.browserName) would not open \(address): \(error)") }

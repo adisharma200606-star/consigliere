@@ -205,7 +205,7 @@ final class Brain {
         controller.apply(model.theme)
         mouth.apply(config.theme.voice)
         sounds.apply(config.feedback)
-        ears.setLocale(config.speechLocale)
+        ears.setLocale(config.resolvedSpeechLocale())
         model.character = CharacterFrames.load(folder: config.character.folder, facesLeft: config.character.facesLeft)
         menuBarHead.use(model.character)
         ClockTimer.refreshIfStale()

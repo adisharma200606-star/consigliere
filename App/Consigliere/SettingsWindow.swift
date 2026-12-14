@@ -403,6 +403,7 @@ private struct GeneralPage: View {
                 ToggleRow(title: "Interface sounds", on: $state.config.feedback.sounds)
                 Row(title: "Open web pages in") {
                     Picker("", selection: $state.config.browser) {
+                        Text("The Mac's default").tag("")
                         Text("Search").tag(Config.searchBrowser)
                         Text("Brave").tag(Config.braveBrowser)
                     }
@@ -416,7 +417,7 @@ private struct GeneralPage: View {
                     Row(title: "Gnani API key", detail: "From app.gnani.ai/voice") {
                         SecureField("", text: $state.gnaniKey).textFieldStyle(.roundedBorder).frame(width: 260)
                     }
-                    FieldRow(title: "Language", detail: "en-IN hears English and Hinglish in English letters. hi-IN,en-IN also writes Hindi.", text: $state.config.gnani.language, width: 120)
+                    FieldRow(title: "Language", detail: "Empty: this Mac's language. en-IN hears English and Hinglish in English letters. hi-IN,en-IN also writes Hindi.", text: $state.config.gnani.language, width: 120)
                 }
             }
         }
@@ -631,7 +632,7 @@ private struct AdvancedPage: View {
             }
             Card(title: "Mac") {
                 ToggleRow(title: "Icon in the menu bar", detail: "Settings, Mute, Quit. Right-clicking Gengar does the same.", on: $state.config.menuBarIcon)
-                FieldRow(title: "Language for talking", detail: "en-IN, en-US, en-GB", text: $state.config.speechLocale, width: 90)
+                FieldRow(title: "Language for talking", detail: "Empty: this Mac's language. Or en-IN, en-US, en-GB", text: $state.config.speechLocale, width: 90)
                 if state.config.usesBrave {
                     FieldRow(title: "Brave personal profile folder", text: $state.config.brave.personalProfileDir)
                     FieldRow(title: "Brave work profile folder", text: $state.config.brave.workProfileDir)
