@@ -11,7 +11,7 @@
 Type the name of a thing and it opens. Drop a link on the notch and it is saved. Click the notch when you are bored and it hands one back.
 
 [![ci](https://github.com/adisharma200606-star/consigliere/actions/workflows/ci.yml/badge.svg)](https://github.com/adisharma200606-star/consigliere/actions/workflows/ci.yml)
-&nbsp;macOS 13+ · Swift / SwiftUI / AppKit · Objective-C · JavaScript reference brain · 144 automated tests
+&nbsp;macOS 13+ · Swift / SwiftUI / AppKit · Objective-C · JavaScript reference brain · 175 automated tests
 
 </div>
 
@@ -24,7 +24,7 @@ Type the name of a thing and it opens. Drop a link on the notch and it is saved.
 
 ## In thirty seconds
 
-- **What it is:** a native macOS app that turns the notch into a command bar. `yt` opens YouTube in the right Brave profile, `timer 25` starts a countdown beside the notch, `remind me to call mom at 5` lands in Apple Reminders, `play beabadoobee` starts Spotify, and the player in the notch shows the words as they are sung. After each action, a dry one-liner in an Italian accent: *"Nobody saw nothing. It's open."*
+- **What it is:** a native macOS app that turns the notch into a command bar. `yt` opens YouTube in your browser, `timer 25` starts a timer in the Mac's Clock app, `remind me to call mom at 5` lands in Apple Reminders, `play beabadoobee` starts Spotify, and the player in the notch shows the words as they are sung. After each action, a dry one-liner in an Italian accent: *"Nobody saw nothing. It's open."*
 - **Why it is interesting:** it has a real product spine. A handful of rules, written into the spec before any code, decided every feature and killed most of the ideas proposed (see [the rules](#the-rules)).
 - **How it was built:** I have no computer science background. I designed it, directed it and debugged it on real hardware; Claude, through **Claude Code**, wrote most of the code under that direction. It was started **without a Mac**: the code was directed from a phone, and a GitHub cloud Mac was the only compiler. When a MacBook arrived, the app built and launched on the first day.
 - **How it stays correct:** the app's brain is written twice, once in plain JavaScript as the specification and once in Swift, and the Swift must reproduce the JavaScript's output exactly, on every push. 129 matcher cases, the timer, the reminder parser, the jobs ledger: all pinned by golden fixtures.
@@ -86,25 +86,25 @@ Press `⌥Space`. The notch grows into a box. Type, press Enter, it opens, the n
 |---|---|---|
 | `yt` | YouTube | an alias |
 | `you`, `y` | YouTube | prefix match; ties go to what you open most |
-| `code` | VS Code | matches a later word of the name |
-| `vsc` | Visual Studio Code | acronym |
-| `ytb`, `linkdin` | YouTube, LinkedIn | subsequence: dropped letters are forgiven |
-| `steem`, `cloud` | Steam, Claude | edit distance: typos are forgiven |
+| `music` | YouTube Music | matches a later word of the name |
+| `vsc` | Visual Studio Code (if installed) | acronym |
+| `ytb`, `gthb` | YouTube, GitHub | subsequence: dropped letters are forgiven |
+| `gmial`, `goggle` | Gmail, Google | edit distance: typos are forgiven |
 | `yt berserk amv` | YouTube search results | the first word names a searchable site |
 | `open the downloads folder` | ~/Downloads | filler words are dropped |
 | `prime`, `calc` | Prime Video, Calculator | every installed app is indexed, no setup |
 
-Sites open **in the right Brave profile** (personal vs work), by launching Brave's binary with `--profile-directory`. Apps open by bundle ID, with a fallback search by name if the ID is wrong. Folders open in Finder.
+Sites open in the Mac's default browser, or in one you pick in Settings: Search (an open-source browser by the same author), or Brave, where each site can open in its own profile (personal vs work) by launching Brave with `--profile-directory`. Apps open by bundle ID, with a fallback search by name if the ID is wrong. Folders open in Finder.
 
 **If he is not sure, he does not guess.** Weak matches show with a `?` and wait for you to confirm. Opening the wrong thing is worse than opening nothing.
 
 ### Talk instead of type
 
-Hold `⌃⌥Space`, say "YouTube", let go. Releasing the key ends the utterance, which is faster than any tap-to-talk button. Recognition runs on-device (Apple's Speech framework, nothing leaves the Mac), and the result goes through the same matcher, which already forgives the usual mishearings ("you to", "get hub", "what's app").
+Hold `⌃⌥Space`, say "YouTube", let go. Releasing the key ends the utterance, which is faster than any tap-to-talk button. Recognition uses Apple's Speech framework, on the Mac when the language supports it (otherwise macOS sends the audio to Apple), or optionally Gnani's speech-to-text, which is better with Indian English and Hindi. The result goes through the same matcher, which already forgives the usual mishearings ("you to", "get hub", "what's app").
 
 ### The stash: save without filing, get back without looking
 
-- **Save:** drag a link, text, image or file onto the notch. Or press `⌃⌥S` on any Brave tab. Or use the iPhone share-sheet shortcut. No folders, no tags, no questions: the moment a save tool asks where something goes, people stop using it.
+- **Save:** drag a link, text, image or file onto the notch. Or double-tap Control (or press `⌃⌥S`) on the front tab in Search, Brave, Chrome, Arc, Edge or Safari. Or use the iPhone share-sheet shortcut. No folders, no tags, no questions: the moment a save tool asks where something goes, people stop using it.
 - **Get back:** click the notch or type `bored`. One saved thing opens. An **another** button appears for a few seconds.
 - **The serving rules** (tested): never serve the same thing twice; alternate between the last two weeks and older finds so nothing rots at the bottom; something skipped three times goes to the back of the queue.
 
@@ -114,22 +114,22 @@ A **living** entry opens wherever you last were, not where you first saved it. R
 
 ### Ask
 
-The box is also an address bar for questions. `how do i undo a git commit?` or `what is a closure` goes to Claude Haiku and comes back as at most three plain sentences, streamed into the notch, with any command on its own line and a **Copy** button.
+The box is also an address bar for questions. `how do i undo a git commit?` or `what is a closure` goes to a model on Ollama's cloud (your own key) and comes back as at most three plain sentences in the notch, with any command on its own line and a **Copy** button.
 
 - `explain this` sends whatever you last copied (an error, a line of code). Without the word *this*, the clipboard is never sent.
 - An exact name always beats a question: `what's app` opens WhatsApp.
-- A **monthly budget cap** (default $2) is enforced locally from token counts. The API key lives in the macOS Keychain, never in a file or log.
+- The API key lives in the macOS Keychain, never in a file or log. A monthly budget can be kept locally from token counts, if you give it prices.
 
 ### Timer, notes, reminders
 
-- `timer 25`, `timer 1h30`, `timer 1:30`, `10 min timer`, `set a timer for 90 seconds`: it reads them all, counting down beside the notch, with stop and +1/+5 minutes.
+- `timer 25`, `timer 1h30`, `timer 1:30`, `10 min timer`, `set a timer for 90 seconds`: it reads them all, and starts a real timer in the Mac's own Clock app through a Shortcut, so the countdown sits in the menu bar and the Mac rings at the end. Without the Shortcut it falls back to its own countdown beside the notch, with pause, cancel and +1/+5 minutes.
 - `note buy new strings` creates an Apple Note. `remind me to call mom tomorrow at 5` creates an Apple Reminder for 17:00 that buzzes my phone, because it is Apple's own app and syncs for free. A hand-written time parser handles `in 20 minutes`, `next fri`, `tonight`, `at 9` (9:00 if still ahead, else 21:00), and leaves `watch 12 angry men` alone. The notch echoes what it understood (**call mom · Tomorrow 17:00**) so a misread never goes unnoticed.
 
 ### Jobs (version 2)
 
 The day's to-do list, Sopranos-style: they are **jobs**, and unfinished ones are **owed**, never a streak. The difference from every other to-do app: **each job knows what to open.** `read 30 min` opens Books and starts a 30-minute timer. `finish the swift course` opens your course bookmark at the chapter you stopped on. If no starter is found, the next thing you open becomes that job's starter, and the verb is remembered for every later job.
 
-`jobs read 30 min, gym, duolingo by 10pm` adds three at once. Ticking one off fires a small pixel explosion. The list opens by itself once a day from 10:00, silently and without stealing the keyboard. The day runs 04:00 to 04:00, so a job typed at 1 a.m. belongs to the night before.
+`jobs read 30 min, gym, call mom by 10pm` adds three at once. Ticking one off fires a small pixel explosion. Folders, smart sorting by a model, and opening by itself once a day (silently, without stealing the keyboard) are all there to switch on. The day runs 04:00 to 04:00, so a job typed at 1 a.m. belongs to the night before.
 
 ### The character (version 2)
 
@@ -144,15 +144,15 @@ Left alone for 12 seconds he goes home; after 45 seconds he goes home regardless
 
 ### Music, diary, and the rest
 
-- **A Spotify player in the notch.** Double-tap Shift (or type `music`) and a narrow player drops out of the notch: the cover, the song, ♥ and the buttons, and under them Recent, Playlists, Liked, Albums, Artists and Search, each turning the same panel into that list. Search shows your own library instantly and Spotify's catalogue a moment later. Spotify itself stays hidden in the background. A button swaps the cover for the song's lyrics, lighting up each line as it is sung (from LRCLIB, an open lyrics database; only the song's name, artist, album and length are sent, and only while they show). Everything plays through the Spotify app by AppleScript, off the main thread, in about 0.3 s, which is faster than switching to Spotify. While music plays, a tiny cover and moving bars sit beside the closed notch. A second look, a click wheel, is one setting away (or type `ipod`).
+- **A Spotify player in the notch.** Double-tap Shift (or type `music`) and a narrow player drops out of the notch: the cover, the song, ♥ and the buttons, and under them Recent, Playlists, Liked, Albums, Artists and Search, each turning the same panel into that list. Search shows your own library instantly and Spotify's catalogue a moment later. Spotify itself stays hidden in the background. A button swaps the cover for the song's lyrics, lighting up each line as it is sung (from LRCLIB, an open lyrics database; only the song's name, artist, album and length are sent, and only while they show). Everything plays through the Spotify app by AppleScript, off the main thread, in about 0.3 s, which is faster than switching to Spotify. While music plays, a tiny cover and moving bars sit beside the closed notch. A second look, a click wheel, is one setting away.
 - `play beabadoobee` resolves the name through the **Spotify Web API** (your own login, tokens in the Keychain) and plays it via AppleScript. `pause`, `next`, `louder`, `volume 30` work too. Apple Music searches the local library instead.
 - `diary long day, good one` appends a timestamped line to one Apple Note per day; at bedtime the day's jobs (done, skipped, owed) are written into the same note.
-- `180` rotates the built-in display upside down through a private macOS framework (see [below](#the-screen-would-not-turn)).
-- A dark settings window in the notch's colours, pages down the side, everyday settings first and rare ones folded away; changes save themselves. **Add the page I'm on**, an app picker, a three-slide tutorial, eight generated interface sounds and trackpad haptics.
+- `180` (a command you add yourself) rotates the built-in display upside down through a private macOS framework (see [below](#the-screen-would-not-turn)).
+- A dark settings window in the notch's colours, pages down the side, everyday settings first and rare ones folded away; changes save themselves. **Add the page I'm on**, an app picker, a three-slide tutorial, seven generated interface sounds and trackpad haptics.
 
 ### The voice
 
-Over **400 lines across 56 categories**, read in English by a macOS Italian system voice, which gives a thick accent for free. Lines are specific where they can be: open YouTube and you usually get a YouTube line. A tested picker never repeats any of the last five lines in a category, and a dial (default 60%) decides whether a line is also spoken or only shown. The text line always shows.
+**393 lines across 54 categories**, read in English by a macOS Italian system voice, which gives a thick accent for free. Lines are specific where they can be: open YouTube and you usually get a YouTube line. A tested picker never repeats any of the last five lines in a category, and a dial (default 60%) decides whether a line is also spoken or only shown. The text line always shows.
 
 Every line follows the same rules: eight words or fewer, about the task or about you, never about Italians, never advice, never a question.
 
@@ -172,16 +172,16 @@ flowchart LR
         H[Hotkeys<br/>HotKey / Carbon]
         S[NotchSensor<br/>click · drop]
         T[InputScreen<br/>typing]
-        E[Ears<br/>SFSpeechRecognizer]
+        E[Ears<br/>SFSpeechRecognizer · Gnani]
     end
 
     subgraph App["App/Consigliere (SwiftUI + AppKit)"]
         B((Brain))
-        O[Opener<br/>Brave profiles · apps · folders]
+        O[Opener<br/>browser · apps · folders]
         N[NotchController<br/>vendored DynamicNotchKit]
         M[Mouth + SoundPlayer<br/>voice · sounds · haptics]
         C[CaptureWriter<br/>Notes · Reminders]
-        A[AskClient<br/>Claude API · Keychain]
+        A[AskClient<br/>Ollama cloud · Keychain]
         P[MusicPlayer<br/>Spotify Web API · AppleScript]
         R[ScreenRotator<br/>→ RotationBridge.m]
         Ch[Roamer<br/>the character]
@@ -223,9 +223,9 @@ Behaviour is defined **once**, in plain JavaScript that runs anywhere (including
 
 Every push to `main` runs on a GitHub `macos-15` runner:
 
-1. the 51 JavaScript tests,
+1. the 81 JavaScript tests,
 2. a check that the committed fixtures are exactly what the JavaScript produces,
-3. `swift test` (60 tests),
+3. `swift test` (94 tests),
 4. `xcodegen` + a full `xcodebuild` of the app,
 5. the real install script in build-only mode.
 
@@ -235,7 +235,7 @@ The regenerated Xcode project is committed back to `main` automatically, so open
 
 ## Engineering decisions worth reading
 
-**A matcher in bands, not a fuzzy score.** Most launchers compute one fuzzy number. Consigliere ranks every candidate into a *band* first (exact → prefix → word-prefix → acronym → subsequence → prefix-edit → edit distance), then by how often you open it, then by match quality, then alphabetically. Bands make the behaviour explainable ("`ytb` matched by subsequence") and make "is this safe to act on without asking?" a single comparison: only the top four bands open things from speech without confirmation. 139 cases pin it down.
+**A matcher in bands, not a fuzzy score.** Most launchers compute one fuzzy number. Consigliere ranks every candidate into a *band* first (exact → prefix → word-prefix → acronym → subsequence → prefix-edit → edit distance), then by how often you open it, then by match quality, then alphabetically. Bands make the behaviour explainable ("`ytb` matched by subsequence") and make "is this safe to act on without asking?" a single comparison: only the top four bands open things from speech without confirmation. 129 cases pin it down.
 
 **No command language, but tools that take words.** `timer 10`, `10 min timer`, `note buy strings`, `yt berserk`: the parser checks whether the first or last one or two words exactly name a site with a search URL or a tool that accepts words. Everything else is a name. Several unknown words are a question. That is the whole grammar, and it never needs explaining.
 
@@ -243,7 +243,7 @@ The regenerated Xcode project is committed back to `main` automatically, so open
 
 **Private API behind a verifying wrapper.** macOS has no public way to rotate a display. System Settings uses the private `MonitorPanel` framework, so the app does too, from a small Objective-C bridge (the category trick that lets Objective-C send messages the SDK does not declare). The important part is in Swift: it never trusts "success". It reads the public `CGDisplayRotation` afterwards and escalates through three methods if the screen did not actually move.
 
-**Secrets never touch disk.** The Claude key and the Spotify client ID and secret live in the Keychain. Diagnostic logs (`~/.consigliere/music.log`, `flip.log`) record every step of an attempt and never a key.
+**Secrets never touch disk.** The Ollama and Gnani keys, the Spotify client ID and secret, and the Spotify refresh token live in the Keychain. Diagnostic logs (`~/.consigliere/music.log`, `flip.log`, `gnani.log`) record every step of an attempt and never a key. Everything that can leave the Mac is listed in [`PRIVACY.md`](PRIVACY.md).
 
 **Stable code signing, so permissions survive updates.** macOS ties microphone, Reminders and automation permissions to the app's signature. The install script signs with an Apple Development identity when one exists, so an update does not re-ask for every permission.
 
@@ -291,14 +291,14 @@ What I learned, in one line each:
 
 | | |
 |---|---|
-| Swift, the app | ~5,700 lines across 32 files |
-| Swift, the brain (`ConsigliereCore`, excluding generated files) | ~3,600 lines |
+| Swift, the app | ~10,400 lines across 44 files |
+| Swift, the brain (`ConsigliereCore`, excluding generated files) | ~4,300 lines |
 | Objective-C rotation bridge | ~180 lines |
-| JavaScript reference brain + tests | ~2,700 lines |
-| Automated tests | 69 JavaScript + 75 Swift |
+| JavaScript reference brain + tests | ~3,500 lines |
+| Automated tests | 81 JavaScript + 94 Swift |
 | Golden matcher cases | 129 |
 | Voice lines | 393 in 54 categories |
-| Interface sounds | 8, synthesised by a Python script (nothing sampled) |
+| Interface sounds | 7, synthesised by a Python script (nothing sampled) |
 | Third-party dependencies | 2 (DynamicNotchKit, vendored with 3 marked patches; HotKey) |
 | From first commit to running on a Mac | 7 days (18 → 25 Sep 2026), most of them without one |
 | Version 2 | 11 Oct 2026 |
@@ -309,8 +309,8 @@ What I learned, in one line each:
 
 | | |
 |---|---|
-| **Confirmed on my MacBook, used daily** | opening sites, apps and folders by name; Brave profiles; the notch box and the Nocturne look; settings and custom entries; the timer; screen flip, including with an HDMI display; Spotify by name; jobs; the character, his head in the menu bar, and `pet`; the install script |
-| **Built and unit-tested, not yet individually confirmed on hardware** | hold-to-talk; Ask; Notes, Reminders and the diary; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music |
+| **Confirmed on my MacBook, used daily** | opening sites, apps and folders by name; the notch box and the Nocturne look; settings and custom entries; the timer; screen flip, including with an HDMI display; Spotify by name; jobs; the character, his head in the menu bar, and `pet`; the install script |
+| **Built and unit-tested, not yet individually confirmed on hardware** | hold-to-talk, with or without Gnani; Ask; lyrics; Notes, Reminders and the diary; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music |
 | **Not built** | calendar dates like "25 September" in reminders; live web search in Ask; a Mac App Store build (it uses a private framework and is not sandboxed, by design) |
 
 Every unconfirmed assumption, with what to try if it is wrong, is in [`BLIND_SPOTS.md`](BLIND_SPOTS.md).
@@ -350,7 +350,11 @@ Notes for anyone else running it: sites open in **Brave** with `personal` / `wor
 | [`SPEC.md`](SPEC.md) | The original design brief. |
 | [`BLIND_SPOTS.md`](BLIND_SPOTS.md) | Every runtime assumption, and what to try if it is wrong. |
 | [`DAY_ONE.md`](DAY_ONE.md) | Fresh Mac to running app. |
-| [`CLAUDE.md`](CLAUDE.md) | The brief for an AI session picking up the project. |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Why things are the way they are: dated decisions and changes of mind. |
+| [`PRIVACY.md`](PRIVACY.md) | Everything that can leave the Mac, to whom, and how to switch it off. |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed, by date. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | How to propose a change; how to report a vulnerability. |
+| [`CLAUDE.md`](CLAUDE.md) (also `AGENTS.md`) | The brief for an AI session picking up the project. |
 | `reference-js/` | The brain in JavaScript: the source of truth for behaviour. |
 | `fixtures/` | Golden test data written by the JavaScript tests. |
 | `Sources/ConsigliereCore/`, `Tests/` | The brain in Swift, Foundation only. |
@@ -371,6 +375,7 @@ Notes for anyone else running it: sites open in **Brave** with `personal` / `wor
 - [IBM Plex Mono](https://github.com/IBM/plex) (SIL Open Font License).
 - The rotation bridge uses the same widely documented technique as [Rotator](https://github.com/B-HS/rotator); no code was copied. Ideas, not code, from [Boring Notch](https://github.com/TheBoredTeam/boring.notch) and NotchDrop.
 - Everything else, including the sounds, the grain texture and the bundled dragon sprite, was made for this project. Full details in [`REFERENCES.md`](REFERENCES.md).
+- Licence: GPL-3.0, see [`LICENSE`](LICENSE).
 
 ---
 

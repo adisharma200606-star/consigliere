@@ -2,13 +2,13 @@
 
 Everything Consigliere does, how to use it, and how to change it. Written for you, not for programmers.
 
-**Read this first:** this guide describes how each feature *will* behave, and it is also the checklist the app is being built against. Each section starts with a **Status** line so you always know what is real today:
+Each section starts with a **Status** line, so you know how sure each part is:
 
-- **Brain tested** — the logic exists, runs, and passes tests (in JavaScript, in `reference-js/`).
-- **Swift written** — the same logic is ported to Swift for the Mac. It passes a syntax check. It has not been compiled yet.
-- **Mac app builds** — the part you see and touch on the Mac exists and compiles cleanly on GitHub's cloud Mac. It has never been *run*, so treat it as a first draft until day one is done.
+- **Tested** means the logic is covered by automated tests (in JavaScript in `reference-js/`, and again in Swift).
+- **Confirmed** means it has been used on a real Mac and works.
+- **Not yet confirmed** means it builds and its logic is tested, but nobody has checked it on a Mac yet. Expect surprises.
 
-When the app runs on your Mac, every Status line gets updated and anything that turned out different gets rewritten. If the guide and the app ever disagree, that is a bug in one of them. Tell me.
+If the guide and the app ever disagree, that is a bug in one of them. Please report it. Why things are the way they are, with dates, is in [`DECISIONS.md`](DECISIONS.md). What leaves your Mac is in [`PRIVACY.md`](../PRIVACY.md).
 
 ---
 
@@ -20,10 +20,9 @@ When the app runs on your Mac, every Status line gets updated and anything that 
 4. [Saving things (the stash)](#4-saving-things-the-stash)
 5. [Getting things back](#5-getting-things-back)
 6. [Bookmarks that remember where you stopped](#6-bookmarks-that-remember-where-you-stopped)
-7. [(Removed: the tuner)](#7-removed-the-tuner)
-8. [The timer](#8-the-timer)
-9. [Notes and reminders](#9-notes-and-reminders)
-9½. [Flipping the screen](#9-flipping-the-screen)
+7. [The timer](#7-the-timer)
+8. [Notes and reminders](#8-notes-and-reminders)
+9. [Flipping the screen](#9-flipping-the-screen)
 10. [Ask](#10-ask)
 11. [The voice](#11-the-voice)
 12. [Sounds and touch](#12-sounds-and-touch)
@@ -33,12 +32,13 @@ When the app runs on your Mac, every Status line gets updated and anything that 
 16. [The config file, key by key](#16-the-config-file-key-by-key)
 17. [Where your files live](#17-where-your-files-live)
 18. [When something goes wrong](#18-when-something-goes-wrong)
-19. [What is built and what is not](#19-what-is-built-and-what-is-not)
+19. [What is confirmed and what is not](#19-what-is-confirmed-and-what-is-not)
 20. [Jobs](#20-jobs)
 21. [The character](#21-the-character)
 22. [The diary](#22-the-diary)
 23. [Music](#23-music)
-24. [(Removed: text replacement in Brave)](#24-removed-text-replacement-in-brave)
+
+[Updating to a new version](#updating-to-a-new-version) · [Ideas that are parked](#ideas-that-are-parked)
 
 ---
 
@@ -52,15 +52,15 @@ It follows five rules. They explain most of the choices below.
 2. **Fast.** Under a second and a half from Enter to the thing being open.
 3. **Nothing to memorise.** You type the *name* of what you want. There are no commands.
 4. **He never speaks first.** He only talks in reply to something you just did, or something you asked him to tell you (like a timer ending). He never leaves the notch on his own: only `pet` brings him out, and not for long (section 21).
-5. **One little character, and nothing that watches you.** No streaks, no dashboards, no watching your screen. (The character arrived in version 2; before that the rule was "no face" too.)
+5. **One little character, and nothing that watches you.** No streaks, no dashboards, no watching your screen.
 
 ---
 
 ## 2. Opening things
 
-**Status:** brain tested · in daily use on Adi's Mac since 25 Sep 2026
+**Status:** tested · confirmed in daily use
 
-Press the **open** hotkey. The notch grows into a box. Type the name of the thing. Press Enter. It opens, the notch closes, he says a line.
+Press the **open** hotkey, or tap **Command** twice. The notch grows into a box. Type the name of the thing. Press Enter. It opens, the notch closes, he says a line.
 
 ### You can be lazy
 
@@ -69,13 +69,13 @@ Press the **open** hotkey. The notch grows into a box. Type the name of the thin
 | `yt` | YouTube | `yt` is a nickname (an *alias*) for YouTube |
 | `you` | YouTube | the start of a name is enough |
 | `y` | YouTube | even one letter, if nothing you use more starts with it |
-| `code` | VS Code | a later word of the name works too |
-| `ytb`, `linkdin` | YouTube, LinkedIn | skipped or missing letters are forgiven |
-| `steem`, `cloud` | Steam, Claude | small typos are forgiven |
+| `music` · `ytm` | YouTube Music | a later word of the name works too, and so does a nickname |
+| `ytb`, `gthb` | YouTube, GitHub | skipped or missing letters are forgiven |
+| `gmial`, `goggle` | Gmail, Google | small typos are forgiven |
 
 Up to four matches show under what you type. The top one is what Enter opens. Tap or click another row to open that one instead.
 
-**When two things match equally well, the one you open more often wins.** Type `s` and you get Steam or Spotify depending on which you actually use. It learns this by counting, nothing cleverer.
+**When two things match equally well, the one you open more often wins.** Type `d` and you get Downloads or Desktop depending on which you actually use. It learns this by counting, nothing cleverer.
 
 Open the box and type nothing, and you see the four things you open most.
 
@@ -87,19 +87,24 @@ Type a site's name, then what you want:
 - `g how to tune a guitar` searches Google
 - `gh dynamicnotchkit` searches GitHub
 
-This works for any site that has a *search address* set (see [Adding your own things](#11-adding-your-own-things)).
+This works for any site that has a *search address* set (see [Adding your own things](#13-adding-your-own-things)).
 
 ### Extra words are ignored
 
 `open youtube`, `play me some youtube`, `go to gmail`, `open the downloads folder` all work. Words like *open, play, me, some, the, go, to, please, set* carry no meaning, so they are dropped. This matters most when you talk.
 
-### Sites open in Search
+### Which browser web pages open in
 
-**Status:** builds and tests pass (24 Nov 2026) · not yet tried on Adi's Mac
+**Status:** tested · not yet confirmed on a Mac
 
-Web pages open in **Search**, the browser, since 24 November 2026: `yt cats`, `gmail`, a saved link pulled back from the notch, all of it. Consigliere asks for Search by its bundle identifier and hands it the address, so it goes there even if the Mac's default browser changes. Search cannot be told a profile, so a page opens in whichever Search window is in front.
+Web pages open in **your Mac's default browser**: `yt cats`, `gmail`, a saved link pulled back from the notch, all of it, exactly like clicking a link anywhere else.
 
-To go back to Brave: **Settings → General → Open web pages in → Brave** (or `"browser": "com.brave.Browser"` in the config). Then every site entry's Brave profile counts again, `personal` or `work`, and Brave is launched with that profile directly.
+You can pick a browser instead in **Settings → General → Open web pages in**:
+
+- **Search**, an open-source browser by the same author (`"browser": "com.officecommun.search"`). Consigliere asks for it by its bundle identifier and hands it the address, so pages go there whatever your default browser is. Search cannot be told a profile, so a page opens in whichever Search window is in front.
+- **Brave** (`"browser": "com.brave.Browser"`). Then each site entry's Brave profile counts, `personal` or `work`, and Brave is launched with that profile directly.
+
+If the browser you picked is not installed, pages open in your default browser.
 
 ### If he does not know it
 
@@ -109,40 +114,41 @@ If it is a single word he does not know, he shows `?`, says something like "Neve
 
 ## 3. Talking instead of typing
 
-**Status:** brain tested (spoken words go through the same matcher) · Mac app builds, never run · needs the Mac's microphone
+**Status:** tested (spoken words go through the same matcher) · not yet confirmed on a Mac · needs the Mac's microphone
 
-**Hold** the talk key, say the name, **let go**. Letting go is what tells it you have finished, which is why it is faster than a button you tap.
+**Hold** the talk key (the right **Option** key, or the talk hotkey), say the name, **let go**. Letting go is what tells it you have finished, which is why it is faster than a button you tap.
 
-**With Bluetooth headphones on**, it listens with the MacBook's own microphone, not the headphones'. Using the headphone microphone would drop them into muffled "call quality" sound while music plays. The same goes for any mic that isn't the Mac's own or on a cable (an aggregate device, BlackHole). A wired or USB microphone you plugged in is still used as it is. (Added 15 Nov 2026; rebuilt 6 Dec 2026 after Adi still heard the sound go bad the moment he held the key. Not yet confirmed by listening.)
-
-- Speech is recognised on the Mac itself, unless you turn on Gnani (below).
-- You do not say "Consigliere". Just say the thing: "YouTube", "open Steam", "timer ten minutes".
+- Speech is recognised by Apple's recogniser, on the Mac itself when your language supports it. When it does not, macOS sends the sound to Apple to be recognised. See [`PRIVACY.md`](../PRIVACY.md).
+- It listens for your Mac's own language and region (System Settings → General → Language & Region). To expect another accent, set **Settings → Advanced → Language for talking** (`speechLocale`): `en-IN` for English as spoken in India, `en-US`, `en-GB`.
+- You do not say "Consigliere". Just say the thing: "YouTube", "open Spotify", "timer ten minutes".
 - Mishearings are handled: "you to", "get hub", "what's app", "linked in" all land correctly.
 - **If he is not sure, he does not guess.** He shows his best guess with a `?` and waits for Enter. Opening the wrong thing is worse than opening nothing.
 
 Expect to type more than you talk. Typing `yt` is faster than speaking, and it works in class.
 
-### Hearing you with Gnani (13 December 2026)
+**With Bluetooth headphones on**, it listens with the MacBook's own microphone, not the headphones'. Using the headphone microphone would drop them into muffled "call quality" sound while music plays. The same goes for any microphone that is not the Mac's own or on a cable (an aggregate device, BlackHole). A wired or USB microphone you plug in is used as it is. (Not yet confirmed by listening.)
 
-**Status:** built and unit-tested (the sound file, the form, every kind of answer) · the real endpoint answers as the code expects (checked without a key) · **not yet tried with a key on Adi's Mac**
+### Hearing you with Gnani
 
-Apple's recogniser is weakest exactly where you talk: Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech API is called Vachana) is built for that. Turn it on in **Settings → General → Talking**, and paste a key from app.gnani.ai/voice. New accounts get ₹5,000 of free credit; after that it is ₹20 per hour of sound, and a command is a couple of seconds.
+**Status:** tested (the sound file, the form, every kind of answer) · the real service answers as the code expects (checked without a key) · not yet confirmed with a key
 
-How it works: Apple still listens while you hold the key, so your words appear in the box as you speak. When you let go, the sound (at most 30 seconds, kept only in memory) goes to Gnani once, with the names of your things as hints. If Gnani hears something within 3 seconds (`gnani.timeoutSeconds`), its words are used; if it has no key, fails or is slow, Apple's are. So turning it on can never make talking worse, only, at worst, a little slower.
+Apple's recogniser is weakest with Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech service is called Vachana) is built for that. Turn it on in **Settings → General → Talking → Hear me with Gnani**, and paste a key from app.gnani.ai/voice. New accounts get ₹5,000 of free credit; after that it is ₹20 per hour of sound, and a command is a couple of seconds.
 
-- **Language:** `en-IN` (the default) hears English and Hinglish and writes it in English letters, which is what the box matches. `hi-IN,en-IN` also writes Hindi, in Devanagari.
+How it works: Apple still listens while you hold the key, so your words appear in the box as you speak. When you let go, the sound (at most 30 seconds, kept only in memory) goes to Gnani once, with the names of your things as hints. If Gnani answers within 3 seconds (`gnani.timeoutSeconds`), its words are used; if it has no key, fails or is slow, Apple's are. So turning it on can never make talking worse, only, at worst, a little slower.
+
+- **Language:** empty (the default) uses your Mac's own language and region. `en-IN` hears English and Hinglish and writes it in English letters, which is what the box matches. `hi-IN,en-IN` also writes Hindi, in Devanagari.
 - **If it seems to do nothing,** `cat ~/.consigliere/gnani.log`. Each line says how long the request took and whether it worked (never the sound or the words). `401 INVALID_API_KEY` means the key is wrong; `429 RATE_LIMITED` means two requests in one second.
 
 ---
 
 ## 4. Saving things (the stash)
 
-**Status:** brain tested · Swift written · Mac app builds, never run
+**Status:** tested · not yet confirmed on a Mac
 
 You find something good and want it later. Three ways to save it, none of which ask you a single question:
 
 1. **Drag it onto the notch.** A link, some text, an image, a file. The notch swallows it.
-2. **Press the save hotkey** (or tap Control twice) while looking at a page in Search, Brave, Chrome, Arc, Edge or Safari. It saves that tab. A private tab in Search gives nothing. No window appears.
+2. **Press the save hotkey** (or tap **Control** twice) while looking at a page in Search, Brave, Chrome, Arc, Edge or Safari. It saves that tab. A private tab in Search gives nothing. No window appears.
 3. **From your iPhone:** a share-sheet shortcut. See `docs/IPHONE.md` for the build steps. There is a matching **Bored** shortcut for getting things back on the phone, and both work for someone who only has an iPhone.
 
 There are no folders and no tags. The moment a saving tool asks where something goes, people stop using it.
@@ -153,9 +159,9 @@ Saving the same thing twice does not make a duplicate. It just counts as freshly
 
 ## 5. Getting things back
 
-**Status:** brain tested · Swift written · Mac app builds, never run
+**Status:** tested · not yet confirmed on a Mac
 
-This is the half that other "save for later" tools get wrong. They make you go and look. Consigliere hands things back at the moment you were about to go looking for a distraction anyway.
+Other "save for later" tools make you go and look. Consigliere hands things back at the moment you were about to go looking for a distraction anyway.
 
 **Click the notch**, or type `bored`. He opens **one** thing you saved.
 
@@ -169,7 +175,7 @@ This is the half that other "save for later" tools get wrong. They make you go a
 
 ## 6. Bookmarks that remember where you stopped
 
-**Status:** brain tested · Swift written · Mac app builds, never run
+**Status:** tested · not yet confirmed on a Mac
 
 A normal entry always opens the same page. A **living** entry opens wherever you last were.
 
@@ -189,32 +195,33 @@ Limit: he can open the page. He cannot press play or scroll to your line. For Ne
 
 ---
 
-## 7. (Removed: the tuner)
+## 7. The timer
 
-The guitar and ukulele tuner was taken out on 13 December 2026, to keep Consigliere to what other people would pay for. If your config still had a `tuner` command, it is removed by itself the next time Consigliere starts. The code is in git history (last in commit `47fbb3d`) if it is ever wanted back.
+**Status:** tested · confirmed in daily use · the Clock shortcut is confirmed; the Clock app side is not yet confirmed
 
----
+`timer 10` starts a ten-minute timer. Where it runs depends on whether you have made two small shortcuts:
 
-## 8. The timer
+- **With the shortcuts** (recommended), the timer runs in the Mac's own **Clock** app. Its countdown sits in the menu bar, where Clock's own pause and cancel work, and the Mac rings when it ends. Consigliere draws nothing beside the notch and says nothing at the end. `timer stop` cancels the Clock timer.
+- **Without them**, or if a shortcut fails, Consigliere runs its own timer: the time left shows beside the closed notch, and when it ends he tells you. (You asked him to, so rule 4 holds.)
 
-**Status:** brain tested · in use on Adi's Mac · handing timers to the Clock app: the shortcut confirmed on Adi's Mac 6 Dec 2026, the app side not yet
+A job you **start** (section 20) always uses Consigliere's own timer, because at the end it asks whether the job is done.
 
-**Timers run in the Mac's own Clock app (since 6 Dec 2026).** Once the two shortcuts below exist, `timer 10` and the timer face start a real Clock timer. Its countdown sits in the Mac's menu bar, where Clock's own pause and cancel work, and the Mac rings when it ends. Consigliere draws nothing beside the notch any more (that black wing used to cover other menu bar icons), and he no longer says a line at the end. `timer stop` cancels the Clock timer. Without the shortcuts, or if one fails, everything below still works as before with Consigliere's own timer.
+### Making the two shortcuts (once, about two minutes)
 
-**Making the two shortcuts (once, about two minutes).** Open the **Shortcuts** app.
+Open the **Shortcuts** app.
 
 1. **File → New Shortcut.** Name it exactly `Consigliere Timer` (click the name at the top).
 2. In the search box on the right, find **Get Numbers from Input** and drag it in. It should read *Get numbers from Shortcut Input*.
 3. Find **Start Timer** (from Clock) and drag it in under it. Click the duration, choose the **Numbers** variable, and set the unit to **seconds**.
-4. **File → New Shortcut** again, named exactly `Consigliere Timer Stop`, with one action: **Cancel Timer** (from Clock). Skip this one if your Mac's Shortcuts has no Cancel Timer action (Adi's did not show one on 6 Dec 2026): cancel from the timer in the menu bar instead, and `timer stop` will remind you of that.
+4. **File → New Shortcut** again, named exactly `Consigliere Timer Stop`, with one action: **Cancel Timer** (from Clock). If your Mac's Shortcuts has no Cancel Timer action, skip this one: cancel from the timer in the menu bar instead, and `timer stop` will remind you of that.
 
 Consigliere notices new shortcuts within five minutes, or straight away after a restart. To test the first one without Consigliere, run `echo 30 > /tmp/t.txt && shortcuts run "Consigliere Timer" --input-path /tmp/t.txt` in Terminal. A 30-second timer should appear in the menu bar.
 
-**Picking a length without typing it (since 10 Nov 2026).** Type just `timer` and the notch shows a new timer: the length in big numbers, **−** and **+** (a minute each, or the ↑ ↓ arrows), a row of usual lengths (1, 5, 10, 15, 25, 45, 60 minutes) and **start** (or Enter). It remembers the last length you used. `timer 20` and the other typed forms still work.
+### Picking a length without typing it
 
-**While it runs** (only with Consigliere's own timer, when the shortcuts are not there), click the time beside the notch: a ring that drains, the time left, when it ends, and **pause / resume**, **+1 min**, **+5 min**, **cancel**.
+Type just `timer` and the notch shows a new timer: the length in big numbers, **−** and **+** (a minute each, or the ↑ ↓ arrows), a row of usual lengths (1, 5, 10, 15, 25, 45, 60 minutes) and **start** (or Enter). It remembers the last length you used.
 
-Type `timer` and how long. The notch closes, and the time left shows beside it. When it ends, he tells you. (You asked him to, so rule 4 holds.)
+### Typing a length
 
 | You type | You get |
 |---|---|
@@ -228,22 +235,24 @@ Type `timer` and how long. The notch closes, and the time left shows beside it. 
 | `10 min timer` · `set a timer for 10 minutes` | the natural way round works too |
 | `countdown 5` | `countdown` is a nickname for the timer |
 
-**Controlling it while it runs**
-
-- **Click the time** beside the notch, or type `timer` on its own. The timer screen opens: the time left in big numbers, a bar draining in the glow colours, and three buttons: **Stop**, **+1 min**, **+5 min**.
-- `timer stop`, `stop timer`, `cancel the timer`: stops it straight away.
-- The menu bar gear (or right-click the notch) → **Cancel the timer** also works.
-- Adding time to a timer that has just finished starts it again from now.
-
 Shortest is one second, longest is 24 hours. There is one timer at a time. If he cannot read what you typed ("timer soon"), he says so and starts nothing.
 
-While the screen is flipped (`one eighty`), there is no notch to sit beside, so the time is only visible on the timer screen.
+### Controlling Consigliere's own timer
+
+These apply when the timer is Consigliere's own (no shortcuts, or a started job). A Clock timer is controlled from the menu bar.
+
+- **Click the time** beside the notch, or type `timer` on its own. The timer screen opens: a ring that drains, the time left, when it ends, and **pause / resume**, **+1 min**, **+5 min** and **cancel**.
+- `timer stop`, `stop timer`, `cancel the timer`: stops it straight away.
+- The menu (section 15) → **Cancel the timer** also works.
+- Adding time to a timer that has just finished starts it again from now.
+
+While the screen is flipped (section 9) there is no notch to sit beside, so the time is only visible on the timer screen.
 
 ---
 
-## 9. Notes and reminders
+## 8. Notes and reminders
 
-**Status:** brain tested (reading the time out of what you typed) · working in the phone prototype · Mac app builds, never run
+**Status:** tested (reading the time out of what you typed) · works in the phone prototype · not yet confirmed on a Mac
 
 A thought arrives while you are in the middle of something. Type it into the notch and carry on. You never leave what you were doing.
 
@@ -283,19 +292,23 @@ Before it closes, the notch shows what it understood (**call mom · Tomorrow 17:
 
 Consigliere keeps its own short list of what you captured in `~/.consigliere/captures.json` (the last 50). The notes and reminders themselves live in Apple's apps, as always.
 
-**Not yet:** calendar dates like "25 September" or "the 3rd". Say `in 4 days`, or open Reminders and set it there.
+**Not understood yet:** calendar dates like "25 September" or "the 3rd". Say `in 4 days`, or open Reminders and set it there.
 
-The first time, macOS will ask whether Consigliere may add to your Reminders and control Notes. Say yes once.
+The first time, macOS asks whether Consigliere may add to your Reminders and control Notes. Say yes once.
 
 ---
 
-## 9½. Flipping the screen
+## 9. Flipping the screen
 
-**Status:** works on Adi's Mac, including with an HDMI screen connected (confirmed 9 Oct 2026) · uses a private part of macOS (see below) · **not offered to new installs** since 13 December 2026
+**Status:** confirmed, including with an HDMI screen connected · uses a private part of macOS (see below) · not in the built-in list: add it yourself
 
-Flip is Adi's own: useful to him, too niche for everyone. Since 13 December 2026 it is not in the built-in list, so a new install never has it. A config that already has it (Adi's) keeps it, and it works as before. To add it by hand, put this in `catalog` (section 16): `{"name": "flip", "display": "Flip the screen", "aliases": ["one eighty", "180", "rotate", "flip screen", "upside down"], "kind": "tool", "target": "flip"}`.
+Flip turns the screen upside down. It is not in the built-in list, so you add it once. Put this in `catalog` (section 16), or make the same entry in Settings → Things:
 
-Type `one eighty` (or `180`, `flip`, `rotate`, `upside down`). The screen turns upside down. Type it again to turn it back. You can also hold the talk key and say "one eighty".
+```json
+{"name": "flip", "display": "Flip the screen", "aliases": ["one eighty", "180", "rotate", "flip screen", "upside down"], "kind": "tool", "target": "flip"}
+```
+
+Then type `one eighty` (or `180`, `flip`, `rotate`, `upside down`). The screen turns upside down. Type it again to turn it back. You can also hold the talk key and say "one eighty".
 
 It turns the laptop's own screen whenever the lid is open, even with an HDMI screen plugged in; with the lid closed it turns the external screen. There is no "are you sure?" step: if you did not mean it, say it again.
 
@@ -307,7 +320,7 @@ If it ever fails, the notch says why, and the full story of the last attempt is 
 cat ~/.consigliere/flip.log
 ```
 
-**How it works, and the catch.** macOS has no public way to rotate a screen. System Settings uses a private part of macOS (a framework called MonitorPanel), and Consigliere calls the same thing, the same way the open-source app Rotator does. Private means Apple can change it in any update: if `one eighty` stops working after a macOS update, that is why, and `App/Consigliere/ScreenRotator.swift` is the file to fix. If it fails, he tells you in the notch what went wrong.
+**How it works, and the catch.** macOS has no public way to rotate a screen. System Settings uses a private part of macOS (a framework called MonitorPanel), and Consigliere calls the same thing, the same way the open-source app Rotator does. Private means Apple can change it in any update: if `one eighty` stops working after a macOS update, that is why, and `App/Consigliere/ScreenRotator.swift` is the file to fix.
 
 While the screen is upside down the notch is at the bottom, so Consigliere appears as a small floating pill at the top of the laptop screen instead (it stays on the laptop even with an HDMI screen connected), and dragging onto the notch and clicking it do not work until you flip back. Everything you type still works, including `bored`.
 
@@ -315,7 +328,7 @@ While the screen is upside down the notch is at the bottom, so Consigliere appea
 
 ## 10. Ask
 
-**Status:** brain tested (recognising a question, what gets sent, splitting the answer) · on the Mac, answered by Ollama's cloud since 24 Nov 2026: builds, not yet tried with a real Ollama key · needs an Ollama API key (Claude answered it until then, confirmed working 15 Nov 2026)
+**Status:** tested (recognising a question, what gets sent, splitting the answer) · not yet confirmed with a real Ollama key · needs an Ollama API key
 
 The box works like a browser's address bar. Type a name and it opens the thing. Type a question and it gets asked. There is nothing to switch and no command to learn.
 
@@ -331,15 +344,13 @@ The box works like a browser's address bar. Type a name and it opens the thing. 
 
 Before you press Enter, the row under the box says **Ask: …**, so you always know what Enter will do.
 
-**The answer** appears in the notch as it is written: at most three short sentences, plain English. If the best answer is a command, it sits on its own line with a **Copy** button. The notch stays open until you dismiss it.
+**The answer** appears in the notch all at once when it is ready: at most three short sentences, plain English. If the best answer is a command, it sits on its own line with a **Copy** button. The notch stays open until you dismiss it.
 
-**"This" means what you copied.** Ask `explain this` or `what does this mean` and whatever you last copied (an error message, a line of code) is sent along. If your question does not say *this* or *these*, your clipboard is never sent.
+**"This" means what you copied.** Ask `explain this` or `what does this mean` and whatever you last copied (an error message, a line of code) is sent along. If your question does not say *this* or *these*, your clipboard is never read or sent.
 
 **What it knows and does not know.** It answers from what the model already knows. It is very good at "how do I", "what is", "what does this error mean". It **cannot look things up**, so it does not know today's score, this week's news or current prices, and it is told to say so rather than guess. It can also simply be wrong, and a three-sentence answer has no sources. For anything that matters, check.
 
-Looking things up live is possible later (Ollama's cloud has a web search API). It takes several seconds, so it is not in the first version.
-
-**Who answers, and what it costs.** Since 24 November 2026 the answers come from **Ollama's cloud** (ollama.com), not Claude: Adi asked, to stop paying per question and to learn something new. Nothing runs on the Mac; the Ollama app is not used, so it takes no memory. Ollama's cloud has a free tier with usage limits, and paid plans by the month; when the free use runs out, the notch shows Ollama's own message ("Ollama said no: …"). Settings, under `ask` in the config (or settings → *Ask*):
+**Who answers, and what it costs.** The answers come from **Ollama's cloud** (ollama.com). Nothing runs on your Mac; the Ollama app is not used, so it takes no memory. Ollama's cloud has a free tier with usage limits, and paid plans by the month; when the free use runs out, the notch shows Ollama's own message ("Ollama said no: …"). Settings, under `ask` in the config (or **Settings → Ask**):
 
 - `model` — which model answers, default `gemma4:31b`. Any name from `curl https://ollama.com/api/tags` works (for example `gpt-oss:120b`, `kimi-k3`, `deepseek-v4.1-flash`), written **without** the `:cloud` ending the Ollama app uses. A config that still names a Claude model moves to the default by itself.
 - `effort` — for models that think before answering (`gpt-oss`): `low`, `medium` or `high`. Empty by default, which leaves it out.
@@ -347,17 +358,17 @@ Looking things up live is possible later (Ollama's cloud has a web search API). 
 - `inputUSDPerMillionTokens`, `outputUSDPerMillionTokens` — 0, because Ollama is not paid per token. Only set them to keep a count.
 - `monthlyBudgetUSD` — a ceiling per month, shared with smart jobs (section 20). With the prices at 0 it never fills.
 
-The API key is stored in the Mac's Keychain, never in the config file. Questions are sent to Ollama and nowhere else. A question is only sent when you press Enter on an **Ask** row. The one other thing ever sent is a new job's title for smart jobs (section 20), which you can turn off.
+The API key is stored in the Mac's Keychain, never in the config file. Questions are sent to Ollama and nowhere else, and only when you press Enter on an **Ask** row. The one other thing ever sent to Ollama is a new job for smart jobs (section 20), which you can turn off.
 
-**Connecting your key.** Sign in at ollama.com, then *Settings → Keys* (ollama.com/settings/keys) → *Add API key*. Click the gear (or type `settings`), open *Ask*, paste it into *Ollama API key*, and close the window. It goes into the Keychain. Ask `capital of italy` to check it works.
+**Connecting your key.** Sign in at ollama.com, then *Settings → Keys* (ollama.com/settings/keys) → *Add API key*. Click the gear (or type `settings`), open **Ask**, paste it into **API key**, and close the window. It goes into the Keychain. Ask `capital of italy` to check it works.
 
-**In the phone prototype** the same feature runs through your Claude account instead of an API key, so the first question asks your permission, and it may be a little slower than the Mac will be.
+**In the phone prototype** the same feature runs through your Claude account instead of an API key, so the first question asks your permission.
 
 ---
 
 ## 11. The voice
 
-**Status:** brain tested (which line, how often, no repeats) · Mac app builds, never run
+**Status:** tested (which line, how often, no repeats) · not checked on its own on a Mac
 
 ### What he says
 
@@ -371,9 +382,7 @@ You can add, cut or rewrite lines by editing the file. Nothing else needs to cha
 
 ### How he sounds
 
-Day one: a macOS **Italian** system voice reading the English text, which gives a thick accent for free. Better Italian voices can be downloaded in System Settings → Accessibility → Spoken Content.
-
-Later, if you want: pre-made audio clips from a voice service. If a clip exists for a line, he plays it; otherwise he falls back to the system voice.
+A macOS **Italian** system voice reads the English text, which gives a thick accent for free. Better Italian voices can be downloaded in System Settings → Accessibility → Spoken Content → System Voice → Manage Voices.
 
 ### How often
 
@@ -381,15 +390,15 @@ The text line **always** shows. Whether it is also *spoken* is a dial:
 
 - `theme.voice.frequency` — 0 is never, 1 is every time. Default 0.6. The variety and this dial are what keep him funny after the hundredth time.
 - `speak` — the master switch.
-- **Mute** — the gear icon in the menu bar, or right-click the notch. For class and the office.
+- **Mute** — in the menu (section 15). For class and the office.
 
 ---
 
 ## 12. Sounds and touch
 
-**Status:** sounds made and playing in the phone prototype · the map of which sound goes with what is tested · Mac app builds, never run
+**Status:** sounds made, and playing in the phone prototype · the map of which sound goes with what is tested · not checked on its own on a Mac
 
-Eight small sounds, all soft and glassy, none longer than a second. They are generated, not downloaded: the script that makes them is `scripts/make_sounds.py`, so any of them can be reshaped.
+Seven small sounds, all soft and glassy, none longer than a second. They are generated, not downloaded: the script that makes them is `scripts/make_sounds.py`, so any of them can be reshaped.
 
 | Sound | When |
 |---|---|
@@ -398,26 +407,26 @@ Eight small sounds, all soft and glassy, none longer than a second. They are gen
 | save | something goes into the stash, a note or reminder is made, a bookmark moves |
 | pull | he hands something back, or you ask for another |
 | nope | he does not know what you typed |
-| answer | an answer has finished arriving |
+| answer | an answer has arrived |
 | done | the timer ends, or a job is done |
 
 Opening a site or an app makes no sound. The thing appearing is the feedback.
 
-**Touch:** the Mac's trackpad gives a small tap on open, on save, when a string locks and when the timer ends. You only feel it while a finger is resting on the trackpad, and it cannot be previewed on a phone.
+**Touch:** the Mac's trackpad gives a small tap when the notch opens, when something is saved, when he does not know what you typed, when a job is done and when the timer ends. You only feel it while a finger is resting on the trackpad.
 
-Settings, under `feedback` in the config: `sounds` (on or off), `volume` (0 to 1), `haptics` (on or off). Muting the voice does not mute these, and the other way round.
+Settings, under `feedback` in the config (or **Settings → Voice and sound**): `sounds` (on or off), `volume` (0 to 1), `haptics` (on or off). Muting the voice does not mute these, and the other way round.
 
 ---
 
 ## 13. Adding your own things
 
-**Status:** brain tested · settings window in use on Adi's Mac
+**Status:** tested · settings window confirmed in use
 
-**The window (redesigned 9 December 2026).** Dark, in the notch's colours, with pages down the side: **General** (the shortcuts and whether they are listening, his voice on or off, the browser), **Things**, **Music**, **Jobs**, **Voice and sound**, **Ask**, and **Advanced** (hotkeys, the character's files, the menu bar icon, the config file). Settings you change rarely are folded under a grey **›** line on their page. Every change saves itself half a second later (the word *saved* flashes under the name), so there is no Save button. The icon is new too: the notch as a fedora, with two eyes in its shadow (`assets/logo.svg`).
+**The settings window.** Dark, in the notch's colours, with pages down the side: **General** (the shortcuts and whether they are listening, his voice on or off, the browser, talking), **Things**, **Music**, **Jobs**, **Voice and sound**, **Ask**, and **Advanced** (hotkeys, the character's files, the menu bar icon, the config file). Settings you change rarely are folded under a grey **›** line on their page. Every change saves itself half a second later (the word *saved* flashes under the name), so there is no Save button.
 
-Everything he can open is an **entry**. You add entries in the settings window, so you never have to touch a file. Open it with one click on the **gear** (top right of the open notch, or the gear icon in the menu bar), with **⌘,** while the notch is open, or by typing `settings`.
+Open it with one click on the **gear** (top right of the open notch, or the gear icon in the menu bar), with **⌘,** while the notch is open, or by typing `settings`.
 
-An entry has:
+Everything he can open is an **entry**. You add entries in the settings window, so you never have to touch a file. An entry has:
 
 | Field | Meaning | Example |
 |---|---|---|
@@ -431,9 +440,9 @@ An entry has:
 
 **Add the page I'm on** fills in the address from the tab you are looking at. You only type the name. That is how `bleach` becomes "open Bleach on Netflix" in five seconds.
 
-**Apps.** You do not need an entry for an app at all: every app installed on this Mac (in Applications, Utilities, Apple's own apps, and `~/Applications`) opens by typing its name. `prime` finds Prime Video, `calc` finds Calculator. Your own entries always come first, and the things you open most rise to the top. To switch this off, untick **Every app on this Mac opens by name too** in settings.
+**Apps.** You do not need an entry for an app at all: every app installed on this Mac (in Applications, Utilities, Apple's own apps, and `~/Applications`) opens by typing its name. `prime` finds Prime Video, `calc` finds Calculator. Your own entries always come first, and the things you open most rise to the top. To switch this off, turn off **Every app on this Mac opens by name** in Settings → General.
 
-Make an entry for an app when you want a nickname (`wa` for WhatsApp) or to fix which app a name opens. **Add an app** opens the usual file picker on your Applications folder: pick the app and Consigliere fills in everything, icon included. On an existing app entry, **Choose app…** swaps the app. You never need to know a "bundle identifier" again; if one in the config is wrong, Consigliere still finds the app by its name.
+Make an entry for an app when you want a nickname (`wa` for WhatsApp, say) or to fix which app a name opens. **Add an app** opens the usual file picker on your Applications folder: pick the app and Consigliere fills in everything, icon included. On an existing app entry, **Choose app…** swaps the app. You never need to know a "bundle identifier"; if one in the config is wrong, Consigliere still finds the app by its name.
 
 If a new name is exactly the same as one you already have, it warns you.
 
@@ -441,13 +450,13 @@ If a new name is exactly the same as one you already have, it warns you.
 
 ## 14. Look and feel
 
-**Status:** chosen 25 September 2026 · builds · the phone prototype still shows the older Aurora look
+**Status:** confirmed in daily use · the phone prototype still shows an older look (Aurora)
 
-The look is **Nocturne, liner notes**: the back of a CD booklet, at night. It was drawn from Adi's own desktop (the dark blue Deftones wallpaper with its beam of light), then stripped of anything cute.
+The look is **Nocturne, liner notes**: the back of a CD booklet, at night.
 
 - **The notch** stays black like the hardware. Along its bottom edge runs one thin line of steel-blue light, and a little film grain sits on its surface. A faint cold light surrounds it while it is open.
 - **Type.** What matters is in thin Helvetica Neue, large, lowercase. Everything else (hints, where a thing opens, the time left) is in small monospaced type, IBM Plex Mono, which ships inside the app.
-- **Lists** read like a track list: `01 youtube ········ brave / personal`. The highlighted row gets a hairline of steel on its left edge, not a filled box. Rows are separated by hairlines.
+- **Lists** read like a track list: `01 youtube ········ search`. The highlighted row gets a hairline of steel on its left edge, not a filled box. Rows are separated by hairlines.
 - **His line** appears quietly after a dash, lowercase, in steel: `— it's done. don't ask how.`
 - **The timer** is a big thin countdown over a thin steel bar.
 - **Buttons** are outlines with a small monospaced label. There are no coloured fills anywhere.
@@ -457,15 +466,15 @@ What you can change without touching code, under `theme.look` in the config:
 
 | Key | Default | What it does |
 |---|---|---|
-| `accent` | `#A9BBD6` (steel) | the one accent colour: the row marker, his line, the needle, the rim of light |
+| `accent` | `#A9BBD6` (steel) | the one accent colour: the row marker, his line, the rim of light |
 | `glowColors` | `#7890C8`, `#16233C`, `#0B1222` | the faint light around the open notch, inner to outer |
 | `glowStrength` | `0.35` | 0 turns that light off |
 | `grain` | `0.06` | how visible the film grain is; 0 turns it off |
 | `textSize`, `caretBlinkMs` | `19`, `600` | base text size; cursor pulse |
 
-The motion (`theme.motion.stiffness` and `damping`) is unchanged: the same spring as before.
+The motion is set by `theme.motion.stiffness` and `damping` (section 16).
 
-A config written before this look (it has no `accent`) moves to it automatically the first time the new version starts. Text size and motion are kept.
+A config from before this look (it has no `accent`) moves to it automatically when Consigliere starts. Text size and motion are kept.
 
 On a screen with no notch (an external monitor, or while the screen is flipped), it appears as a small floating pill at the top centre. The settings window stays a normal Mac window.
 
@@ -473,21 +482,22 @@ On a screen with no notch (an external monitor, or while the screen is flipped),
 
 ## 15. Hotkeys
 
-**Status:** written into the app · never run · you may well change them on the Mac
+**Status:** tap shortcuts confirmed in daily use · the older hotkeys not checked one by one
 
-**Tap shortcuts (since 10 Nov 2026).** Nothing to type out, so nothing to get wrong:
+**Tap shortcuts.** Nothing to type out, so nothing to get wrong:
 
 | Do this | It does |
 |---|---|
-| tap **Command** twice, quickly | opens the box (again to close it). It was Option until 6 December 2026, but the Claude app uses that. |
+| tap **Command** twice, quickly | opens the box (again to close it) |
+| tap **Shift** twice, quickly | opens the music player (section 23) |
 | tap **Control** twice, quickly | saves the page in front to the stash |
 | hold the **right Option** key | talk; let go to run it |
 
-**They need the Accessibility permission** (System Settings → Privacy & Security → Accessibility → Consigliere). Without it macOS hides the other keys you press, so ⌘C then ⌘V would look like tapping Command twice. Since 6 Dec 2026 the taps simply stay off until it is allowed; Settings → Hotkeys says so and has an **Allow…** button. (Before that, copy-paste kept opening the notch.) Since 9 Dec 2026 they start working the moment you allow it, with no restart: before, macOS had already handed Consigliere deaf listeners at launch, so the taps did nothing until it was restarted. `cat ~/.consigliere/keys.log` shows whether it is listening and each double tap it noticed (which modifier, never other keys).
+**They need the Accessibility permission** (System Settings → Privacy & Security → Accessibility → Consigliere). Without it macOS hides the other keys you press, so ⌘C then ⌘V would look like tapping Command twice. So the taps stay off until it is allowed; **Settings → General → Shortcuts** says so and has an **Allow…** button. They start working the moment you allow it, with no restart. `cat ~/.consigliere/keys.log` shows whether it is listening and each double tap it noticed (which modifier, never other keys).
 
-A tap is the key pressed alone and let go. Using Command, Option or Control normally (⌘C, ⌥E for an accent, ⌃C, ⌘-click) never counts, because another key was pressed. Switch them off with **Tap shortcuts** in settings, or `hotkeys.gestures: false`.
+A tap is the key pressed alone and let go. Using Command, Option, Control or Shift normally (⌘C, ⌥E for an accent, ⌃C, ⌘-click) never counts, because another key was pressed. Switch them off with **Tap shortcuts** in Settings → General, or `hotkeys.gestures: false`.
 
-**The older hotkeys still work beside them**, and are now set by pressing them: in **settings → Advanced → Hotkeys**, click one and press the keys you want. Before this they were typed as text like `ctrl+opt+s`, and one typo silently switched that hotkey off.
+**The older hotkeys work beside them.** Set them in **Settings → Advanced → Hotkeys**: click one and press the keys you want. They take effect half a second later.
 
 | Hotkey | Does | Default | Config key |
 |---|---|---|---|
@@ -496,13 +506,11 @@ A tap is the key pressed alone and let go. Using Command, Option or Control norm
 | Save | saves the front browser page to the stash | `ctrl+opt+s` (⌃⌥S) | `hotkeys.save` |
 | Mark my place | moves a living bookmark to the page in front | `ctrl+opt+m` (⌃⌥M) | `hotkeys.mark` |
 
-Write them as modifiers joined by `+`, ending in a normal key: `cmd`, `opt`, `ctrl`, `shift`, then a letter, a digit, `space`, `return` and so on. **A modifier on its own cannot be a hotkey on a Mac** (so "just the right Option key" is not possible); there must be a normal key at the end.
-
-Change them by typing `settings` in the notch → **Advanced**. They take effect half a second after you set them; there is no Save button any more.
+In the config file they are written as modifiers joined by `+`, ending in a normal key: `cmd`, `opt`, `ctrl`, `shift`, then a letter, a digit, `space`, `return` and so on. **A modifier on its own cannot be a hotkey on a Mac** (that is what the tap shortcuts are for); there must be a normal key at the end.
 
 Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the highlight, **Escape** closes, and so does a click anywhere else.
 
-**The menu: Settings, Mute him, Cancel the timer (when one is running), Quit.** **Right-click his head in the menu bar**, click the **gear icon in the menu bar** if it is switched on (Adi switched it off on 6 Dec 2026), or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while the timer shows beside it, because the notch's own window catches the click first; the menu bar icon has no such problem. Hide the icon in settings → *Advanced* (*Icon in the menu bar*), or `menuBarIcon: false` in the config.
+**The menu: Music, Settings, Mute him, Cancel the timer (when Consigliere's own timer is running), Quit.** Right-click his head in the menu bar, click the **gear icon in the menu bar**, or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while something shows beside it, because the notch's own window catches the click first; the menu bar has no such problem. Hide the gear icon in **Settings → Advanced → Icon in the menu bar**, or `menuBarIcon: false` in the config; his head stays.
 
 **The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
 
@@ -510,20 +518,21 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 
 ## 16. The config file, key by key
 
-`~/.consigliere/config.json`. It is created with sensible defaults the first time the app runs. **Every key is optional**: leave one out and the default is used. If you make a typo that breaks the file, the app uses defaults for that run and **leaves your file alone**, so a mistake never wipes your settings.
+`~/.consigliere/config.json`. It is created with sensible defaults the first time the app runs, and the settings window edits the same file. **Every key is optional**: leave one out and the default is used. If you make a typo that breaks the file, the app uses defaults for that run and **leaves your file alone**, so a mistake never wipes your settings.
 
 ```json
 {
-  "hotkeys": { "open": "opt+space", "talk": "ctrl+opt+space", "save": "ctrl+opt+s", "mark": "ctrl+opt+m" },
-  "browser": "com.officecommun.search",
+  "configVersion": 1,
+  "hotkeys": { "open": "opt+space", "talk": "ctrl+opt+space", "save": "ctrl+opt+s", "mark": "ctrl+opt+m", "gestures": true },
+  "browser": "",
   "brave": {
     "binaryPath": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
     "personalProfileDir": "Default",
     "workProfileDir": "Profile 1"
   },
   "speak": true,
-  "speechLocale": "en-IN",
-  "gnani": { "on": false, "model": "prisma-v3.0", "language": "en-IN", "timeoutSeconds": 3 },
+  "speechLocale": "",
+  "gnani": { "on": false, "model": "prisma-v3.0", "language": "", "timeoutSeconds": 3 },
   "theme": {
     "motion": { "stiffness": 260, "damping": 24 },
     "look":   { "palette": "nocturne", "accent": "#A9BBD6", "glowColors": ["#7890C8", "#16233C", "#0B1222"], "glowStrength": 0.35, "grain": 0.06, "textSize": 19, "caretBlinkMs": 600 },
@@ -532,21 +541,23 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   "ask":   { "model": "gemma4:31b", "effort": "", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
   "feedback": { "sounds": true, "volume": 0.5, "haptics": true },
   "includeInstalledApps": true,
-  "jobs": { "dayStart": "09:00", "bedtime": "00:30", "cooldownMinutes": 45, "laterMinutes": 30, "maxLevel": 3, "roamMinutes": 3, "openListAt": "10:00", "bindings": {} },
+  "jobs": { "dayStart": "09:00", "bedtime": "00:30", "cooldownMinutes": 45, "laterMinutes": 30, "maxLevel": 3, "roamMinutes": 3, "openListAt": "", "bindings": {}, "groups": [], "smart": false },
   "character": { "folder": "~/.consigliere/character", "size": 64, "roam": false, "facesLeft": false },
-  "music": { "player": "spotify" },
+  "music": { "player": "spotify", "look": "panel", "showBesideNotch": true, "lyrics": true, "startSpotifyHidden": true },
+  "menuBarIcon": true,
   "catalog": [ ]
 }
 ```
 
 | Key | Meaning |
 |---|---|
-| `hotkeys.*` | see section 15 |
-| `browser` | the bundle identifier of the browser web pages open in. `com.officecommun.search` (Search, the default) or `com.brave.Browser`. |
+| `hotkeys.*` | see section 15. `gestures` switches the tap shortcuts on or off. |
+| `configVersion` | which set of defaults the file was written against. Leave it alone: Consigliere uses it to keep an older config's settings when a default changes (`docs/CONFIG_MIGRATION.md`). |
+| `browser` | the bundle identifier of the browser web pages open in. Empty (the default) means your Mac's default browser. `com.officecommun.search` is Search, `com.brave.Browser` is Brave. |
 | `brave.binaryPath` | only used while `browser` is Brave. Where Brave lives. Only change it if you installed Brave somewhere unusual. |
-| `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles. Found on day one. |
+| `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles (`DAY_ONE.md` shows how to find them) |
 | `speak` | master switch for the voice |
-| `speechLocale` | the accent the Mac should expect when you talk to it. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. |
+| `speechLocale` | the accent the Mac should expect when you talk to it. Empty (the default) means your Mac's own language and region. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. |
 | `gnani.*` | hearing you with Gnani: on or off, the model (`prisma-v3.0` or `prisma-v2.5`), the language, and how many seconds to wait (section 3). The key is in the Keychain, not here. |
 | `theme.motion.stiffness` | how hard the notch snaps open. Higher is snappier. |
 | `theme.motion.damping` | how quickly it settles. Lower is bouncier. |
@@ -561,9 +572,10 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `ask.*` | see section 10 |
 | `feedback.*` | see section 12 |
 | `includeInstalledApps` | every installed app opens by name without an entry (section 13) |
-| `jobs.*` | when he comes out about jobs, and what words open what (section 20) |
+| `jobs.*` | the jobs list: when it opens, its folders, smart jobs, what words open what, and when he may come out (section 20) |
 | `character.*` | where his pictures are, how big he is, whether he may fly out (section 21) |
-| `music.player` | `spotify` or `music` (Apple Music) (section 23) |
+| `music.*` | `player` is `spotify` or `music` (Apple Music); the rest is the player in the notch (section 23) |
+| `menuBarIcon` | the gear icon in the menu bar (section 15) |
 | `catalog` | your entries (section 13). One entry looks like this: |
 
 ```json
@@ -571,7 +583,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   "target": "https://…", "profile": "personal", "living": true }
 ```
 
-`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.valvesoftware.steam`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `timer`, `note`, `reminder`, `flip` (section 9½), `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `playpause`, `next`, `louder`, `quieter` and `volume`.
+`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.apple.Safari`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `timer`, `note`, `reminder`, `flip` (section 9), `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `ipod`, `playpause`, `next`, `louder`, `quieter`, `volume`, `pet` and `home`.
 
 ---
 
@@ -585,67 +597,64 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `~/.consigliere/captures.json` | the last 50 notes and reminders made from the notch, for the glance |
 | `~/.consigliere/jobs.json` | today's jobs: what is done, skipped, still owed, and when he last came out |
 | `~/.consigliere/character/` | your own pictures for the character, if you have any (section 21) |
+| `~/.consigliere/images/` | images you dropped on the notch |
+| `~/.consigliere/spotify-library.json` | your Spotify library, for the player (section 23) |
+| `~/.consigliere/lyrics/` | the words of songs already looked up (section 23) |
+| `~/.consigliere/*.log` | step-by-step logs for when something goes wrong: `notch.log`, `music.log`, `flip.log`, `keys.log`, `gnani.log` |
 | iCloud Drive `/Consigliere/stash.json` | the stash. If iCloud Drive is off, it lives in `~/.consigliere/` instead. |
 | iCloud Drive `/Shortcuts/Consigliere/` | the three small text files the iPhone shortcuts and the Mac pass back and forth (`docs/IPHONE.md`) |
 
 All plain text. You can open, read and back up any of them. If the stash file is ever damaged (a half-finished sync, say), the app moves it aside under a new name and starts a fresh one. **It never deletes it.**
 
+Keys (Ollama, Gnani, Spotify) are kept in the Mac's Keychain, never in these files.
+
 ---
 
 ## 18. When something goes wrong
 
-This section will grow once the app has actually run. What can already be predicted:
-
 | Problem | Likely cause | Fix |
 |---|---|---|
-| A site opens in Brave, not Search | `browser` in the config says Brave | Settings → General → Open web pages in → Search |
-| A site opens in the wrong Brave profile (Brave only) | the profile folder names in the config are wrong | find the real names (DAY_ONE.md) and set `brave.personalProfileDir` / `workProfileDir` |
+| A site opens in the wrong browser | `browser` in the config names another browser, or none (your Mac's default) | Settings → General → Open web pages in |
+| A site opens in the wrong Brave profile (Brave only) | the profile folder names in the config are wrong | find the real names (`DAY_ONE.md`) and set `brave.personalProfileDir` / `workProfileDir` |
 | Hold-to-talk does nothing | microphone or speech permission was refused | System Settings → Privacy & Security → Microphone, and Speech Recognition |
-| Music in Bluetooth headphones turns muffled while Consigliere listens | it is using the headphone microphone (it should pick the MacBook's) | see BLIND_SPOTS B17a; meanwhile set System Settings → Sound → Input to MacBook Pro Microphone |
-| Save hotkey does nothing | macOS blocked Consigliere from asking the browser for its tab | System Settings → Privacy & Security → Automation → allow Consigliere to control Search (or Brave) |
+| Music in Bluetooth headphones turns muffled while Consigliere listens | it is using the headphone microphone (it should pick the MacBook's) | see `BLIND_SPOTS.md` B17a; meanwhile set System Settings → Sound → Input to the MacBook's microphone |
+| The tap shortcuts do nothing | Accessibility is not allowed | Settings → General → Shortcuts → Allow…, then `cat ~/.consigliere/keys.log` |
+| Save hotkey does nothing | macOS blocked Consigliere from asking the browser for its tab | System Settings → Privacy & Security → Automation → allow Consigliere to control your browser |
+| `timer 10` shows the time beside the notch instead of in the menu bar | the Clock shortcuts are missing or misnamed | make them (section 7); names must match exactly |
 | The voice is not Italian | no Italian voice installed | System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → Italian |
 | Settings seem ignored after you edited the file | a typo broke the file, so defaults are in use | fix the typo. Your file was not touched. |
+| His head is missing from the menu bar | the menu bar is full, so macOS hid him | ⌘-drag other icons out, or quit some; `cat ~/.consigliere/notch.log` shows what he decided |
 
 ---
 
-## 19. What is built and what is not
+## 19. What is confirmed and what is not
 
-| Piece | State |
+| | |
 |---|---|
-| Matcher, stash, line picker, timer, living bookmarks, iPhone sync, reading reminders, asking | **Built and tested in JavaScript** (36 tests) |
-| The same, in Swift | **Compiles and passes all 41 tests on GitHub's cloud Mac** |
-| Phone prototype (notch feel, typing, stash, voice preview) | **Working** |
-| Cloud-Mac build and test workflow | **Running on every push.** First run all green. |
-| The Mac app: notch, hotkeys, opening things, drag to save, voice, sounds, settings window, timer, notes and reminders, hold-to-talk, Ask | **Runs on Adi's MacBook** (first launch 25 September 2026). Built and tested on every push by GitHub's cloud Mac. |
-| Ask | **Brain built and tested; works in the phone prototype.** On the Mac it answers all at once rather than word by word. |
-| Full line bank | **243 lines written**, in `defaults/lines.json`. Edit freely. |
-| Saving from the iPhone, and Bored on the iPhone | **Mac-side logic built and tested.** The two shortcuts are written up step by step in `docs/IPHONE.md` and have not been built on a real phone yet. |
-| The look (first) | Aurora, in the phone prototype. Replaced on the Mac by Nocturne. |
-| Interface sounds | **Made** (eight WAV files, generated by a script). Playing in the phone prototype. |
-| Round two (25 Sep 2026) | Timer screen with Stop and more time · glance at notes and reminders · every installed app opens by name · app picker in settings · flipping the screen · three-slide tutorial · one-command updates (`scripts/install.sh`). All build; not yet tried on the Mac. |
-| The look | **Nocturne, liner notes**, chosen and built (section 14). |
-| Version 2 (11 Oct 2026) | Jobs with starters, the character who flies out, the diary, music by name (sections 20 to 23). Brain built and tested in JavaScript and Swift; the app builds. **Not yet run.** |
+| **Confirmed in daily use** | opening sites, apps and folders by name; the notch and the Nocturne look; the settings window and your own entries; the timer; flipping the screen, including with an HDMI screen; music by name on Spotify; jobs; the character, his head in the menu bar, and `pet`; the install script |
+| **Built and tested, not yet confirmed on a Mac** | hold-to-talk, with or without Gnani; Ask; notes, reminders and the diary; the stash; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music; opening pages in Search; smart jobs against the real Ollama service; lyrics |
+| **Not built** | calendar dates like "25 September" in reminders; live web search in Ask; a Mac App Store version (it uses a private framework and is not sandboxed) |
 
-Ideas that are parked, not planned: a calculator in the box (so sums never go to the AI), Look (drag a box on the screen and ask about it), finding saved things by meaning, a hook so your own scripts can make him announce things, cheat codes, a metronome, screenshots into the stash, running your own Shortcuts by name, a live football score in the notch, silent "idle" cards (a chord shape, a line of Python) in the closed notch.
+The automated tests: 81 in JavaScript (`node --test reference-js/*.test.js`) and 94 in Swift (`swift test`), run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
 
 ---
 
 ## 20. Jobs
 
-**Status:** brain tested (reading jobs, what opens each one, when he comes out, carrying jobs over) · in daily use on Adi's Mac since 12 Oct 2026
+**Status:** tested (reading jobs, what opens each one, when he comes out, carrying jobs over, folders, what smart jobs send and how replies are checked) · confirmed in daily use · scrolling past five jobs not yet confirmed · smart jobs not yet run against the real service
 
 The day's to-do list, the family-business way: they are **jobs**. The thing that makes this one different from a diary is that every job knows **what to open**. You never have to go and find the book or the course: **start** opens it.
 
-**Type `jobs`** and the checklist opens in the notch:
+**Type `jobs`** (or click his head in the menu bar) and the checklist opens in the notch:
 
-- **Add** by typing in the line at the bottom and pressing Enter. Commas add several at once (`read 30 min, gym, duolingo by 10pm`). The line stays ready for more.
+- **Add** by typing in the line at the bottom and pressing Enter. Commas add several at once (`read 30 min, gym, call mom by 10pm`). The line stays ready for more.
 - **Tick** a box and the job is done, with a small pixel explosion and a sound. Tick it again if you did it by mistake.
-- **start** (on jobs that know what to open) opens it and starts the timer for the job's length.
+- **start** (on jobs that know what to open) opens it and starts a timer for the job's length.
 - Click **⋯** at the end of a job (or right-click it) to delete it, mark it done or move it.
-- **More than five jobs?** The list shows five at a time and scrolls (trackpad or mouse wheel) for the rest; the add line always stays in view. A job you add scrolls into view. (Added 15 Nov 2026, not yet confirmed on Adi's Mac.)
+- **More than five jobs?** The list shows five at a time and scrolls (trackpad or mouse wheel) for the rest; the add line always stays in view. A job you add scrolls into view.
 - **Escape**, or a click anywhere else, closes the list.
 
-**Every day from 10:00** the list opens by itself, the first time you are at the Mac after that (not while a Focus mode with his filter is on, and not after `quiet`), so the day starts with a look at what is on the books. It opens without taking the keyboard, so nothing you are typing lands in it; click the line at the bottom to add. Untouched, it closes after a minute. Change the time with `jobs.openListAt` (empty: never).
+**The list can open by itself once a day.** It is off until you set a time in **Settings → Jobs → The list opens by itself at** (`jobs.openListAt`, for example `10:00`; empty, the default, means never). Then, every day, the list opens the first time you are at the Mac after that time (not while a Focus mode with his filter is on, and not after `quiet`), so the day starts with a look at what is on the books. It opens without taking the keyboard, so nothing you are typing lands in it; click the line at the bottom to add. Untouched, it closes after a minute.
 
 Shortcuts from the box, if you prefer them:
 
@@ -657,47 +666,57 @@ Shortcuts from the box, if you prefer them:
 
 - **Commas** separate jobs. "and" does not, so `call mom and dad` is one job.
 - **How long**: `30 min`, `for an hour`, `half an hour`, `1.5h`. Starting the job starts a timer that long; when it ends he asks *done?*
-- **When**: `by 10pm`, `at 6`, `in 20 minutes`: the same times reminders understand (section 9).
+- **When**: `by 10pm`, `at 6`, `in 20 minutes`: the same times reminders understand (section 8).
 - Saying the same job again (`read 45 min`) updates it instead of adding a second one.
 
-**What starts a job.** He looks for one of your things in the job's words: `read` opens Books, `duolingo` opens Duolingo, `finish the swift course` opens your entry called `swift course` (make it a living bookmark, section 6, and it opens where you stopped). If nothing fits, **start it** opens the box and asks *what opens "practice guitar"?*: whatever you open next becomes that job's starter, and the first word is remembered (`practice` → that thing) for every later job. These learned words live under `jobs.bindings` in the config.
+**What starts a job.** He looks for one of your things in the job's words: `read` opens Books, `gmail` opens Gmail, `finish the swift course` opens your entry called `swift course` (make it a living bookmark, section 6, and it opens where you stopped). If nothing fits, **start it** opens the box and asks *what opens "practice guitar"?*: whatever you open next becomes that job's starter, and the first word is remembered (`practice` → that thing) for every later job. These learned words live under `jobs.bindings` in the config.
 
-**Folders.** The list is sorted into folders, `work` and `general` to start with. Name your own in settings → *Jobs and music* → *Folders* (commas between them), or under `jobs.groups` in the config. No code needed. Leave it empty for one plain list.
+**Folders.** The list starts as one plain list. To sort it into folders, name them in **Settings → Jobs → Folders** (commas between them, for example `work, general`), or under `jobs.groups` in the config. No code needed. Empty them again for one plain list. The examples below assume folders called `work` and `general`.
 
 - Click a folder's header to fold or unfold it. Folded folders stay folded the next time the list opens. A folded folder with something due shows a small square and *1 due*, so nothing hides.
 - Type `work: email the landlord` to put a job straight into *work*. Only a folder that exists counts, so `call at 6:30` stays as it is.
 - **⋯** (or right-click) → **Move to** changes a job's folder.
 - Jobs in no folder sit under **other** at the bottom.
 
-**Smart jobs (Ollama).** When the plain rules cannot tell what opens a new job, or which folder it belongs in, he asks Ollama's cloud (Claude until 24 November 2026): `email the landlord` gets Gmail and *work*, `practice guitar` gets *general* and nothing to open. The job appears at once; the answer fills in about a second later, and only fills what is still empty. Anything you typed or picked yourself always wins. The model can only pick names that exist, so it can never invent an app. Ollama's cloud models cannot be held to an exact reply format the way Claude could, so the shape is asked for in words, and a reply wrapped in a sentence or a code fence is still read.
+**Smart jobs (off until you switch them on).** When the plain rules cannot tell what opens a new job, or which folder it belongs in, he asks Ollama's cloud: `email the landlord` gets Gmail and *work*, `practice guitar` gets *general* and nothing to open. The job appears at once; the answer fills in about a second later, and only fills what is still empty. Anything you typed or picked yourself always wins. The model can only pick names that exist, so it can never invent an app. A reply wrapped in a sentence or a code fence is still read.
 
-- It needs the Ollama API key (settings → *Ask*). Without one, everything works as before.
-- What is sent: the new job's title, the *names* of your apps and saved things, and your folder names. Never addresses, notes or anything else. Jobs the plain rules already placed (`read` → Books) are never sent.
+- Switch it on in **Settings → Jobs → Ollama sorts new jobs**, or `jobs.smart: true`. It also needs the Ollama API key (Settings → Ask). Without both, nothing is sent and everything works as before.
+- What is sent: the new job's title, the *names* of your apps and entries, and your folder names. Never addresses, notes or anything else. Jobs the plain rules already placed (`read` → Books) are never sent. Details in [`PRIVACY.md`](../PRIVACY.md).
 - It uses the same Ollama key and the same free allowance as Ask.
-- Turn it off in settings (*Ollama picks what opens a new job*), or `jobs.smart: false`.
+- Switch it off the same way, or `jobs.smart: false`.
 
-**Status (added 15 Nov 2026):** brain tested (folders, what is sent, how replies are checked) · Mac app builds · not yet confirmed on Adi's Mac, and never yet run against the real API.
-
-**Owed.** A job you did not finish moves to tomorrow, owed one more day. Nothing is lost, and nothing counts a streak; it just says *owed 3 days*, and he lets you know about it.
+**Owed.** A job you did not finish moves to tomorrow, owed one more day. Nothing is lost, and nothing counts a streak; it just says *owed 3 days*.
 
 **The day** runs from 04:00 to 04:00, so a job typed at one in the morning belongs to the evening before.
 
+---
+
 ## 21. The character
 
-**Status:** in use on Adi's Mac since 12 Oct 2026 (`pet`, the head beside the notch, a custom GIF) · head beside the notch confirmed again 4 Nov 2026, after the fly-out-setting fix · the timing of when he comes out is brain tested
+**Status:** confirmed in daily use (`pet`, his head in the menu bar, your own GIF) · the timing of when he may come out is tested · the Focus filter not yet confirmed
 
-**His head in the menu bar.** His head is always in the menu bar, as an icon of its own among your other menu bar apps (since 14 Dec 2026; before that he showed only while a job was active). If there is any job not ticked off and not skipped, he moves: about 4 seconds of his idle animation, then still, again about once a minute (moving all the time kept the Mac busy: 14 Dec 2026). With no such job he sits still, and clicking him opens the list ready for you to type a new job in the **add a job** field. He takes his own slot, so he never covers another app's icon (until 6 Dec 2026 he sat in a black wing beside the notch, which floated over the icons underneath). **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. In the menu bar he faces the other way from the notch. Click him for the jobs list; right-click him for Settings, Mute and Quit. A job you started, put off with **later**, or that has a time later today still counts. He changes the moment a job is added, ticked or skipped, and is checked again every 30 seconds. (Before 10 Nov 2026 he could vanish after a sleep or a screen change and stay gone.)
+A small pixel character lives in the notch. He sits beside his lines when the notch opens, and his head sits in the menu bar.
 
-He lives in the notch: he sits beside his lines when the notch opens. **He does not come out about jobs** (Adi turned that off on 13 October 2026: it was annoying). A waiting job shows his head in the menu bar, always, whatever the fly-out switch says (since 29 October 2026; before that a stray fly-out setting could hide the head completely). Click the head for the list. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided. If `character.roam` is switched back on, he also flies out silently when a job is due, and a click opens a card with **start it · later · skip today**; while he is out, the head is not shown.
+**His head in the menu bar.** His head is always in the menu bar, as an icon of its own among your other menu bar apps. It takes its own slot, so it never covers another app's icon.
+
+- **With an active job** (not ticked off and not skipped; one you started, put off with **later**, or that has a time later today still counts), he moves: about 4 seconds of his idle animation, then still, again about once a minute.
+- **With no active job** he sits still.
+- **Click him** for the jobs list. With nothing active, the list opens with the **add a job** line ready to type in.
+- **Right-click him** for the menu (section 15).
+- **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. In the menu bar he faces the other way from the notch.
+
+He changes the moment a job is added, ticked or skipped, and is checked again every 30 seconds. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided.
+
+**He does not come out about jobs.** A waiting job shows his moving head in the menu bar, and that is all. Only if you switch on **Settings → Jobs → He may fly out of the notch** (`character.roam`) does he also fly out silently when a job is due; a click then opens a card with **start it · later · skip today**, and while he is out the head is not shown. With that switch on:
 
 - **He gets bolder when ignored.** If nobody clicks him for three minutes he flies home, and next time he comes out bolder: first he bobs under the notch, then drifts along the top, then wanders the upper third bigger, then loops round the middle of the screen twice the size. Any click resets him.
 - **He never speaks first.** The voice only comes once you click.
 - **He leaves you alone** before `jobs.dayStart` (09:00), when nobody has touched the Mac for five minutes, for 45 minutes after each visit (10 for jobs with a time), during `quiet`, and in Focus modes you choose:
-  **System Settings → Focus → (say, Study) → Focus filters → Add filter → Consigliere → switch on "Stay in the notch".** In those Focus modes only his head shows, in the menu bar; click it for the list.
+  **System Settings → Focus → (say, Study) → Focus filters → Add filter → Consigliere → switch on "Stay in the notch".** In those Focus modes only his head shows, in the menu bar.
 - **Bedtime.** After `jobs.bedtime` (00:30) he comes out about one job only: bed. **going** closes the books (section 22) and he stops; **10 more** gives you ten minutes.
 - **Mouse clicks go through.** He is in a window exactly his size, so a click anywhere else lands on whatever is underneath.
 
-**Playing with him.** Type `pet` (or `dragonite`, `come here`, or click him at the top of the jobs list) and he flies out of the notch to wander around the screen. Then:
+**Playing with him.** Type `pet` (or `come here`, `here boy`, `buddy`, or click him at the top of the jobs list) and he flies out of the notch to wander around the screen. Then:
 
 | You | He |
 |---|---|
@@ -708,41 +727,61 @@ He lives in the notch: he sits beside his lines when the notch opens. **He does 
 | right-click → **Fetch**, then click anywhere | flies to where you clicked (the click also lands on whatever is there) |
 | right-click → **Go home**, or type `go home` (`go back`, `go away`, `back off`, `scram`, `bye`) | says goodbye and flies back into the notch |
 
-He never lingers: left alone for 12 seconds he flies home by himself, and after 45 seconds out he goes home whatever he is doing. Typing `pet` while he is out brings him over to the cursor. `go home` works when he is out about a job too: it means "not now", like closing his card, and does not count as ignoring him. He talks only right after something you did to him. You can drag and pet him when he is out about a job too; a click then opens the job card as usual.
+He never lingers: left alone for 12 seconds he flies home by himself, and after 45 seconds out he goes home whatever he is doing. Typing `pet` while he is out brings him over to the cursor. He talks only right after something you did to him. If he is out about a job, `go home` means "not now", like closing his card, and does not count as ignoring him; you can drag and pet him then too, and a click opens the job card as usual.
 
-**Your own character.** Put pictures in `~/.consigliere/character/`: an **animated GIF** called `idle.gif` (plus `fly.gif` if flying should look different), or numbered PNGs `idle_0.png`, `idle_1.png`… and `fly_0.png`…. Any one GIF, or any PNGs, in the folder also work. A GIF plays at its own speed. Most game sprites face left: tick **The pictures face left** in settings (`character.facesLeft`) so he turns the right way when he flies. Pixel art stays sharp. Press **Save** in settings (or restart) to load them.
+### Your own character
 
-On Adi's Mac the folder holds **Gengar in a mafia fedora**: Gengar's animated sprite from Pokémon Black and White (Pokémon Showdown's sprite collection, `play.pokemonshowdown.com/sprites/gen5ani/gengar.gif`), with a pixel fedora put on every frame by `scripts/hat.py`:
+Without any pictures of your own he is the little orange dragon that ships with the app. To use your own character, put your own sprite frames in `~/.consigliere/character/` (or the folder set in **Settings → Advanced → Character**, `character.folder`). Use art you made, or art you have the right to use. It stays on your Mac and never goes into the repo.
+
+What the folder can hold, first match wins:
+
+- **An animated GIF** called `idle.gif`, plus `fly.gif` if flying should look different. Any one GIF in the folder also works. A GIF plays at its own speed.
+- **Numbered PNGs**: `idle_0.png`, `idle_1.png`, … and, if you like, `fly_0.png`, `fly_1.png`, …. They play at about two frames a second sitting and seven flying.
+- Any other PNGs in the folder are used as the sitting frames.
+
+What makes them look right:
+
+- **A transparent background.** He is drawn in a window exactly his size, over whatever is on screen.
+- **Small, square-ish pixel art.** He is shown `character.size` points tall (64 by default; **Settings → Advanced → Size in points**) and scaled without smoothing, so pixel art stays sharp.
+- **Which way he faces.** The app assumes the pictures face right. If yours face left, switch on **The pictures face left** (`character.facesLeft`) so he turns the right way when he flies.
+
+The pictures are loaded when Consigliere starts, and again when you change a character setting.
+
+**A fedora for any GIF.** `scripts/hat.py` puts a pixel mafia fedora on every frame of an animated GIF, following the top of the head as it moves (it needs Pillow: `pip3 install pillow`):
 
 ```
-python3 scripts/hat.py gengar.gif ~/.consigliere/character/idle.gif
+python3 scripts/hat.py your-character.gif ~/.consigliere/character/idle.gif
 ```
 
-The script finds the top of his head in each frame, so the hat follows him as he moves; it works on other characters too (tweak `SINK` if it sits too high or low). Dragonite, the one before, is kept in `~/.consigliere/characters-retired/`. Without a folder he is the little orange dragon that ships with the app. Art that belongs to someone else (a Dragonite) stays in that folder and never goes into the repo.
+If the hat sits too high or too low, change `SINK` in the script; `NUDGE_X` moves it sideways.
 
-Settings: **settings → Jobs and music**, or `character.size`, `character.roam` (off, the default: he never leaves the notch for a job; a waiting job only shows his head), `jobs.maxLevel` (0 to 3: how bold he may get), `jobs.roamMinutes`.
+Settings: **Settings → Jobs** (the folded timing section, and **He may fly out of the notch**), **Settings → Advanced → Character**, or `character.size`, `character.roam` (off by default), `jobs.maxLevel` (0 to 3: how bold he may get), `jobs.roamMinutes`.
+
+---
 
 ## 22. The diary
 
-**Status:** Mac app builds, never run
+**Status:** not yet confirmed on a Mac
 
 - `diary long day, good one` adds a line, with the time, to **one Apple Notes note per day** ("Consigliere diary · 11 Oct 2026").
 - `diary` on its own opens today's.
 - When you tell him **going** at bedtime, the day's jobs (done, skipped, still owed) are written into the same note. That is the whole record: no charts.
 
+---
+
 ## 23. Music
 
-**Status:** `play …` works on Adi's Mac with Spotify (11 Oct 2026) · the player in the notch (9 Dec 2026) tested on his Mac with his account: his playlists, covers and songs show, and a song pressed started playing in 0.02 s; not yet used by him day to day · the click-wheel look seen on screen, not yet used · Apple Music not yet tried · lyrics (11 Dec 2026): the reading and choosing are tested and LRCLIB's answers checked by hand; the build compiles, not yet seen on his Mac
+**Status:** `play …` on Spotify confirmed in daily use · the player in the notch confirmed working with a real account (playlists, covers, songs, a song starting in 0.02 s), not yet in daily use · the click-wheel look seen on screen, not yet used · Apple Music not yet confirmed · lyrics tested (reading and choosing) and LRCLIB's answers checked by hand, not yet confirmed in the app
 
 ### The player in the notch
 
-Your Spotify, inside the notch, without ever opening Spotify. Spotify itself runs hidden in the background. (It replaced the floating iPod of 6 December, which was too big, would not close, and whose wheel did not work.)
+Your Spotify, inside the notch, without ever opening Spotify. Spotify itself runs hidden in the background.
 
-**Open it:** type `music` (or `ipod`) in the box · tap **Shift twice** · right-click Gengar → **Music** · while music plays, click the little cover beside the notch. **Esc**, a click anywhere else, or the same again closes it; the music carries on.
+**Open it:** type `music` in the box · tap **Shift twice** · right-click his head in the menu bar → **Music** · while music plays, click the little cover beside the notch. **Esc**, a click anywhere else, or the same again closes it; the music carries on.
 
-It has two looks; **settings → Music → "music" and ⇧ ⇧ open** chooses which one opens:
+It has two looks; **Settings → Music → "music" and ⇧ ⇧ open** chooses which one opens:
 
-**The player** (the usual one; made narrow on 9 December 2026). It opens on **what is playing and nothing else**, straight under the notch: the cover, the song, ♥, a progress bar you can click to jump, and ⏮ ▶︎ ⏭. Under the buttons, one row of six: **Recent, Playlists, Liked, Albums, Artists, Search**. Pressing one turns the same panel into that list; the row at the top (‹, the little cover, the song) takes you back. The cover is as large as the screen allows: the notch window can only be half the screen tall.
+**The player** (the usual one). It opens on **what is playing and nothing else**, straight under the notch: the cover, the song, ♥, a progress bar you can click to jump, and ⏮ ▶︎ ⏭. Under the buttons, one row of six: **Recent, Playlists, Liked, Albums, Artists, Search**. Pressing one turns the same panel into that list; the row at the top (‹, the little cover, the song) takes you back. The cover is as large as the screen allows: the notch window can only be half the screen tall.
 
 | Do this | It does |
 |---|---|
@@ -758,11 +797,11 @@ It has two looks; **settings → Music → "music" and ⇧ ⇧ open** chooses wh
 
 **Lyrics.** The speech-bubble button beside ♥ (or **L**) swaps the cover for the song's words, over a dark blur of the cover. Timed lyrics scroll by themselves and light up the line being sung; click a line to jump there. Some songs only have the words without times: those show as a page you scroll, marked *Not timed for this song*. Some have none ("No lyrics for this one"), especially obscure songs and remixes. Press the button again for the cover. It stays the way you left it next time the player opens.
 
-Where the words come from: **LRCLIB** (lrclib.net), a free, open lyrics database with no account and no key. Spotify's own lyrics are not used: apps can only reach them with your browser's login cookie, which breaks often and is against Spotify's rules. **What is sent:** the song's title, artist, album and length, over HTTPS, and only while the lyrics are showing. Nothing about you, no Spotify login, no cookies. Each song's words are then kept in `~/.consigliere/lyrics/` (one small file per song), so a song is only ever looked up once; "none found" is asked again after a week. Switch it all off with **settings → Music → Lyrics in the player** (`music.lyrics`): the button goes and nothing is ever sent.
+Where the words come from: **LRCLIB** (lrclib.net), a free, open lyrics database with no account and no key. Spotify's own lyrics are not used: apps can only reach them with your browser's login cookie, which breaks often and is against Spotify's rules. **What is sent:** the song's title, artist, album and length, over HTTPS, and only while the lyrics are showing. Nothing about you, no Spotify login, no cookies. Each song's words are then kept in `~/.consigliere/lyrics/` (one small file per song), so a song is only ever looked up once; "none found" is asked again after a week. Switch it all off with **Settings → Music → Lyrics in the player** (`music.lyrics`): the button goes and nothing is ever sent.
 
-**Spotify stays out of sight.** It is started hidden. Spotify likes to show its window while it loads, so for 20 seconds after Consigliere starts it, any time it appears it is hidden again; after that, clicking it in the Dock opens it normally. `play …` no longer falls back to opening Spotify's search page when nothing matches; the notch says "Couldn't find … on Spotify" instead.
+**Spotify stays out of sight.** It is started hidden. Spotify likes to show its window while it loads, so for 20 seconds after Consigliere starts it, any time it appears it is hidden again; after that, clicking it in the Dock opens it normally. When `play …` finds nothing, the notch says "Couldn't find … on Spotify" rather than opening Spotify's search page.
 
-**The click-wheel player.** A small white player that hangs out of the notch, with menus like the classic ones. `ipod` always opens this one.
+**The click-wheel player.** A small white player that hangs out of the notch, with menus like the classic ones. Choose it in **Settings → Music → "music" and ⇧ ⇧ open**. (A config from before December 2026 may also have an `ipod` entry, which always opens this one.)
 
 | Do this | It does |
 |---|---|
@@ -775,19 +814,23 @@ Where the words come from: **LRCLIB** (lrclib.net), a free, open lyrics database
 
 The main menu: **Now Playing, Recently Played, Playlists, Liked Songs, Artists, Shuffle Songs.** Inside a playlist or album, the first row is **Shuffle**.
 
-**Beside the closed notch,** while music plays: the song's cover on the left and small moving bars on the right. The bars move with the song: Consigliere listens to Spotify's sound (only Spotify, only while they show) and turns it into four loudness numbers, bass on the left to treble on the right; nothing is recorded or kept. macOS asks once to let it "record audio from other apps"; say no and the bars keep a made-up movement. When you pause, they sink and fade for about a second before the black shrinks back. Click either to open the player. Switch it off in settings (*While music plays, show the cover and bars beside the notch*, or `music.showBesideNotch`).
+**Beside the closed notch,** while music plays: the song's cover on the left and small moving bars on the right. The bars move with the song: Consigliere listens to Spotify's sound (only Spotify, only while they show) and turns it into four loudness numbers, bass on the left to treble on the right; nothing is recorded or kept. macOS asks once to let it "record audio from other apps"; say no and the bars keep a made-up movement. When you pause, they sink and fade for about a second before the black shrinks back. Click either to open the player. Switch it off with **Settings → Music → Show what's playing beside the notch** (`music.showBesideNotch`).
 
-**Why it is fast:** Spotify is started hidden a few seconds after Consigliere starts (*Start Spotify hidden with Consigliere* in settings, or `music.startSpotifyHidden`). Your library is kept in `~/.consigliere/spotify-library.json` and refreshed in the background (at launch, every 15 minutes, and when the player opens if it is more than two minutes old), and the top covers are fetched at launch, so the player opens instantly. Playing goes straight to the Spotify app for everything (a song in its playlist, album or Liked Songs, or a whole playlist, album or artist): measured on 9 Dec 2026, about 0.3 seconds with no internet involved. Spotify's Web API is only the fallback. Spotify announces every song change, so Now Playing follows along by itself.
+**Why it is fast:** Spotify is started hidden a few seconds after Consigliere starts (**Start Spotify hidden with Consigliere** in Settings → Music, or `music.startSpotifyHidden`). Your library is kept in `~/.consigliere/spotify-library.json` and refreshed in the background (at launch, every 15 minutes, and when the player opens if it is more than two minutes old), and the top covers are fetched at launch, so the player opens instantly. Playing goes straight to the Spotify app for everything (a song in its playlist, album or Liked Songs, or a whole playlist, album or artist), in about 0.3 seconds, with no internet involved. Spotify's Web API is only the fallback. Spotify announces every song change, so Now Playing follows along by itself.
 
 **One limit:** Spotify does not let apps read its own made-for-you mixes (Discover Weekly, Daily Mix) song by song. They can be played, not browsed.
 
 ### Logging in (once)
 
-1. On **developer.spotify.com → Dashboard → your app → Settings → Redirect URIs**, add `http://127.0.0.1:8973/callback` and save.
-2. Make sure the **Client ID** is in **settings → Jobs and music** (press Save).
-3. **Log in…** there, or **Log in to Spotify** in the player. Spotify's own page opens in the browser; say yes. The tab then says *Consigliere is connected to Spotify*.
+You need your own free Spotify developer app (developer.spotify.com → Dashboard → Create app).
+
+1. In **developer.spotify.com → Dashboard → your app → Settings → Redirect URIs**, add `http://127.0.0.1:8973/callback` and save.
+2. Paste the app's **Client ID** into **Settings → Music → Spotify developer keys → Client ID**. It saves itself, into the Keychain.
+3. Click **Log in…** in Settings → Music, or **Log in to Spotify** in the player. Spotify's own page opens in the browser; say yes. The tab then says *Consigliere is connected to Spotify*.
 
 No password passes through Consigliere. What it keeps is a "refresh token", in the Keychain, never in a file. **Log out** forgets it and the saved library.
+
+Not logged in, `play …` still works with the Client ID and secret: it searches Spotify and plays the best song. The player needs the login.
 
 ### From the box
 
@@ -799,11 +842,9 @@ No password passes through Consigliere. What it keeps is a "refresh token", in t
 | `louder` · `quieter` · `volume up` | the Mac's volume, by a tenth |
 | `volume 30` | the Mac's volume, out of 100 |
 
-Since 6 Dec 2026, `play …` first takes off the words that only say how ("on spotify", "the song", "by"), then looks in **your own** playlists, artists, albums and songs (so `play gym heavy` finds your playlist), and only then searches Spotify, playing a result only if its name really matches. Before, `play slipknot on spotify` searched for those exact words and played someone else, after a long wait for Spotify to start. `play me some youtube` still opens YouTube.
+`play …` first takes off the words that only say how ("on spotify", "the song", "by"), then looks in **your own** playlists, artists, albums and songs (so `play gym heavy` finds your playlist), and only then searches Spotify, playing a result only if its name really matches. `play me some youtube` still opens YouTube.
 
-Not logged in, it still works the older way with the Client ID and secret: it searches and plays the best song.
-
-**Apple Music**: set **Music plays in** to Apple Music. It searches your library and plays the first match. No key needed; the notch player is for Spotify only.
+**Apple Music**: set **Settings → Music → Music plays in** to Apple Music. It searches your library and plays the first match. No key needed; the notch player is for Spotify only.
 
 The first time, macOS asks whether Consigliere may control Spotify (or Music). Say yes once. Consigliere asks a few seconds after it starts, not in the middle of playing something. If you said no, the player says so: **System Settings → Privacy & Security → Automation → Consigliere → Spotify**.
 
@@ -811,18 +852,20 @@ The first time, macOS asks whether Consigliere may control Spotify (or Music). S
 
 ---
 
-## 24. (Removed: text replacement in Brave)
-
-Taken out on 13 December 2026, with the tuner. It watched what was typed in Brave, which is hard to explain to people who did not choose it. Search, the default browser, does macOS's own text replacement already. Last in commit `47fbb3d`.
-
----
-
 ## Updating to a new version
 
-When new code is ready, one command does everything: gets it, builds it, signs it, replaces the app in Applications and starts it. New built-in commands (like `settings`, `help` and `bored`, all added after the first release) are added to your config automatically the next time Consigliere starts after an update. If you had deliberately deleted one of them in Settings, it stays deleted; only genuinely new commands get added. Built-in commands that were removed from Consigliere (the `tuner`, 13 December 2026) are taken out of your config the same way.
+When new code is ready, one command does everything: gets it, builds it, signs it, replaces the app in Applications and starts it.
 
 ```
 ~/Code/consigliere/scripts/install.sh
 ```
 
 The first time takes a few minutes; after that about a minute. If you added your Apple ID in Xcode (Settings → Accounts), the app is signed the same way every time and macOS keeps its permissions between updates. Without it, macOS may ask for the microphone and the other permissions again after an update.
+
+New built-in commands are added to your config automatically the next time Consigliere starts after an update. If you deliberately deleted one in Settings, it stays deleted; only genuinely new commands get added. Built-in commands that have been retired are taken out of your config the same way.
+
+---
+
+## Ideas that are parked
+
+Not planned, only kept so they are not lost: a calculator in the box (so sums never go to the AI), Look (drag a box on the screen and ask about it), finding saved things by meaning, a hook so your own scripts can make him announce things, cheat codes, a metronome, screenshots into the stash, running your own Shortcuts by name, a live football score in the notch, silent "idle" cards (a chord shape, a line of Python) in the closed notch, and live web search in Ask (Ollama's cloud has a web search API, but it takes several seconds).
