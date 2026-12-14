@@ -750,7 +750,18 @@ He never lingers: left alone for 12 seconds he flies home by himself, and after 
 
 ### Your own character
 
-Without any pictures of your own he is the little orange dragon that ships with the app. To use your own character, put your own sprite frames in `~/.consigliere/character/` (or the folder set in **Settings → Advanced → Character**, `character.folder`). Use art you made, or art you have the right to use. It stays on your Mac and never goes into the repo.
+Without any pictures of your own he is the little orange dragon that ships with the app.
+
+**Any picture can be him.** In **Settings → Advanced → Character**, click **Upload a picture…** and choose a PNG, JPEG, HEIC or GIF: a sticker, a drawing, a photo of your dog. Then:
+
+- A transparent PNG is used as it is. A picture with a background (most photos and JPEGs) has its subject cut out, the same way as "Copy Subject" in Photos (macOS 14 and later); on macOS 13 only a plain one-colour background is removed. This happens on your Mac; nothing is sent anywhere.
+- Empty space around it is trimmed, and he is made to move: a gentle bob while he sits, a wobble while he flies. An animated GIF is kept exactly as it is, because it already moves.
+- **Pixel look** (tick it before uploading) makes him small and blocky like the dragon. Without it the picture stays smooth.
+- Each upload is kept in `~/.consigliere/characters/` and shows as a thumbnail, with the dragon and any folder you set yourself. Click one to switch; right-click one you made to delete it.
+
+(Status: builds, and the picture-making was tried on photos, a transparent sticker and pixel look; the settings page itself has not been clicked through on a Mac yet.)
+
+**Drawn frames.** For a character drawn frame by frame, put your own sprite frames in `~/.consigliere/character/` (or the folder set in **Settings → Advanced → Character**, `character.folder`). Use art you made, or art you have the right to use. It stays on your Mac and never goes into the repo.
 
 What the folder can hold, first match wins:
 

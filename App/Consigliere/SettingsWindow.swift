@@ -362,6 +362,132 @@ private struct FieldRow: View {
     }
 }
 
+/// Who he is: the dragon, the folder already in the config, and every picture uploaded before, as thumbnails to
+/// click; plus "Upload a picture…", which makes a new one with `CharacterMaker` and switches to it.
+private struct CharacterPicker: View {
+    @ObservedObject var state: SettingsState
+    @State private var made: [URL] = CharacterMaker.madeBefore()
+    @State private var pixelLook = false
+    @State private var working = false
+    @State private var problem: String?
+
+    /// A choice: its folder as kept in the config ("" is the dragon) and a picture of it.
+    private struct Choice: Identifiable {
+        let folder: String
+        let label: String
+        let picture: NSImage?
+        var id: String { folder }
+    }
+
+    private var choices: [Choice] {
+        var list = [Choice(folder: "", label: "the dragon", picture: CharacterFrames.bundled.idle.first)]
+        let uploaded = made.map { CharacterPicker.tilded($0.path) }
+        let current = state.config.character.folder
+        // His own folder (Adi's Gengar, or drawn frames), if it is not one of the uploaded ones.
+        if !current.isEmpty, !uploaded.contains(current) {
+            let frames = CharacterFrames.load(folder: current)
+            if frames.idle.first !== CharacterFrames.bundled.idle.first {
+                list.append(Choice(folder: current, label: (current as NSString).lastPathComponent, picture: frames.idle.first))
+            }
+        }
+        for (url, folder) in zip(made, uploaded) {
+            list.append(Choice(folder: folder, label: url.lastPathComponent, picture: CharacterFrames.load(folder: folder).idle.first))
+        }
+        return list
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(choices) { choice in
+                        let chosen = isChosen(choice.folder)
+                        Button { choose(choice.folder) } label: {
+                            Group {
+                                if let picture = choice.picture {
+                                    Image(nsImage: picture).resizable().interpolation(.none).scaledToFit()
+                                } else {
+                                    Image(systemName: "questionmark")
+                                }
+                            }
+                            .frame(width: 44, height: 44)
+                            .padding(4)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(chosen ? 0.1 : 0.03)))
+                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? state.accent : Color.white.opacity(0.08), lineWidth: chosen ? 2 : 1))
+                        }
+                        .buttonStyle(.plain)
+                        .help(choice.label)
+                        .contextMenu {
+                            if let url = made.first(where: { CharacterPicker.tilded($0.path) == choice.folder }) {
+                                Button("Delete \(choice.label)") { delete(url) }
+                            }
+                        }
+                    }
+                }
+                .padding(2)
+            }
+            HStack(spacing: 12) {
+                Button(working ? "Making him…" : "Upload a picture…") { upload() }
+                    .disabled(working)
+                Toggle("Pixel look", isOn: $pixelLook).toggleStyle(.checkbox)
+                    .help("Small and blocky, like the dragon. Off keeps the picture smooth.")
+                Spacer()
+            }
+            if let problem = problem {
+                Text(problem).font(.system(size: 11)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func isChosen(_ folder: String) -> Bool {
+        let current = state.config.character.folder
+        if folder.isEmpty { return CharacterFrames.load(folder: current).idle.first === CharacterFrames.bundled.idle.first }
+        return current == folder
+    }
+
+    private func choose(_ folder: String) {
+        state.config.character.folder = folder
+        // Uploaded pictures are made facing the way they were; only drawn sprite sets may face left.
+        if made.contains(where: { CharacterPicker.tilded($0.path) == folder }) || folder.isEmpty {
+            state.config.character.facesLeft = false
+        }
+    }
+
+    private func upload() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose a picture"
+        panel.prompt = "Use this"
+        panel.allowedContentTypes = CharacterMaker.pictureTypes
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        working = true
+        problem = nil
+        Task { @MainActor in
+            defer { working = false }
+            do {
+                let folder = try await CharacterMaker.make(from: file, pixelLook: pixelLook)
+                made = CharacterMaker.madeBefore()
+                choose(CharacterPicker.tilded(folder.path))
+            } catch {
+                problem = error.localizedDescription
+            }
+        }
+    }
+
+    private func delete(_ url: URL) {
+        let folder = CharacterPicker.tilded(url.path)
+        CharacterMaker.remove(url)
+        made = CharacterMaker.madeBefore()
+        if state.config.character.folder == folder { choose("") }
+    }
+
+    /// "/Users/adi/.consigliere/x" as "~/.consigliere/x", the way the config keeps paths.
+    static func tilded(_ path: String) -> String {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
+    }
+}
+
 /// A switch and a clock for a time kept in the config as "HH:MM", where "" means off.
 /// A real time picker, so nobody has to know the "HH:MM" format or wonder whether 9:5 works.
 private struct TimeRow: View {
@@ -675,10 +801,11 @@ private struct AdvancedPage: View {
                 HotkeyField(title: "Save the page in front", text: $state.config.hotkeys.saveTab)
                 HotkeyField(title: "Mark my place", text: $state.config.hotkeys.markPlace)
             }
-            Card(title: "Character", footnote: "An animated idle.gif, or PNG frames named idle_0.png, idle_1.png… and fly_0.png…. An empty folder means the little dragon.") {
-                FieldRow(title: "Character folder", text: $state.config.character.folder, width: 260)
+            Card(title: "Character", footnote: "Upload any picture: a sticker, a drawing, a photo of your dog. A background is cut out on this Mac, nothing is sent anywhere, and the picture is made to bob and wobble like him. Right-click one you made to delete it. Drawn frames work too: a folder with an animated idle.gif, or idle_0.png, idle_1.png… and fly_0.png….") {
+                CharacterPicker(state: state)
                 NumberRow(title: "Size in points", value: $state.config.character.size)
                 ToggleRow(title: "The pictures face left", on: $state.config.character.facesLeft)
+                FieldRow(title: "Character folder", text: $state.config.character.folder, width: 260)
             }
             Card(title: "Mac") {
                 ToggleRow(title: "Icon in the menu bar", detail: "Settings, Mute, Quit. Right-clicking the character does the same.", on: $state.config.menuBarIcon)

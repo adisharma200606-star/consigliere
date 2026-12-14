@@ -84,6 +84,7 @@ These are read on the Mac and never sent anywhere:
 - **Keys you press.** The tap shortcuts watch only the modifier keys (Command, Control, Option, Shift) going down and up, and only the fact that some other key or a click happened, never which key. Nothing is stored. `~/.consigliere/keys.log` records whether the listener is on and each double tap it noticed, never other keys.
 - **The front browser tab.** Its address and title are read only when you use the save gesture or **mark my place**, through AppleScript, which macOS asks you to allow once.
 - **The clipboard.** Read only for an Ask question containing *this* or *these* (sent to Ollama, as above), and written only when you click **Copy** on an answer.
+- **A picture you upload for the character.** Its background is cut out by macOS itself (Vision), on the Mac, and the frames made from it are saved in `~/.consigliere/characters/`. The picture is never sent anywhere.
 - **Whether you are using the Mac.** The character checks how many seconds since the last key or mouse event, so he leaves you alone when you are away. The number of seconds only, never what was typed.
 - **Spotify's sound, for the moving bars.** While the bars beside the closed notch show, a Core Audio tap listens to the Spotify app only, never the microphone or other apps. Each slice becomes four loudness numbers and is thrown away. Nothing is stored, logged or sent. macOS asks once to allow it.
 - **Your Focus mode**, through a Focus filter you add yourself, to keep the character in the notch.

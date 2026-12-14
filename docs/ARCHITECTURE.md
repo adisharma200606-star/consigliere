@@ -106,7 +106,8 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `AppIndex.swift` | Finds installed apps so any of them opens by name. |
 | `TutorialWindow.swift` | The three slides. |
 | `AskClient.swift` | HTTPS calls to Ollama's cloud, at its Claude-compatible `/v1/messages` (Claude itself until 24 Nov 2026): `ask` for Ask, `sortJobs` for smart jobs, both through one `send` that checks the key and the budget first and counts the cost after. Key in the Keychain (which also holds the Spotify keys). Monthly spending ledger, shared by both. |
-| `Character/CharacterSprite.swift` | The character's frames (from `~/.consigliere/character/`, else the bundled dragon) and the animated view. |
+| `Character/CharacterSprite.swift` | The character's frames (from `~/.consigliere/character/`, else the bundled dragon) and the animated view. Pixel art is drawn without smoothing; pictures of 128 pixels or more (uploads) are smoothed. |
+| `Character/CharacterMaker.swift` | Turns one uploaded picture into a character folder in `~/.consigliere/characters/`: cuts out the background (Vision on macOS 14+, a plain-colour flood fill on 13), trims, fits, and draws one frame per pose from `CharacterRecipe` (Core). Runs off the main thread. |
 | `Character/Roamer.swift` | The small window he flies around the screen in. The window *is* him, so every other click goes through. Paths per boldness level, flying out from and back into the notch. |
 | `Character/JobCard.swift` | The card beside him when he is clicked: the job, a line, two or three buttons. |
 | `Character/MenuBarHead.swift` | His head as a real menu bar item, always there: still when no job is active, short bursts of animation about once a minute when one is (constant image changes cost about 20% CPU in macOS's MenuBarAgent). Click for the jobs list and its "add a job" field. A menu bar item gets its own slot, so it never covers other apps' icons. |

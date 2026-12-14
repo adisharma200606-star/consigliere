@@ -41,7 +41,8 @@ final class MenuBarHead {
 
     /// The pictures he cycles through, already sized for the menu bar. Call again when his art changes.
     func use(_ character: CharacterFrames) {
-        frames = character.idle.map(MenuBarHead.menuBarSized)
+        let smooth = character.isSmooth
+        frames = character.idle.map { MenuBarHead.menuBarSized($0, smooth: smooth) }
         interval = max(character.idleInterval, 0.1)
         index = 0
         if item?.isVisible == true { animate() }
@@ -161,15 +162,16 @@ final class MenuBarHead {
         if button.image !== frames[index] { button.image = frames[index] }
     }
 
-    /// 18 points tall (the height of menu bar icons), drawn with hard pixel edges so the sprite is not blurred.
+    /// 18 points tall (the height of menu bar icons), drawn with hard pixel edges so the sprite is not blurred
+    /// (smoothed instead for an uploaded photo or sticker, which would look jagged otherwise).
     /// Mirrored, so he faces the other way from the notch (Adi, 6 Dec 2026).
     /// The drawing is redone at the screen's own resolution, so it stays sharp on a Retina screen.
-    private static func menuBarSized(_ picture: NSImage) -> NSImage {
+    private static func menuBarSized(_ picture: NSImage, smooth: Bool) -> NSImage {
         let height: CGFloat = 18
         let aspect = picture.size.height > 0 ? picture.size.width / picture.size.height : 1
         let size = NSSize(width: min(height * aspect, 24), height: height)
         let image = NSImage(size: size, flipped: false) { rect in
-            NSGraphicsContext.current?.imageInterpolation = .none
+            NSGraphicsContext.current?.imageInterpolation = smooth ? .high : .none
             // Flip left to right: move the origin to the right edge, then draw with the x axis reversed.
             let flip = NSAffineTransform()
             flip.translateX(by: rect.width, yBy: 0)

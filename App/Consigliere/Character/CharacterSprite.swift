@@ -20,6 +20,14 @@ struct CharacterFrames {
     /// The pictures face left (most game sprites face you, slightly left). The views mirror them to face right.
     var facesLeft = false
 
+    /// A smooth picture (an uploaded photo or sticker, made at 160 pixels by `CharacterMaker`) rather than pixel
+    /// art (the dragon, game sprites, "pixel look": well under 128). Pixel art is scaled without smoothing so it
+    /// stays crisp; a smooth picture scaled that way looks jagged, so it is smoothed instead.
+    var isSmooth: Bool {
+        guard let first = idle.first, let picture = first.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return false }
+        return max(picture.width, picture.height) >= 128
+    }
+
     static func load(folder: String, facesLeft: Bool = false) -> CharacterFrames {
         let url = URL(fileURLWithPath: ConsiglierePaths.expandTilde(folder), isDirectory: true)
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? [])
@@ -91,7 +99,7 @@ struct CharacterView: View {
             Group {
                 if list.indices.contains(index) {
                     Image(nsImage: list[index])
-                        .interpolation(.none)
+                        .interpolation(frames.isSmooth ? .high : .none)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                 } else {
