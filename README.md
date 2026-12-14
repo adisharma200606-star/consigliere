@@ -319,14 +319,31 @@ Every unconfirmed assumption, with what to try if it is wrong, is in [`BLIND_SPO
 
 ## Run it yourself
 
-You need a Mac with a notch for the full effect (it falls back to a floating pill elsewhere), macOS 13 or later, and Xcode.
+You need a Mac with a notch for the full effect (it falls back to a floating pill elsewhere) and macOS 13 or later. There are two ways in.
+
+### Download it
+
+Get the `.dmg` from [Releases](https://github.com/adisharma200606-star/consigliere/releases/latest), open it and drag Consigliere to Applications.
+
+The app is **not notarised**, because notarising needs a paid Apple developer account and this project does not have one. It is signed "ad hoc" instead, so the first time macOS will say it cannot check the app. Either right-click Consigliere in Applications and choose **Open** (then **Open** again), or run:
 
 ```bash
+xattr -dr com.apple.quarantine /Applications/Consigliere.app
+```
+
+`SHA256SUMS.txt` on the release page lets you check the download. After that, the app checks for new versions once a day and offers them (Sparkle, with every update signed; see [`docs/RELEASING.md`](docs/RELEASING.md)). There is no Homebrew cask: Homebrew only accepts notarised apps.
+
+### Build it from source
+
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen), which turns `App/project.yml` into the Xcode project (the project itself is not kept in git).
+
+```bash
+brew install xcodegen
 git clone https://github.com/adisharma200606-star/consigliere.git ~/Code/consigliere
 ~/Code/consigliere/scripts/install.sh
 ```
 
-That builds a Release copy, signs it, installs it in `/Applications` and starts it. From a fresh Mac, [`DAY_ONE.md`](DAY_ONE.md) walks through every step, including Xcode's command-line tools. Run the same script again to update.
+That makes the Xcode project, builds a Release copy, signs it, installs it in `/Applications` and starts it (it installs XcodeGen itself if it is missing). Run the same script again to update. To work on it in Xcode instead: `cd App && xcodegen generate && open Consigliere.xcodeproj`. From a fresh Mac, [`DAY_ONE.md`](DAY_ONE.md) walks through every step, including Xcode's command-line tools.
 
 Then double-tap `⌘` (or press `⌥Space`) and type `help`. The double tap needs Accessibility permission; it starts working the moment you allow it.
 

@@ -20,6 +20,11 @@ packages:
   HotKey:
     url: https://github.com/soffes/HotKey
     exactVersion: 0.2.1
+  # Sparkle 2: checks for a newer version, downloads it, checks its signature and swaps it in. MIT.
+  # Used by Updater.swift. How releases are made and signed: docs/RELEASING.md.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
   # A small Objective-C bridge for rotating the screen ("one eighty"). Original code, written here.
   RotationBridge:
     path: RotationBridge
@@ -35,12 +40,26 @@ targets:
       - package: DynamicNotchKit
       - package: HotKey
       - package: RotationBridge
+      - package: Sparkle
     info:
       path: Consigliere/Info.plist
       properties:
         CFBundleDisplayName: Consigliere
-        CFBundleShortVersionString: "0.1"
-        CFBundleVersion: "1"
+        # Filled from the build settings MARKETING_VERSION and CURRENT_PROJECT_VERSION below, so a build can
+        # set them without editing this file: release.yml passes the tag (1.2.0) and the number of commits,
+        # and install.sh passes the number of commits. Sparkle compares CFBundleVersion to decide what is newer.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Sparkle. The feed is a file attached to the newest GitHub release ("latest" always points at it).
+        SUFeedURL: https://github.com/adisharma200606-star/consigliere/releases/latest/download/appcast.xml
+        # The public half of the update-signing key. Sparkle refuses any update not signed with the private half.
+        # Until the real key is pasted here (docs/RELEASING.md, one-time setup), Updater.swift leaves Sparkle off
+        # and release.yml publishes no appcast, so nothing can be updated with an unsigned file.
+        SUPublicEDKey: REPLACE_WITH_SPARKLE_PUBLIC_KEY
+        # Check once a day without first asking "may I check?". An update shows a window only when one exists.
+        # install.sh turns this off in Adi's own copy, which updates through install.sh instead.
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
         # No Dock icon and no menu bar of its own. It lives in the notch.
         LSUIElement: true
         NSMicrophoneUsageDescription: "Consigliere listens while you hold the talk key."
@@ -62,5 +81,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: NO
         ENABLE_APP_SANDBOX: NO
         GENERATE_INFOPLIST_FILE: NO
+        # The version a plain build gets. release.yml and install.sh override both on the xcodebuild line.
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
         # The logo (9 Dec 2026): the notch as a fedora. Drawn in assets/logo.svg; the sizes live in Assets.xcassets.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

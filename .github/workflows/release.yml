@@ -1,0 +1,105 @@
+# Makes a downloadable release when a version tag is pushed:
+#   git tag v1.2.0 && git push origin v1.2.0
+#
+# It builds the app, signs it ad hoc (there is no paid Apple developer account, so no notarisation),
+# packs it as a .dmg (for people) and a .zip (for Sparkle, the updater), writes SHA256SUMS.txt,
+# signs the update and writes appcast.xml when the keys are set up, and publishes a GitHub Release with all of it.
+# The whole story, including the one-time key setup, is in docs/RELEASING.md.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # needed to create the release and upload its files
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The whole history: the build number is the number of commits.
+          fetch-depth: 0
+
+      - name: Work out the version
+        id: version
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          VERSION="${TAG#v}"
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          # Where package.sh builds and packs: outside the checkout, so nothing stray lands in the repo.
+          echo "OUT=$RUNNER_TEMP/consigliere-release" >> "$GITHUB_ENV"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Consigliere $VERSION, build $BUILD_NUMBER"
+
+      - name: Swift core tests
+        run: swift test
+
+      - name: Install XcodeGen
+        run: brew install xcodegen 2>&1 | tail -3
+
+      - name: Build, sign ad hoc, and pack the .dmg and .zip
+        run: scripts/release/package.sh "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.build }}"
+
+      # Only when both halves of the Sparkle key exist. appcast.sh exits 3 when neither does (updates not set up
+      # yet: the release goes out without an appcast) and fails the run when only one half exists.
+      - name: Sign the update and write appcast.xml
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases"
+          status=0
+          scripts/release/appcast.sh \
+            "$OUT/build/Build/Products/Release/Consigliere.app" \
+            "$OUT/dist/Consigliere-$VERSION.zip" \
+            "$BASE/download/$TAG/Consigliere-$VERSION.zip" \
+            "$BASE/tag/$TAG" \
+            "$OUT/dist/appcast.xml" || status=$?
+          if [ "$status" = 3 ]; then
+            echo "::warning::Sparkle keys are not set up, so this release has no appcast.xml and installed copies will not be offered it. See docs/RELEASING.md."
+          elif [ "$status" != 0 ]; then
+            exit "$status"
+          fi
+
+      - name: Checksums
+        working-directory: ${{ env.OUT }}/dist
+        run: shasum -a 256 Consigliere-*.dmg Consigliere-*.zip | tee SHA256SUMS.txt
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          **Installing:** download the `.dmg`, open it, drag Consigliere to Applications. The first time, right-click the app and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Consigliere.app`). macOS warns because the app is not notarised: that needs a paid Apple developer account, which this project does not have. `SHA256SUMS.txt` lets you check the download.
+
+          EOF
+          # A tag with a dash (v1.3.0-beta) is a pre-release, so the "latest" link (and the appcast) stay on the last proper one.
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease" ;; esac
+          gh release create "$TAG" "$OUT"/dist/* \
+            --verify-tag $PRE \
+            --title "Consigliere $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes
+
+      - name: Keep the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build-log
+          path: ${{ env.OUT }}/build.log
+          if-no-files-found: ignore
+          retention-days: 14
