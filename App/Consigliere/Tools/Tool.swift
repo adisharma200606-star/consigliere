@@ -38,7 +38,7 @@ enum Toolbox {
         tools.register(NoteTool(capture: capture))
         tools.register(ReminderTool(capture: capture))
         tools.register(PullTool(capture: capture))
-        tools.register(FlipTool(stage: stage))
+        for angle in [180, 90, 270] { tools.register(FlipTool(stage: stage, angle: angle)) }
         tools.register(WindowTool(name: "help", where: "the guide", stage: stage, show: showTutorial))
         tools.register(WindowTool(name: "settings", where: "settings", stage: stage, show: showSettings))
         tools.register(JobsTool(jobs: jobs))

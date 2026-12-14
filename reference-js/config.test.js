@@ -100,9 +100,14 @@ test('config: for every old config, the new build behaves exactly like the old o
   });
 });
 
+// Added to the defaults after version 0 was frozen. A config that predates them gets them through the
+// catalog merge (migrate.js), like any new built-in, so nothing needs pinning for them.
+// flip, flip 90, flip 270: Adi, 15 Dec 2026, "it'll be a fun thing, not just 180".
+const ADDED_SINCE_V0 = ['flip', 'flip 90', 'flip 270'];
+
 test('catalog: the new-install catalog only drops things; everything kept is unchanged or lost one alias', () => {
   const v0 = Object.fromEntries(CATALOG_V0.map(e => [e.name, e]));
-  CATALOG.forEach((e) => {
+  CATALOG.filter(e => !ADDED_SINCE_V0.includes(e.name)).forEach((e) => {
     assert.ok(v0[e.name], e.name + ' was in version 0');
     const { aliases, ...rest } = e;
     const { aliases: oldAliases, ...oldRest } = v0[e.name];

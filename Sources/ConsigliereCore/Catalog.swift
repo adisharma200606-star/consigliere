@@ -98,4 +98,29 @@ public struct CatalogEntry: Codable, Equatable, Sendable {
     public var keys: [String] {
         return [name] + aliases
     }
+
+    /// Why a first link could not be made from what was typed.
+    public enum SiteProblem: Error, Equatable, Sendable {
+        case noName
+        case noAddress
+        /// The name (or one of its spellings) already opens something else.
+        case nameTaken(String)
+    }
+
+    /// A web page entry from what a new person types in the first-run setup: "news" and "bbc.com".
+    /// The name is lowercased and trimmed; an address without "http://" or "https://" gets "https://", because
+    /// nobody types the scheme. Swift only: it builds an entry, it decides nothing the matcher does.
+    public static func site(named rawName: String, address rawAddress: String,
+                            existing: [CatalogEntry]) -> Result<CatalogEntry, SiteProblem> {
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var address = rawAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return .failure(.noName) }
+        guard !address.isEmpty, address.contains(".") || address.contains("://") else { return .failure(.noAddress) }
+        if let taken = existing.first(where: { $0.keys.contains { $0.lowercased() == name } }) {
+            return .failure(.nameTaken(taken.display ?? taken.name))
+        }
+        let lower = address.lowercased()
+        if !lower.hasPrefix("http://") && !lower.hasPrefix("https://") { address = "https://" + address }
+        return .success(CatalogEntry(name: name, kind: .site, target: address))
+    }
 }

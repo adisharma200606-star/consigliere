@@ -979,6 +979,42 @@
       "text": "Turned around. Very professional."
     }
   ],
+  "target:flip90": [
+    {
+      "id": "f901",
+      "text": "Sideways. Tilt your head, boss."
+    },
+    {
+      "id": "f902",
+      "text": "On its side. Very modern."
+    },
+    {
+      "id": "f903",
+      "text": "Ninety degrees. Like a painting hung wrong."
+    },
+    {
+      "id": "f904",
+      "text": "A quarter turn. Don't ask."
+    }
+  ],
+  "target:flip270": [
+    {
+      "id": "f201",
+      "text": "The other side. Why not."
+    },
+    {
+      "id": "f202",
+      "text": "Two seventy. Almost all the way."
+    },
+    {
+      "id": "f203",
+      "text": "Sideways, the other way. Bellissimo."
+    },
+    {
+      "id": "f204",
+      "text": "Three quarters round. You're dizzy, I'm not."
+    }
+  ],
   "timer_stopped": [
     {
       "id": "ts01",

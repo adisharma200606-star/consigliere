@@ -362,6 +362,46 @@ private struct FieldRow: View {
     }
 }
 
+/// A switch and a clock for a time kept in the config as "HH:MM", where "" means off.
+/// A real time picker, so nobody has to know the "HH:MM" format or wonder whether 9:5 works.
+private struct TimeRow: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var time: String
+    /// The time the clock shows when it is switched on from off.
+    var offTime = "09:00"
+
+    var body: some View {
+        Row(title: title, detail: detail) {
+            HStack(spacing: 10) {
+                if !time.isEmpty {
+                    DatePicker("", selection: clock, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .datePickerStyle(.stepperField)
+                }
+                Toggle("", isOn: Binding(get: { !time.isEmpty }, set: { time = $0 ? offTime : "" }))
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+        }
+    }
+
+    /// "HH:MM" as a Date today, and back. Only the hour and minute matter.
+    private var clock: Binding<Date> {
+        Binding(
+            get: {
+                let parts = time.split(separator: ":").compactMap { Int($0) }
+                let hour = parts.first ?? 9, minute = parts.count > 1 ? parts[1] : 0
+                return Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                time = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+            }
+        )
+    }
+}
+
 private struct NumberRow: View {
     let title: String
     var detail: String? = nil
@@ -549,7 +589,8 @@ private struct JobsPage: View {
                     .onChange(of: foldersText) { text in
                         state.config.jobs.groups = JobsConfig.cleanGroups(text.split(separator: ",").map(String.init))
                     }
-                FieldRow(title: "The list opens by itself at", detail: "HH:MM. Empty: never.", text: $state.config.jobs.openListAt, width: 90)
+                TimeRow(title: "The list opens by itself", detail: "Once a day, quietly, so the day can be planned. It never takes the keyboard.",
+                        time: $state.config.jobs.openListAt, offTime: "10:00")
                 ToggleRow(title: "Ollama sorts new jobs", detail: "Only when the plain rules can't tell what a job opens or which folder it goes in. Sends the job's title and the names of your things and folders.",
                           on: $state.config.jobs.smart)
             }

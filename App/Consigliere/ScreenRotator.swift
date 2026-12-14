@@ -4,7 +4,7 @@ import CoreGraphics
 import Darwin
 import RotationBridge
 
-/// Turns the screen upside down and back ("one eighty").
+/// Turns the screen upside down or on either side, and back ("flip", "flip 90", "flip 270").
 ///
 /// The private-API calls live in `RotationBridge` (Objective-C; see `App/RotationBridge/.../RotationBridge.m`
 /// for why it is not Swift). This file decides which screen, which direction, and — the important part —
@@ -63,14 +63,15 @@ enum ScreenRotator {
 
     // MARK: - Flipping
 
-    /// Upside down if it is upright, upright if it is anything else.
-    static func toggleOneEighty() async -> Outcome {
+    /// Turns the screen to `angle` (90, 180 or 270), or back upright if it is already there. So "flip" twice
+    /// is upside down and back, and "flip 90" after "flip" goes straight to its side, not upright first.
+    static func toggle(to angle: Int) async -> Outcome {
         guard !isBusy else { return .busy }
         isBusy = true
         defer { isBusy = false }
 
         let display = targetDisplay
-        let target = currentRotation(of: display) == 180 ? 0 : 180
+        let target = currentRotation(of: display) == angle ? 0 : angle
         var log = Report()
         log.add("flip: \(describe(display)) is at \(currentRotation(of: display))°, want \(target)°")
         for other in onlineDisplays() where other != display { log.add("also connected: \(describe(other))") }
@@ -127,7 +128,7 @@ enum ScreenRotator {
         log.save()
         let canRotate = ConsigliereCanRotate(display)
         if mirrored {
-            return .failed("macOS won't turn a mirrored screen. Set the HDMI screen to Extended display, then 180 again")
+            return .failed("macOS won't turn a mirrored screen. Set the HDMI screen to Extended display, then flip again")
         }
         if canRotate == 0 {
             return .failed("macOS says this screen can't be turned right now")

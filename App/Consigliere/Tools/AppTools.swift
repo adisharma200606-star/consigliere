@@ -10,10 +10,14 @@ struct TimerTool: Tool {
     func run(_ call: ToolCall) { timer.command(call.argument, entry: call.entry) }
 }
 
-/// "one eighty": turns the screen upside down, or back. (Adi keeps it in his config; new installs never get it.)
+/// "flip" turns the screen upside down, "flip 90" and "flip 270" put it on its side; each again puts it back.
+/// (Adi, 15 Dec 2026: back in the defaults for everyone, "it'll be a fun thing, not just 180".)
 struct FlipTool: Tool {
     let stage: Stage
-    let name = "flip"
+    /// How far round: 180 for "flip", 90 or 270 for the sideways ones.
+    let angle: Int
+    /// The catalog target: "flip", "flip90", "flip270".
+    var name: String { angle == 180 ? "flip" : "flip\(angle)" }
     func subtitle(searching: Bool) -> String { "the screen" }
 
     func run(_ call: ToolCall) {
@@ -22,9 +26,9 @@ struct FlipTool: Tool {
         // Let the notch get out of the way before the whole screen turns. ScreenRotator then checks that
         // the screen really moved, trying other ways of asking if it did not (which can take a couple of
         // seconds with an HDMI screen plugged in), so the line is only said once it has actually turned.
-        Task { @MainActor [stage] in
+        Task { @MainActor [stage, angle] in
             try? await Task.sleep(nanoseconds: 350_000_000)
-            let outcome = await ScreenRotator.toggleOneEighty()
+            let outcome = await ScreenRotator.toggle(to: angle)
             switch outcome {
             case .rotated:
                 stage.speak("open_tool", target: entry)

@@ -37,9 +37,7 @@ final class FirstRunWindow {
             config.browser = browser
             config.speechLocale = language.trimmingCharacters(in: .whitespaces)
             if config != brain.config { brain.update(config) }
-            self.window?.close()
-            self.window = nil
-            self.tutorial.show(hotkeys: config.hotkeys, theme: NotchTheme(config.theme))
+            self.showFirstThing(brain: brain, theme: theme)
         }
         window?.close()
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
@@ -64,6 +62,27 @@ final class FirstRunWindow {
         // No Dock icon, so the app has to step forward by itself for the window to take the keyboard.
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+    }
+
+    /// The second page: teach him one name of your own, so the very first thing typed in the box is yours.
+    ///
+    /// Why (Adi, 15 Dec 2026): a stranger's list is small on purpose, and "so what on earth opens?" is the first
+    /// question. This page answers it (what already works) and walks them through adding one link, with a live
+    /// line showing exactly what to type afterwards. Skipping is fine: everything here is in Settings too.
+    private func showFirstThing(brain: Brain, theme: NotchTheme) {
+        let view = FirstThingView(theme: theme, hotkeys: brain.config.hotkeys, existing: brain.config.catalog) { [weak self, weak brain] entry in
+            guard let self = self, let brain = brain else { return }
+            var config = brain.config
+            if let entry = entry, !config.catalog.contains(where: { $0.name == entry.name }) {
+                config.catalog.append(entry)
+                brain.update(config)
+            }
+            self.window?.close()
+            self.window = nil
+            self.tutorial.show(hotkeys: config.hotkeys, theme: NotchTheme(config.theme))
+        }
+        window?.contentViewController = NSHostingController(rootView: view)
+        window?.setContentSize(NSSize(width: 560, height: 440))
     }
 
     /// A browser that can be picked: "" is the Mac's default. Search and Brave are offered only when installed,
@@ -201,6 +220,134 @@ private struct FirstRunView: View {
     }
 
     /// One row in the tutorial's style: a small accent label on the left, the control on the right.
+    private func row<Content: View>(_ key: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text(key.liner)
+                .font(theme.mono(11))
+                .foregroundStyle(theme.accent)
+                .frame(width: 110, alignment: .leading)
+            content()
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Rectangle().fill(NotchTheme.hairline).frame(height: 1) }
+    }
+}
+
+/// "Teach him a name": a name and an address, a live line showing what to type afterwards, and what already works.
+private struct FirstThingView: View {
+    let theme: NotchTheme
+    let hotkeys: Hotkeys
+    let existing: [CatalogEntry]
+    /// The entry to add, or nil when skipped.
+    let done: (CatalogEntry?) -> Void
+
+    @State private var name = ""
+    @State private var address = ""
+
+    private var result: Result<CatalogEntry, CatalogEntry.SiteProblem> {
+        CatalogEntry.site(named: name, address: address, existing: existing)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("your first thing")
+                .font(theme.mono(10))
+                .kerning(1)
+                .foregroundStyle(NotchTheme.faint)
+                .padding(.top, 40)
+
+            Text("Teach him a name.".liner)
+                .font(theme.font(46, .thin))
+                .kerning(-1.5)
+                .foregroundStyle(NotchTheme.text)
+                .padding(.top, 8)
+                .padding(.bottom, 10)
+
+            caption("already works: youtube, gmail, google, github, spotify, downloads, and every app on your mac by its name. add a page you open every day.")
+                .padding(.bottom, 14)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(NotchTheme.hairline).frame(height: 1)
+                row("name") { field("news", text: $name, width: 160) }
+                row("opens") { field("bbc.com/news", text: $address, width: 260) }
+            }
+
+            // The live line: exactly what to do once this window is gone.
+            HStack(spacing: 8) {
+                Text(keys).font(theme.mono(12)).foregroundStyle(theme.accent)
+                Text(name.isEmpty ? "type a name" : name.lowercased()).font(theme.mono(12)).foregroundStyle(NotchTheme.text)
+                Text("⏎  →").font(theme.mono(12)).foregroundStyle(NotchTheme.faint)
+                Text(preview).font(theme.mono(12)).foregroundStyle(Color(white: 0.7)).lineLimit(1)
+            }
+            .padding(.top, 18)
+
+            if let problem = problemText {
+                caption(problem).padding(.top, 8)
+            }
+
+            Spacer()
+
+            HStack {
+                Button("skip") { done(nil) }
+                    .buttonStyle(.plain)
+                    .font(theme.mono(11))
+                    .foregroundStyle(NotchTheme.faint)
+                Spacer()
+                Button("add it") { if case .success(let entry) = result { done(entry) } }
+                    .buttonStyle(PillButtonStyle(theme: theme))
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!canAdd)
+                    .opacity(canAdd ? 1 : 0.4)
+            }
+            .padding(.bottom, 30)
+        }
+        .padding(.horizontal, 44)
+        .frame(width: 560, height: 440, alignment: .topLeading)
+        .background(Color(red: 0.012, green: 0.016, blue: 0.024))
+        .foregroundStyle(NotchTheme.text)
+    }
+
+    private var canAdd: Bool {
+        if case .success = result { return true }
+        return false
+    }
+
+    private var keys: String {
+        hotkeys.gestures ? "⌘ ⌘" : TutorialWindow.symbols(hotkeys.openBox)
+    }
+
+    private var preview: String {
+        if case .success(let entry) = result { return entry.target }
+        return address.isEmpty ? "a web page" : address
+    }
+
+    /// Only said once both fields have something in them, so nobody is scolded for not having typed yet.
+    private var problemText: String? {
+        guard !name.isEmpty, !address.isEmpty, case .failure(let problem) = result else { return nil }
+        switch problem {
+        case .noName: return nil
+        case .noAddress: return "that doesn't look like a web address. try something like bbc.com."
+        case .nameTaken(let other): return "\"\(name.lowercased())\" already opens \(other.lowercased()). pick another name."
+        }
+    }
+
+    private func field(_ placeholder: String, text: Binding<String>, width: CGFloat) -> some View {
+        TextField(placeholder, text: text)
+            .textFieldStyle(.plain)
+            .font(theme.mono(12))
+            .frame(width: width)
+            .padding(.vertical, 4)
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1) }
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(text.liner)
+            .font(theme.font(13, .light))
+            .foregroundStyle(Color(white: 0.7))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func row<Content: View>(_ key: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
             Text(key.liner)

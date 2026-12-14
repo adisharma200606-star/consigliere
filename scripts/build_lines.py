@@ -119,6 +119,14 @@ BANK = {
     "The world, upside down.", "Flipped. Like a pancake.", "Other way up, boss.", "Capovolto. Done.",
     "Now everything is the right way.", "Turned around. Very professional.",
   ]),
+  "target:flip90": ("f9", [
+    "Sideways. Tilt your head, boss.", "On its side. Very modern.", "Ninety degrees. Like a painting hung wrong.",
+    "A quarter turn. Don't ask.",
+  ]),
+  "target:flip270": ("f2", [
+    "The other side. Why not.", "Two seventy. Almost all the way.", "Sideways, the other way. Bellissimo.",
+    "Three quarters round. You're dizzy, I'm not.",
+  ]),
   "timer_stopped": ("ts", [
     "Clock stopped.", "Fine. No more waiting.", "Time is yours again.", "Stopped. Like it never started.",
   ]),

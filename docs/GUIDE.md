@@ -314,15 +314,9 @@ The first time, macOS asks whether Consigliere may add to your Reminders and con
 
 ## 9. Flipping the screen
 
-**Status:** confirmed, including with an HDMI screen connected · uses a private part of macOS (see below) · not in the built-in list: add it yourself
+**Status:** upside down confirmed, including with an HDMI screen connected · on its side (`flip 90`, `flip 270`) new and not yet tried on a Mac · uses a private part of macOS (see below)
 
-Flip turns the screen upside down. It is not in the built-in list, so you add it once. Put this in `catalog` (section 16), or make the same entry in Settings → Things:
-
-```json
-{"name": "flip", "display": "Flip the screen", "aliases": ["one eighty", "180", "rotate", "flip screen", "upside down"], "kind": "tool", "target": "flip"}
-```
-
-Then type `one eighty` (or `180`, `flip`, `rotate`, `upside down`). The screen turns upside down. Type it again to turn it back. You can also hold the talk key and say "one eighty".
+Type `flip` (or `one eighty`, `180`, `rotate`, `upside down`) and the screen turns upside down. Type `flip 90` (or `90`, `sideways`) or `flip 270` (or `270`) and it lies on its side, one way or the other. Each one again puts it back upright; going from one to another goes straight there. You can also hold the talk key and say "one eighty".
 
 It turns the laptop's own screen whenever the lid is open, even with an HDMI screen plugged in; with the lid closed it turns the external screen. There is no "are you sure?" step: if you did not mean it, say it again.
 
@@ -534,7 +528,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 
 **The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
 
-**The setup page (new installs only).** On a Mac that has never run Consigliere, one page comes before the slides: which browser web pages open in (the Mac's default, or Search or Brave if they are installed), the language for talking (empty means the Mac's own), and the tap shortcuts, with an **Allow…** button for Accessibility. **Next** saves the choices into `config.json`, exactly as Settings would, and the slides follow. It shows only when `~/.consigliere/config.json` did not exist when the app started, so a Mac that already uses Consigliere never sees it. Everything on it is also in Settings. (Status: builds; not yet seen on a fresh Mac.)
+**The setup page (new installs only).** On a Mac that has never run Consigliere, one page comes before the slides: which browser web pages open in (the Mac's default, or Search or Brave if they are installed), the language for talking (empty means the Mac's own), and the tap shortcuts, with an **Allow…** button for Accessibility. **Next** saves the choices into `config.json`, exactly as Settings would. A second page, **Teach him a name**, says what already opens (YouTube, Gmail, Google, GitHub, Spotify, Downloads, and every app by its name) and helps you add one page of your own: a name and an address, with a live line showing exactly what to type afterwards (`⌘ ⌘ news ⏎ → https://bbc.com/news`). **Skip** is fine. Then the slides follow. It shows only when `~/.consigliere/config.json` did not exist when the app started, so a Mac that already uses Consigliere never sees it. Everything on it is also in Settings. (Status: builds; not yet seen on a fresh Mac.)
 
 ---
 
@@ -605,7 +599,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   "target": "https://…", "profile": "personal", "living": true }
 ```
 
-`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.apple.Safari`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `timer`, `note`, `reminder`, `flip` (section 9), `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `ipod`, `playpause`, `next`, `louder`, `quieter`, `volume`, `pet` and `home`.
+`kind` is `site`, `app`, `path` or `tool`. For an app, `target` is its bundle identifier (for example `com.apple.Safari`). For a folder, it is the path (`~/Downloads`). `tool` is for built-in things: `timer`, `note`, `reminder`, `flip`, `flip90` and `flip270` (section 9), `help`, `pull` (what `bored` runs), `settings`, `jobs`, `done`, `diary`, `quiet`, `music`, `ipod`, `playpause`, `next`, `louder`, `quieter`, `volume`, `pet` and `home`.
 
 ---
 
@@ -679,7 +673,7 @@ The day's to-do list, the family-business way: they are **jobs**. The thing that
 - **More than five jobs?** The list shows five at a time and scrolls (trackpad or mouse wheel) for the rest; the add line always stays in view. A job you add scrolls into view.
 - **Escape**, or a click anywhere else, closes the list.
 
-**The list can open by itself once a day.** It is off until you set a time in **Settings → Jobs → The list opens by itself at** (`jobs.openListAt`, for example `10:00`; empty, the default, means never). Then, every day, the list opens the first time you are at the Mac after that time (not while a Focus mode with his filter is on, and not after `quiet`), so the day starts with a look at what is on the books. It opens without taking the keyboard, so nothing you are typing lands in it; click the line at the bottom to add. Untouched, it closes after a minute.
+**The list can open by itself once a day.** It is off until you switch on **Settings → Jobs → The list opens by itself** and pick a time (`jobs.openListAt`, for example `10:00`; empty, the default, means never). Then, every day, the list opens the first time you are at the Mac after that time (not while a Focus mode with his filter is on, and not after `quiet`), so the day starts with a look at what is on the books. It opens without taking the keyboard, so nothing you are typing lands in it; click the line at the bottom to add. Untouched, it closes after a minute.
 
 Shortcuts from the box, if you prefer them:
 
