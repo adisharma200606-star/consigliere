@@ -1,89 +1,55 @@
 import AppKit
-import Combine
 import ConsigliereCore
-import SwiftUI
 
 /// The Brain connects everything. It is the only class that knows about all the others.
 ///
-///   hotkeys, the notch sensor  ->  Brain  ->  ConsigliereCore decides  ->  Brain acts  ->  notch, voice, sounds
+///   hotkeys, the notch sensor  ->  Brain  ->  ConsigliereCore decides  ->  a feature acts  ->  notch, voice, sounds
 ///
-/// Two rules shape almost every method here:
+/// Since December 2026 it is a router: it owns the box (typing and talking), decides what Enter means, and hands
+/// the work to a feature (Features/) or a tool (Tools/). Each feature keeps its own state; what they all share,
+/// the notch, the sounds, the voice and the lines, is the `Stage`.
+///
+/// Two rules shape almost everything:
 ///   1. The action happens first. The line, the sound and the voice come after and never hold it up.
-///   2. He never speaks first. Everything below starts from something the person did.
+///   2. He never speaks first. Everything starts from something the person did.
 @MainActor
 final class Brain {
     /// The notch, sounds, voice, lines and settings every feature shares.
     private let stage: Stage
+    var config: Config { stage.config }
+
+    // The features, each with its own state.
     private let timer: TimerFeature
     private let capture: CaptureFeature
     private let music: MusicFeature
     private let character: CharacterFeature
     private let jobs: JobsFeature
     private let asking: AskFeature
-    var config: Config { stage.config }
-
-    /// Every installed app, as catalog entries. Filled in shortly after launch.
-    private var installedApps: [CatalogEntry] = []
+    /// Every built-in tool, found by the target of its catalog entry.
+    private var tools = ToolRegistry<any Tool>()
 
     // The parts.
     private var model: NotchModel { stage.model }
     private var controller: NotchController { stage.controller }
-    private var sounds: SoundPlayer { stage.sounds }
-    private var mouth: Mouth { stage.mouth }
     private let sensor = NotchSensor()
     private let hotkeys = HotkeyCenter()
     private let ears = Ears()
+    private let gestures = KeyGestures()
     private let settingsWindow = SettingsWindow()
     private let tutorialWindow = TutorialWindow()
-    private let gestures = KeyGestures()
+    private let menuBarIcon = MenuBarIcon()
     /// Sparkle, for copies downloaded from GitHub Releases. Off until the signing key is set up.
     private let updater = Updater()
 
-    // What is going on right now.
+    /// Every installed app, as catalog entries. Filled in shortly after launch.
+    private var installedApps: [CatalogEntry] = []
+    /// What the box decided for the text in it right now.
     private var decision: Decision?
     /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
     private var talkSerial = 0
 
-
     init() {
-        let loaded = ConfigStore.load()
-        var config = loaded.config
-        if let problem = loaded.problem { NSLog("Consigliere: config problem, using defaults for now: \(problem)") }
-
-
-        // Bring an existing config up to date with any built-in command added since it was first written
-        // (config.json otherwise keeps whatever catalog it had on day one, forever — see CatalogMigration).
-        let migrationState = CatalogMigrationStore.load()
-        let migrated = CatalogMigration.merge(existing: config.catalog, defaults: DefaultCatalog.entries,
-                                              alreadyOffered: Set(migrationState.offered))
-        if migrated.catalog != config.catalog || migrated.offered != migrationState.offered.sorted() {
-            // A local copy: a closure may not touch `self` (and so `config`) until init has set every property.
-            let before = Set(config.catalog.map(\.name))
-            let added = migrated.catalog.map(\.name).filter { !before.contains($0) }
-            config.catalog = migrated.catalog
-            CatalogMigrationStore.save(CatalogMigrationState(offered: migrated.offered))
-            do {
-                try ConfigStore.save(config)
-                NSLog("Consigliere: added built-in commands to config.json: \(added)")
-            } catch {
-                NSLog("Consigliere: could not save config.json after adding built-ins: \(error)")
-            }
-        }
-
-        // One time only: switch "He may fly out of the notch" back off. A version from 24 October 2026 turned it
-        // on by default for a few hours, and a config saved then kept it on. Adi never wanted it on: he wants him
-        // sitting by the notch when a job is due. After this runs once, the switch is his again.
-        let roamResetKey = "consigliere.roamReset.2026-11"
-        if !UserDefaults.standard.bool(forKey: roamResetKey) {
-            UserDefaults.standard.set(true, forKey: roamResetKey)
-            if config.character.roam {
-                config.character.roam = false
-                try? ConfigStore.save(config)
-                NSLog("Consigliere: switched the fly-out setting back off (one time)")
-            }
-        }
-
-        stage = Stage(config: config)
+        stage = Stage(config: Brain.loadConfig())
         timer = TimerFeature(stage: stage)
         capture = CaptureFeature(stage: stage)
         music = MusicFeature(stage: stage)
@@ -98,13 +64,20 @@ final class Brain {
         stage.saveConfig = { [weak self] config in self?.update(config) }
         stage.searchableProvider = { [weak self] in self?.searchable ?? [] }
         stage.onClose { [weak self] in
-            guard let self = self else { return }
-            if self.ears.isListening { self.ears.stop { _ in } }
+            guard let self = self, self.ears.isListening else { return }
+            self.ears.stop { _ in }
         }
         jobs.openBox = { [weak self] in self?.openBox() }
+        tools = Toolbox.registry(timer: timer, capture: capture, jobs: jobs, music: music, character: character,
+                                 stage: stage,
+                                 showTutorial: { [weak self] in self?.showTutorial() },
+                                 showSettings: { [weak self] in
+                                     guard let self = self else { return }
+                                     self.settingsWindow.show(brain: self)
+                                 })
         wireModel()
         applyConfig()
-        sounds.preload()
+        stage.sounds.preload()
         ears.requestPermissions()
         sensor.onClick = { [weak self] in self?.capture.pull() }
         sensor.onDrop = { [weak self] things in self?.capture.handleDrop(things) }
@@ -112,8 +85,8 @@ final class Brain {
         sensor.start()
         controller.onSettings = { [weak self] in self?.openSettings() }
         controller.onDismiss = { [weak self] in
-            self?.sounds.play(.close)
-            self?.close()
+            self?.stage.sounds.play(.close)
+            self?.stage.close()
         }
         controller.onEnter = { [weak self] in
             guard let self = self else { return }
@@ -145,10 +118,10 @@ final class Brain {
             return
         }
         let catalog = config.catalog
-        DispatchQueue.global(qos: .utility).async {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
             let found = AppIndex.scan()
             let entries = InstalledApps.entries(from: found, excluding: catalog)
-            DispatchQueue.main.async { [weak self] in self?.installedApps = entries }
+            DispatchQueue.main.async { self?.installedApps = entries }
         }
     }
 
@@ -157,12 +130,13 @@ final class Brain {
         return config.includeInstalledApps ? config.catalog + installedApps : config.catalog
     }
 
+
     func showTutorial() {
         tutorialWindow.show(hotkeys: config.hotkeys, theme: model.theme)
     }
 
     func shutDown() {
-        mouth.stop()
+        stage.mouth.stop()
         capture.persistStash()
         JobsStore.save(jobs.jobDay)
     }
@@ -183,12 +157,12 @@ final class Brain {
         music.apply()
         model.theme = NotchTheme(config.theme)
         controller.apply(model.theme)
-        mouth.apply(config.theme.voice)
-        sounds.apply(config.feedback)
+        stage.mouth.apply(config.theme.voice)
+        stage.sounds.apply(config.feedback)
         ears.setLocale(config.resolvedSpeechLocale())
         character.apply()
         ClockTimer.refreshIfStale()
-        showMenuBarIcon(config.menuBarIcon)
+        menuBarIcon.show(config.menuBarIcon) { [weak self] in self?.contextMenu() }
 
         hotkeys.removeAll()
         let ok = [
@@ -209,6 +183,7 @@ final class Brain {
         gestures.apply(on: config.hotkeys.gestures)
     }
 
+    /// What each button and row in the notch calls. The views only ever call these closures.
     private func wireModel() {
         model.onTextChange = { [weak self] text in self?.textChanged(text) }
         model.onSubmit = { [weak self] index in self?.submit(choosing: index) }
@@ -222,7 +197,6 @@ final class Brain {
         model.onTimerSet = { [weak self] seconds in self?.timer.setSetup(seconds) }
         model.onTimerStart = { [weak self] in self?.timer.startFromSetup() }
         model.onTimerPause = { [weak self] in self?.timer.pauseOrResume() }
-
         model.onGlanceOpen = { [weak self] index in self?.capture.openGlanceItem(index) }
         model.onGlanceTick = { [weak self] index in self?.capture.tickGlanceItem(index) }
         model.onGlanceButton = { [weak self] index in self?.capture.glanceButton(index) }
@@ -235,7 +209,7 @@ final class Brain {
         model.onSettings = { [weak self] in self?.openSettings() }
         model.onFolderToggle = { [weak self] id in self?.jobs.toggleFolder(id) }
         model.onJobMove = { [weak self] id, group in self?.jobs.move(id, to: group) }
-        model.onJobDraftChange = { [weak self] in self?.cancelAutoClose() }
+        model.onJobDraftChange = { [weak self] in self?.stage.cancelAutoClose() }
         model.onCharacterTap = { [weak self] in self?.character.pet() }
     }
 
@@ -243,21 +217,21 @@ final class Brain {
 
     private func toggleBox() {
         if controller.isOpen && model.screen == .input {
-            sounds.play(.close)
-            close()
+            stage.sounds.play(.close)
+            stage.close()
         } else {
             openBox()
         }
     }
 
     private func openBox(listening: Bool = false) {
-        cancelAutoClose()
+        stage.cancelAutoClose()
         model.text = ""
         model.isListening = listening
         model.screen = .input
         textChanged("")
         controller.open(takeKeyboard: true)
-        sounds.play(.open)
+        stage.sounds.play(.open)
     }
 
     private func textChanged(_ text: String) {
@@ -273,38 +247,19 @@ final class Brain {
         model.rows = decision.results.enumerated().map { index, hit in
             var title = hit.entry.shownName
             if decision.mode == .search, let query = decision.query, !query.isEmpty { title += "  ›  \(query)" }
-            return NotchModel.Row(id: index, title: title, detail: Brain.whereItOpens(hit.entry, searching: decision.mode == .search, config: config))
+            return NotchModel.Row(id: index, title: title, detail: whereItOpens(hit.entry, searching: decision.mode == .search))
         }
     }
 
     /// The small grey text on the right of a row: where this thing will open.
-    private static func whereItOpens(_ entry: CatalogEntry, searching: Bool, config: Config) -> String {
+    private func whereItOpens(_ entry: CatalogEntry, searching: Bool) -> String {
         switch entry.kind {
         case .site:
             if searching { return "search" }
             return config.usesBrave ? "Brave, \(entry.profile ?? "personal")" : config.browserName
         case .app: return "app"
         case .path: return "Finder"
-        case .tool:
-            switch entry.target {
-            case "note": return searching ? "Apple Notes" : "your notes"
-            case "reminder": return searching ? "Apple Reminders" : "coming up"
-            case "flip": return "the screen"
-            case "help": return "the guide"
-            case "pull": return "your stash"
-            case "settings": return "settings"
-            case "jobs": return searching ? "the books" : "today's jobs"
-            case "done": return "the books"
-            case "diary": return "apple notes"
-            case "quiet": return "until tomorrow"
-            case "music": return searching ? "music" : "play"
-            case "playpause", "next": return "music"
-            case "ipod": return "your music"
-            case "louder", "quieter", "volume": return "volume"
-            case "pet": return "your dragon"
-            case "home": return "back in the notch"
-            default: return "in the notch"
-            }
+        case .tool: return tools.handler(for: entry.target)?.subtitle(searching: searching) ?? "in the notch"
         }
     }
 
@@ -317,8 +272,8 @@ final class Brain {
         case .empty where index == nil && model.rows.isEmpty:
             return
         case .nothing:
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil)
+            stage.sounds.play(.unknown)
+            stage.showLine(category: "unknown", target: nil)
             return
         default:
             break
@@ -329,70 +284,27 @@ final class Brain {
         run(plan)
     }
 
-    // MARK: - Doing things
-
     private func run(_ plan: ActionPlan) {
         switch plan {
         case .openURL, .openApp, .openPath:
             // Rule 1: the thing opens first.
             Opener.run(plan, config: config)
-            count(plan.entryName)
+            stage.count(plan.entryName)
             jobs.opened(plan.entryName)
-            showLine(category: plan.lineCategory, target: plan.entryName)
+            stage.showLine(category: plan.lineCategory, target: plan.entryName)
 
         case .openTool(let tool, let argument, let entry):
-            count(entry)
-            switch tool {
-            case "timer": timer.command(argument, entry: entry)
-            case "note": capture.note(argument, entry: entry)
-            case "reminder": capture.reminder(argument, entry: entry)
-            case "pull": capture.pull(fromBox: true)
-            case "flip": flipScreen(entry: entry)
-            case "help":
-                close()
-                showTutorial()
-            case "settings":
-                close()
-                settingsWindow.show(brain: self)
-            case "jobs": jobs.command(argument)
-            case "done": jobs.doneCommand(argument)
-            case "diary": jobs.diary(argument)
-            case "quiet": jobs.quietForToday()
-            case "music": music.command(argument)
-            case "ipod": music.open(wheel: true)
-            case "playpause", "next", "louder", "quieter", "volume": music.control(tool, argument)
-            case "pet": character.pet()
-            case "home": character.sendHome()
-            default:
-                sounds.play(.unknown)
-                showLine(category: "unknown", target: nil)
+            stage.count(entry)
+            guard let handler = tools.handler(for: tool) else {
+                stage.sounds.play(.unknown)
+                stage.showLine(category: "unknown", target: nil)
+                return
             }
+            handler.run(ToolCall(tool: tool, argument: argument, entry: entry))
 
         case .ask(let question):
             asking.ask(question)
         }
-    }
-
-    private func count(_ entryName: String) {
-        stage.count(entryName)
-    }
-
-    // MARK: - Lines
-
-    private func showLine(category: String, target: String?, text: String? = nil, alwaysSpeak: Bool = false, hold: Double? = nil) {
-        stage.showLine(category: category, target: target, text: text, alwaysSpeak: alwaysSpeak, hold: hold)
-    }
-
-    private func closeAfter(_ seconds: Double) {
-        stage.closeAfter(seconds)
-    }
-
-    private func cancelAutoClose() {
-        stage.cancelAutoClose()
-    }
-
-    private func close() {
-        stage.close()
     }
 
     // MARK: - Talking
@@ -400,7 +312,7 @@ final class Brain {
     private func startTalking() {
         guard !ears.isListening else { return }
         talkSerial += 1
-        mouth.stop()
+        stage.mouth.stop()
         openBox(listening: true)
         let hints = searchable.flatMap { $0.keys }
         ears.start(hints: hints, keepSound: config.gnani.on && GnaniClient.hasKey) { [weak self] heard in
@@ -437,7 +349,7 @@ final class Brain {
         model.isListening = false
         let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty {
-            close()
+            stage.close()
             return
         }
         model.text = text
@@ -448,72 +360,28 @@ final class Brain {
         }
     }
 
-    // MARK: - Flipping the screen
-
-    private func flipScreen(entry: String) {
-        close()
-        // Let the notch get out of the way before the whole screen turns. ScreenRotator then checks that
-        // the screen really moved, trying other ways of asking if it did not (which can take a couple of
-        // seconds with an HDMI screen plugged in), so the line is only said once it has actually turned.
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 350_000_000)
-            let outcome = await ScreenRotator.toggleOneEighty()
-            guard let self = self else { return }
-            switch outcome {
-            case .rotated:
-                self.stage.speak("open_tool", target: entry)
-            case .busy:
-                break
-            case .failed(let problem):
-                self.sounds.play(.unknown)
-                self.showLine(category: "unknown", target: nil, text: problem, hold: 6)
-            }
-        }
-    }
-
-    // MARK: - The right-click menu, and a test line for the settings window
+    // MARK: - Settings, the right-click menu, and a test line for the settings window
 
     /// The settings window, from the gear, Command-comma, the menu bar icon or the right-click menu.
     /// The notch closes first, so the window is not hidden behind it and gets the keyboard.
     private func openSettings() {
-        if controller.isOpen { close() }
+        if controller.isOpen { stage.close() }
         settingsWindow.show(brain: self)
-    }
-
-    private var statusItem: NSStatusItem?
-    private let statusMenu = StatusMenu()
-
-    /// The menu bar icon: the same menu as a right-click on the notch, but always there to click.
-    private func showMenuBarIcon(_ on: Bool) {
-        guard on else {
-            if let item = statusItem { NSStatusBar.system.removeStatusItem(item) }
-            statusItem = nil
-            return
-        }
-        guard statusItem == nil else { return }
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "Consigliere")
-        item.button?.toolTip = "Consigliere"
-        // Built fresh each time it opens, so "Mute him" and "Cancel the timer" are up to date.
-        statusMenu.build = { [weak self] in self?.contextMenu() }
-        item.menu = statusMenu.menu
-        statusItem = item
     }
 
     private func contextMenu() -> NSMenu {
         let menu = NSMenu()
+        let mouth = stage.mouth
         menu.addItem(MenuAction("Music") { [weak self] in self?.music.open() })
-
         menu.addItem(MenuAction("Settings…") { [weak self] in self?.openSettings() })
         menu.addItem(MenuAction(mouth.isMuted ? "Let him talk" : "Mute him") { [weak self] in
             guard let self = self else { return }
-            self.mouth.isMuted.toggle()
-            if self.mouth.isMuted { self.mouth.stop() }
-            self.showLine(category: self.mouth.isMuted ? "muted_on" : "muted_off", target: nil, alwaysSpeak: !self.mouth.isMuted)
+            mouth.isMuted.toggle()
+            if mouth.isMuted { mouth.stop() }
+            self.stage.showLine(category: mouth.isMuted ? "muted_on" : "muted_off", target: nil, alwaysSpeak: !mouth.isMuted)
         })
         if timer.isRunning {
             menu.addItem(MenuAction("Cancel the timer") { [weak self] in self?.timer.cancel() })
-
         }
         // Only in copies with a real update key (downloaded releases); see Updater.swift.
         if updater.isAvailable {
@@ -525,47 +393,7 @@ final class Brain {
     }
 
     func sayTestLine(with voice: VoiceTheme) {
-        mouth.apply(voice)
-        mouth.say(text: "Opening YouTube. Mamma mia.")
-    }
-}
-
-/// A menu item that runs a closure, so the menu needs no target-action plumbing.
-final class MenuAction: NSMenuItem {
-    private let run: () -> Void
-
-    init(_ title: String, run: @escaping () -> Void) {
-        self.run = run
-        super.init(title: title, action: #selector(fire), keyEquivalent: "")
-        target = self
-    }
-
-    required init(coder: NSCoder) {
-        fatalError("not used")
-    }
-
-    @objc private func fire() {
-        run()
-    }
-}
-
-/// The menu bar icon's menu. macOS asks for its items just before it opens; they are copied from a freshly
-/// built menu each time, so they always match the moment (muted or not, a timer running or not).
-final class StatusMenu: NSObject, NSMenuDelegate {
-    let menu = NSMenu()
-    var build: () -> NSMenu? = { nil }
-
-    override init() {
-        super.init()
-        menu.delegate = self
-    }
-
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        menu.removeAllItems()
-        guard let fresh = build() else { return }
-        for item in fresh.items {
-            fresh.removeItem(item)
-            menu.addItem(item)
-        }
+        stage.mouth.apply(voice)
+        stage.mouth.say(text: "Opening YouTube. Mamma mia.")
     }
 }
