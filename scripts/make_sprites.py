@@ -1,6 +1,6 @@
 """Draws the little dragon that lives in the notch, as pixel art, into App/Consigliere/Resources/character/.
 
-He is original art, made here, so he can ship in the repo. To use someone else (a Dragonite, say), drop your
+He is original art, made here, so he can ship in the repo. To use a different character (art you did not make, say), drop your
 own PNGs into ~/.consigliere/character/ (see docs/GUIDE.md, "The character"); those are never committed.
 
 Four frames, all facing right (the app mirrors them when he flies left):

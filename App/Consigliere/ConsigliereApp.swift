@@ -18,6 +18,7 @@ struct ConsigliereApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var brain: Brain?
+    private var firstRun: FirstRunWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // LSUIElement already hides the Dock icon; this makes sure of it when run from Xcode.
@@ -25,9 +26,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotchTheme.registerFonts()
         // Before the brain loads anything: carry the files over from when the app was called Brochacho.
         for line in ConsiglierePaths.moveOldFolders() { NSLog("Consigliere: \(line)") }
+        // Also before the brain: the saved keys and small settings, from the app's old identifier to its new one.
+        IdentityMigration.runOnce()
+        // Asked before the brain exists, because loading the config creates config.json. On a new install the
+        // tutorial is marked seen here so the brain does not show it as well: the setup page shows it next.
+        let newInstall = FirstRunWindow.isNewInstall()
+        if newInstall { TutorialWindow.markSeen() }
         let brain = Brain()
         brain.start()
         self.brain = brain
+        if newInstall {
+            let firstRun = FirstRunWindow()
+            self.firstRun = firstRun
+            // A moment after launch, like the tutorial, so it does not fight the permission prompts.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak brain] in
+                guard let brain = brain else { return }
+                firstRun.show(brain: brain)
+            }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

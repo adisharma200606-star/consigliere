@@ -109,8 +109,9 @@ enum AskClient {
     // MARK: the key
 
     enum Keychain {
-        // Still the app's old name on purpose: the keys already saved in the Keychain are filed under it.
-        private static let service = "com.adi.brochacho"
+        // The app's own name. Keys saved before 14 December 2026 were filed under the old one ("com.adi.brochacho");
+        // IdentityMigration copies them across at the first launch of the renamed app.
+        private static let service = AppIdentity.current
         /// The Ollama key. Internal rather than private only because it is a default argument below. The old
         /// Claude key, under "anthropic-api-key", is no longer read by anything.
         static let askAccount = "ollama-api-key"

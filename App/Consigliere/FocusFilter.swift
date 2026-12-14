@@ -30,8 +30,9 @@ struct ConsigliereFocusFilter: SetFocusFilterIntent {
 /// What the Focus filter last said. Kept in the app's own defaults, because macOS may call the filter while
 /// the Brain is busy (or before it exists).
 enum FocusQuiet {
-    // Still the app's old name on purpose, so the saved setting carries over from Brochacho.
-    private static let key = "brochacho.focusQuiet"
+    // Called "brochacho.focusQuiet" until 14 December 2026; IdentityMigration carries the old value across.
+    // Internal rather than private only so the migration can name it.
+    static let key = "consigliere.focusQuiet"
 
     static var isOn: Bool {
         get { UserDefaults.standard.bool(forKey: key) }

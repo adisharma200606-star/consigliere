@@ -4,7 +4,7 @@
 name: Consigliere
 
 options:
-  bundleIdPrefix: com.adi
+  bundleIdPrefix: io.github.adisharma200606-star
   deploymentTarget:
     macOS: "13.0"
   createIntermediateGroups: true
@@ -70,9 +70,11 @@ targets:
         NSRemindersFullAccessUsageDescription: "Consigliere adds the reminders you type into the notch."
     settings:
       base:
-        # Still the app's old name on purpose. macOS files the permissions (microphone, Reminders, Automation)
-        # and the saved settings under this identifier, so changing it would make the Mac forget them all.
-        PRODUCT_BUNDLE_IDENTIFIER: com.adi.brochacho
+        # The name macOS knows the app by. Until 14 December 2026 it was com.adi.brochacho; why this one is in
+        # IdentityMigration.swift (AppIdentity), which must say the same. macOS files the permissions (microphone,
+        # Reminders, Automation, Accessibility) under this name, so changing it makes the Mac ask for them again
+        # once. The saved keys and small settings are carried across by IdentityMigration at the first launch.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.adisharma200606-star.consigliere
         SWIFT_VERSION: "5.0"
         MACOSX_DEPLOYMENT_TARGET: "13.0"
         # Signed "to run locally". It launches processes and sends AppleScript, so it is not sandboxed.

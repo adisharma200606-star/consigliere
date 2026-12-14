@@ -10,7 +10,7 @@ import SwiftUI
 ///        - or numbered PNGs: idle_0.png, idle_1.png… and fly_0.png, fly_1.png…;
 ///      A folder with any other pictures in it uses those as the idle frames.
 ///   2. The little dragon that ships inside the app (scripts/make_sprites.py).
-/// Someone else's art (a Dragonite) belongs in the folder, never in the repo.
+// Art you did not make yourself (a character from a game, say) belongs in the folder, never in the repo.
 struct CharacterFrames {
     var idle: [NSImage]
     var fly: [NSImage]

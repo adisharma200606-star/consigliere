@@ -208,14 +208,28 @@ A job you **start** (section 20) always uses Consigliere's own timer, because at
 
 ### Making the two shortcuts (once, about two minutes)
 
-Open the **Shortcuts** app.
+You do not need them: without them `timer 10` simply runs Consigliere's own timer beside the notch. Make them if you would rather have the Clock app's timer in the menu bar.
 
-1. **File → New Shortcut.** Name it exactly `Consigliere Timer` (click the name at the top).
-2. In the search box on the right, find **Get Numbers from Input** and drag it in. It should read *Get numbers from Shortcut Input*.
-3. Find **Start Timer** (from Clock) and drag it in under it. Click the duration, choose the **Numbers** variable, and set the unit to **seconds**.
-4. **File → New Shortcut** again, named exactly `Consigliere Timer Stop`, with one action: **Cancel Timer** (from Clock). If your Mac's Shortcuts has no Cancel Timer action, skip this one: cancel from the timer in the menu bar instead, and `timer stop` will remind you of that.
+**The first one, `Consigliere Timer`.** It receives a number of seconds from Consigliere and starts a Clock timer that long.
 
-Consigliere notices new shortcuts within five minutes, or straight away after a restart. To test the first one without Consigliere, run `echo 30 > /tmp/t.txt && shortcuts run "Consigliere Timer" --input-path /tmp/t.txt` in Terminal. A 30-second timer should appear in the menu bar.
+1. Open the **Shortcuts** app (it is in Applications, or press ⌘Space and type Shortcuts).
+2. **File → New Shortcut.** Click the name at the top of the new window and type exactly `Consigliere Timer`: capital C, capital T, one space, nothing after it. The name is how Consigliere finds it.
+3. On the right is a search box for actions. Type `get numbers` and drag **Get Numbers from Input** into the empty shortcut. It should read *Get numbers from Shortcut Input*. (If it says something else in blue, click that and choose **Shortcut Input**.)
+4. Search for `start timer` and drag **Start Timer** (it has the Clock icon) in under the first action.
+5. In Start Timer, click the blue duration. Choose the **Numbers** variable (the output of the first action) as the amount, and set the unit to **seconds**. It should read *Start a timer for Numbers seconds*.
+6. Close the window. Shortcuts saves by itself.
+
+**The second one, `Consigliere Timer Stop`.** It cancels the Clock timer, for `timer stop`.
+
+1. **File → New Shortcut**, named exactly `Consigliere Timer Stop`.
+2. Search for `cancel timer` and drag in **Cancel Timer** (Clock). Nothing to fill in. Close the window.
+3. If your Mac's Shortcuts has no Cancel Timer action, skip this one: cancel from the timer in the menu bar instead, and `timer stop` will remind you of that.
+
+**Check it.** In Terminal: `shortcuts list | grep Consigliere` should print both names, spelled exactly as above. Then `echo 30 > /tmp/t.txt && shortcuts run "Consigliere Timer" --input-path /tmp/t.txt` should put a 30-second timer in the menu bar. The first time, macOS may ask whether Shortcuts may use Clock: allow it.
+
+Consigliere looks at the list of your shortcuts when it starts and again every five minutes (half a minute if the Shortcuts app did not answer), so new ones are noticed without a restart. It only looks at the names; it never reads what is inside a shortcut. If a shortcut exists but fails when run, that one timer falls back to Consigliere's own.
+
+**Why there is no ready-made file to double-click.** A shortcut can be shared as a file: in Shortcuts, right-click it → **Share → Export File**, and anyone can double-click the `.shortcut` file to add it. But macOS only opens shortcut files that Apple's servers have signed, and the file holds the internal names of the Clock actions, which differ between macOS versions. None was exported from a Mac where it is known to work, so none ships with Consigliere rather than one that might not open. If you make them and they work, exporting them (Share → Export File, "Anyone") and adding the two files to the project would let the next person skip these steps.
 
 ### Picking a length without typing it
 
@@ -513,6 +527,8 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 **The menu: Music, Settings, Mute him, Cancel the timer (when Consigliere's own timer is running), Quit.** Right-click his head in the menu bar, click the **gear icon in the menu bar**, or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while something shows beside it, because the notch's own window catches the click first; the menu bar has no such problem. Hide the gear icon in **Settings → Advanced → Icon in the menu bar**, or `menuBarIcon: false` in the config; his head stays.
 
 **The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
+
+**The setup page (new installs only).** On a Mac that has never run Consigliere, one page comes before the slides: which browser web pages open in (the Mac's default, or Search or Brave if they are installed), the language for talking (empty means the Mac's own), and the tap shortcuts, with an **Allow…** button for Accessibility. **Next** saves the choices into `config.json`, exactly as Settings would, and the slides follow. It shows only when `~/.consigliere/config.json` did not exist when the app started, so a Mac that already uses Consigliere never sees it. Everything on it is also in Settings. (Status: builds; not yet seen on a fresh Mac.)
 
 ---
 
@@ -861,6 +877,17 @@ When new code is ready, one command does everything: gets it, builds it, signs i
 ```
 
 The first time takes a few minutes; after that about a minute. If you added your Apple ID in Xcode (Settings → Accounts), the app is signed the same way every time and macOS keeps its permissions between updates. Without it, macOS may ask for the microphone and the other permissions again after an update.
+
+**The new name, once (December 2026).** Until 14 December 2026 macOS knew the app as `com.adi.brochacho`; now it is `io.github.adisharma200606-star.consigliere` (why that one: `IdentityMigration.swift`). The first time the renamed app starts, it copies your saved keys (Ollama, Spotify, Gnani, any other) and its small settings (tutorial seen, last timer length, where his head sits, and so on) across from the old name, and leaves the old ones where they were. Your `~/.consigliere` folder and `config.json` are not affected at all. What cannot be copied, because macOS ties it to the app's name, has to be allowed again, once:
+
+- **Keychain:** macOS may ask "Consigliere wants to use your confidential information stored in com.adi.brochacho", once for each saved key (on Adi's Mac, five). Click **Always Allow**. If you click Deny, it asks again at the next two starts; after that, paste the key again in Settings.
+- **Accessibility** (the tap shortcuts): System Settings → Privacy & Security → Accessibility. The old Consigliere entry may still be listed; remove it with **−** and switch on the new one, or Settings → General → Shortcuts → **Allow…**.
+- **Microphone** and **Speech Recognition** (hold-to-talk): asked the first time you talk.
+- **Automation** (saving the page in front, Notes and the diary, Spotify and Music): asked the first time each app is used.
+- **Reminders**: asked the first time you add one.
+- **System Audio Recording** (the bars that move with Spotify): asked the first time music plays with the bars on.
+- **The Focus filter**, if you had added one: add it again (section 21).
+- **His head in the menu bar**: if macOS shows him under "Allow in the menu bar" (System Settings → Menu Bar) as a new app, switch him on there.
 
 New built-in commands are added to your config automatically the next time Consigliere starts after an update. If you deliberately deleted one in Settings, it stays deleted; only genuinely new commands get added. Built-in commands that have been retired are taken out of your config the same way.
 

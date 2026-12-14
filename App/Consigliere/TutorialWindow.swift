@@ -6,12 +6,24 @@ import SwiftUI
 /// settings, or by typing "help" in the notch. The hotkeys shown are whatever the config says right now.
 @MainActor
 final class TutorialWindow {
-    // Still the app's old name on purpose, so the tutorial does not show again after the rename.
-    private static let seenKey = "brochacho.tutorialSeen.v1"
+    // Called "brochacho.tutorialSeen.v1" until 14 December 2026; IdentityMigration carries the old value across.
+    // Internal rather than private only so the migration can name it.
+    static let seenKey = "consigliere.tutorialSeen.v1"
     private var window: NSWindow?
 
+    /// Also true when the app under its old name saw it, read straight from the old settings file. The
+    /// migration normally copies that across; this is a second guard, so a Mac that has seen it never sees
+    /// it again at launch whatever happens to the copy.
     static var hasBeenSeen: Bool {
-        return UserDefaults.standard.bool(forKey: seenKey)
+        if UserDefaults.standard.bool(forKey: seenKey) { return true }
+        let old = UserDefaults.standard.persistentDomain(forName: AppIdentity.old)
+        return (old?["brochacho.tutorialSeen.v1"] as? Bool) ?? false
+    }
+
+    /// Records it as seen without showing it. The first-run setup does this before the Brain starts, because
+    /// it shows the slides itself, right after its own page.
+    static func markSeen() {
+        UserDefaults.standard.set(true, forKey: seenKey)
     }
 
     func show(hotkeys: Hotkeys, theme: NotchTheme) {

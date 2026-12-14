@@ -544,7 +544,7 @@ private struct JobsPage: View {
                 ToggleRow(title: "Ollama sorts new jobs", detail: "Only when the plain rules can't tell what a job opens or which folder it goes in. Sends the job's title and the names of your things and folders.",
                           on: $state.config.jobs.smart)
             }
-            More(title: "Gengar's timing") {
+            More(title: "His timing") {
                 FieldRow(title: "He comes out from", detail: "HH:MM", text: $state.config.jobs.dayStart, width: 90)
                 FieldRow(title: "Bedtime", detail: "HH:MM; before 04:00 means after midnight", text: $state.config.jobs.bedtime, width: 90)
                 IntRow(title: "Minutes between visits", value: $state.config.jobs.cooldownMinutes)
@@ -631,7 +631,7 @@ private struct AdvancedPage: View {
                 ToggleRow(title: "The pictures face left", on: $state.config.character.facesLeft)
             }
             Card(title: "Mac") {
-                ToggleRow(title: "Icon in the menu bar", detail: "Settings, Mute, Quit. Right-clicking Gengar does the same.", on: $state.config.menuBarIcon)
+                ToggleRow(title: "Icon in the menu bar", detail: "Settings, Mute, Quit. Right-clicking the character does the same.", on: $state.config.menuBarIcon)
                 FieldRow(title: "Language for talking", detail: "Empty: this Mac's language. Or en-IN, en-US, en-GB", text: $state.config.speechLocale, width: 90)
                 if state.config.usesBrave {
                     FieldRow(title: "Brave personal profile folder", text: $state.config.brave.personalProfileDir)
