@@ -1,0 +1,537 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!-- Cold open for the Consigliere launch film (beat O). 14.0 s, 1920x1080, drawn on one canvas from scratch for every
+     frame: window.seek(t) depends on nothing but t. Runs on the walkthrough pipeline: plan-O.json ("page":
+     "coldopen.html", one clip, no dissolves) with render.js and assemble.sh.
+     Story: evening; he comes home tired with a briefcase, puts it down, a voice from the window asks for
+     "YouTube… cute cats", he rolls his eyes ("Ahh… not again"), shuffles under the window, and the camera pushes into
+     the window, which turns out to be the MacBook notch. The last 0.2 s is the notch alone on the white plate.
+     The mascot follows logo.svg: faceless navy-black head, two amber eyes, top hat with a red band, black suit,
+     white collar, red tie. All acting is in the eyes and the posture. -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+#cv{position:absolute;left:0;top:0;width:1920px;height:1080px}
+/* burned-in captions: bottom third, white on a soft dark band, only while the line is spoken */
+.cap{position:absolute;left:0;width:1920px;top:898px;text-align:center;opacity:0;z-index:40}
+.cap span{display:inline-block;padding:15px 42px 19px;border-radius:20px;background:rgba(8,10,14,.70);box-shadow:0 10px 46px rgba(0,0,0,.38);
+  color:#fff;font-size:58px;font-weight:600;letter-spacing:-.012em;line-height:1.1;white-space:nowrap}
+.cap.off span{font-style:italic;font-weight:500}   /* the voice from outside: italic, as subtitles mark an off-screen voice */
+/* the page that opens under the notch: generic video site, no real logo */
+#card{position:absolute;overflow:hidden;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.10);z-index:20;opacity:0}
+#cardIn{position:absolute;top:0;width:1040px;height:620px;color:#0f0f0f;transform:scale(1.25);transform-origin:0 0}
+.bbar{position:absolute;left:0;top:0;width:1040px;height:52px;background:#F3F4F6;border-bottom:1px solid #E4E6EA;display:flex;align-items:center;padding:0 20px;gap:9px}
+.bbar i{width:13px;height:13px;border-radius:50%;background:#D9DCE1;display:block}
+.bbar .url{position:absolute;left:250px;width:540px;height:32px;top:10px;border-radius:9px;background:#fff;border:1px solid #E1E3E8;font-size:16px;color:#5c6270;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.yrow{position:absolute;left:28px;top:66px;width:984px;height:52px;display:flex;align-items:center;gap:22px}
+.srch{height:46px;width:560px;margin-left:150px;border-radius:99px;border:1px solid #D7D9DE;display:flex;align-items:center;padding:0 22px;font-size:21px;color:#111;gap:12px;white-space:nowrap}
+.srch svg{width:20px;height:20px}
+.thumb{position:absolute;left:28px;top:136px;width:640px;height:360px;border-radius:16px;background:linear-gradient(135deg,#F8E1C8,#EDBB8E);display:flex;align-items:center;justify-content:center}
+.ttl{position:absolute;left:28px;top:512px;font-size:27px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.meta{position:absolute;left:28px;top:552px;font-size:18px;color:#606060;white-space:nowrap}
+.side{position:absolute;left:696px;top:136px;width:320px}
+.si{display:flex;gap:14px;height:90px;margin-bottom:0px}
+.si .st{width:142px;height:80px;border-radius:10px;flex:none}
+.si .sx{font-size:17px;font-weight:600;line-height:1.22;padding-top:2px;white-space:normal}
+.si .sm{font-size:14px;color:#6a6a6a;font-weight:400;margin-top:5px}
+</style></head><body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="card"><div id="cardIn">
+    <div class="bbar"><i></i><i></i><i></i><div class="url">youtube.com/results?search_query=cute+cats</div></div>
+    <div class="yrow"><svg width="52" height="36" viewBox="0 0 52 36"><rect width="52" height="36" rx="10" fill="#E0302A"/><path d="M21 10.5 L34 18 L21 25.5 Z" fill="#fff"/></svg>
+      <div class="srch"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#333" stroke-width="2"/><path d="M13 13 L18 18" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>cute cats</div></div>
+    <div class="thumb"><svg width="96" height="66" viewBox="0 0 52 36"><rect width="52" height="36" rx="10" fill="#E0302A"/><path d="M21 10.5 L34 18 L21 25.5 Z" fill="#fff"/></svg></div>
+    <div class="ttl">Cute cats compilation, 10 hours</div>
+    <div class="meta">Whisker Hour · 2.4M views · 3 days ago</div>
+    <div class="side">
+      <div class="si"><div class="st" style="background:#DCE7F2"></div><div class="sx">Cat meets cucumber<div class="sm">880K views</div></div></div>
+      <div class="si"><div class="st" style="background:#E6EFD9"></div><div class="sx">Kitten discovers the stairs<div class="sm">1.1M views</div></div></div>
+      <div class="si"><div class="st" style="background:#F1E2EA"></div><div class="sx">Sleepy cats and rain<div class="sm">3.7M views</div></div></div>
+      <div class="si"><div class="st" style="background:#EDE6D6"></div><div class="sx">Cats who hate Mondays<div class="sm">640K views</div></div></div>
+    </div>
+  </div></div>
+  <div class="cap off" id="cap1"><span>YouTube… cute cats.</span></div>
+  <div class="cap" id="cap2"><span>Ahh… not again.</span></div>
+</div>
+<script>
+// ================= the timeline in one place =================
+// Every time below is film seconds. cues-O.json is written from the same numbers (window.CUES()).
+const T = {
+  doorOpen: [0.30, 0.85], doorClose: [2.00, 2.42],
+  walk: [1.10, 4.05], putDown: [4.10, 4.50], slump: [4.62, 5.10], blink: [5.20, 6.35],
+  voice1: [6.60, 8.20], snap: 6.74,
+  turn: [8.50, 8.85], roll: [8.95, 9.70], sigh: [9.05, 9.50], voice2: [9.50, 10.60],
+  shuffle: [10.20, 11.05], lookUp: [11.00, 11.25],
+  push: [11.20, 12.00], dark: [11.72, 12.08], shrink: [12.10, 12.66],
+  page: [12.70, 13.08], pageOut: [13.55, 13.80], end: 14.0,
+};
+const DUR = T.end;
+window.clipDur = () => DUR;
+
+// ================= helpers =================
+const W = 1920, H = 1080, FLOOR = 880, S = 0.82;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'), octx = off.getContext('2d');
+let DPR = 1;
+function setup() { DPR = Math.max(1, window.devicePixelRatio || 1); for (const c of [cv, off]) { c.width = W * DPR; c.height = H * DPR; } }
+setup();
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+const loglerp = (a, b, u) => Math.exp(lerp(Math.log(a), Math.log(b), u));
+const E = {
+  lin: u => u,
+  io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
+  i: u => u * u * u,
+  o: u => 1 - Math.pow(1 - u, 3),
+  s: u => -(Math.cos(Math.PI * u) - 1) / 2,
+};
+// keyframes [[t, v, ease?], ...]: the ease belongs to the segment that ends at that key
+function kf(t, k) {
+  if (t <= k[0][0]) return k[0][1];
+  for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i]; return lerp(a[1], b[1], E[b[2] || 'io']((t - a[0]) / (b[0] - a[0]))); }
+  return k[k.length - 1][1];
+}
+// a fixed pseudo-random sequence, so the stars are the same in every frame and every render
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const STARS = (() => { const r = rng(7), a = []; for (let i = 0; i < 46; i++) a.push({ x: (r() * 2 - 1) * 280, y: 6 + r() * 300, r: .9 + r() * 1.5, ph: r() * 6.28, sp: 1.5 + r() * 2.5 }); return a; })();
+
+// The notch shape (and the window's): flat top along y = 0, small outward flares where it meets the top edge,
+// rounded bottom corners. One path for the room's window and for the Mac's notch, so one can become the other.
+function notchPath(c, cx, w, h, r, f) {
+  const L = cx - w / 2, R = cx + w / 2;
+  r = Math.min(r, h * .9, w / 2); f = Math.min(f, h * .4);
+  c.beginPath();
+  c.moveTo(L - f, -60); c.lineTo(L - f, 0); c.quadraticCurveTo(L, 0, L, f);
+  c.lineTo(L, h - r); c.arcTo(L, h, L + r, h, r); c.lineTo(R - r, h); c.arcTo(R, h, R, h - r, r);
+  c.lineTo(R, f); c.quadraticCurveTo(R, 0, R + f, 0); c.lineTo(R + f, -60); c.closePath();
+}
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function ell(c, x, y, rx, ry) { c.beginPath(); c.ellipse(x, y, Math.max(.01, rx), Math.max(.01, ry), 0, 0, Math.PI * 2); }
+
+// ================= the camera =================
+// Wide on the room; a small push toward him for "not again"; then a push anchored on the window's top centre
+// (world (960, 0) stays at the top of the frame for the whole push, because cy = 540 / z).
+const WIN = { cx: 960, w: 520, h: 110, r: 34, f: 12 };   // the window, in room pixels
+const ZEND = 13, ZMID = 1.3, INSIDE = 1.1;                                          // the push ends with the window wider and taller than the frame
+function camZ(t) {
+  if (t < T.push[0]) return kf(t, [[4.0, 1], [10.6, ZMID]]);   // a slow push towards him while he settles
+  const u = seg(t, T.push[0], T.push[1]); const e = 1 - Math.pow(1 - u * u, 2);   // slow start, fast middle, soft landing
+  return loglerp(ZMID, ZEND, e);
+}
+function camera(t) {
+  const z = camZ(t);
+  const cx = kf(t, [[4.0, 960], [8.0, 1000], [10.2, 1000], [11.15, 960]]);
+  let shake = 0; if (t > 4.5 && t < 5.0) shake = 3.2 * Math.sin((t - 4.5) * 70) * Math.exp(-(t - 4.5) * 11);   // the bag lands
+  return { z, cx, cy: 540 / z, shake };
+}
+// zoom blur: half of one frame's zoom ratio (about a 180-degree shutter)
+function zoomK(t) { const a = Math.log(camZ(t - 1 / 120)), b = Math.log(camZ(t + 1 / 120)); return Math.min(.09, .5 * (Math.exp(Math.abs(b - a)) - 1)); }
+
+// ================= the room =================
+function drawRoom(c, t) {
+  // wall
+  let g = c.createLinearGradient(0, 0, 0, FLOOR); g.addColorStop(0, '#3a4151'); g.addColorStop(1, '#272b35');
+  c.fillStyle = g; c.fillRect(-400, -100, W + 800, FLOOR + 100);
+  c.fillStyle = 'rgba(255,255,255,.016)'; for (let x = -384; x < W + 400; x += 64) c.fillRect(x, 0, 22, FLOOR);   // faint wallpaper stripes
+  // lamp light on the wall (warm) and the window's light (cool)
+  g = c.createRadialGradient(1660, 470, 10, 1660, 470, 560); g.addColorStop(0, 'rgba(255,196,120,.26)'); g.addColorStop(1, 'rgba(255,196,120,0)');
+  c.fillStyle = g; c.fillRect(1000, -100, 1300, 1200);
+  const glow = windowGlow(t);
+  c.fillStyle = `rgba(170,192,240,${.045 + .06 * glow})`;
+  c.beginPath(); c.moveTo(WIN.cx - 250, 112); c.lineTo(WIN.cx + 250, 112); c.lineTo(WIN.cx + 430, FLOOR); c.lineTo(WIN.cx - 430, FLOOR); c.closePath(); c.fill();
+  // floor
+  g = c.createLinearGradient(0, FLOOR, 0, H + 200); g.addColorStop(0, '#22252c'); g.addColorStop(1, '#131519');
+  c.fillStyle = g; c.fillRect(-400, FLOOR, W + 800, 600);
+  c.fillStyle = 'rgba(255,255,255,.035)'; for (const y of [912, 958, 1018]) c.fillRect(-400, y, W + 800, 2);
+  c.fillStyle = '#1d2027'; c.fillRect(-400, FLOOR - 18, W + 800, 18); c.fillStyle = '#3a404d'; c.fillRect(-400, FLOOR - 18, W + 800, 2);   // skirting board
+  // rug
+  c.fillStyle = '#362a30'; c.beginPath(); c.moveTo(660, 896); c.lineTo(1460, 896); c.lineTo(1570, 1004); c.lineTo(550, 1004); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(179,53,44,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(684, 906); c.lineTo(1436, 906); c.lineTo(1532, 994); c.lineTo(588, 994); c.closePath(); c.stroke();
+
+  drawPicture(c); drawClock(c); drawDoor(c, t); drawWindow(c, t); drawChair(c); drawLamp(c);
+  if (t >= INSIDE) drawChar(c, t);
+}
+function drawPicture(c) {   // a small framed orange, for the family
+  c.fillStyle = '#1b1e25'; rrect(c, 104, 420, 128, 160, 4); c.fill();
+  c.fillStyle = '#2f3a4e'; c.fillRect(116, 432, 104, 136);
+  c.fillStyle = '#d9822b'; ell(c, 168, 508, 26, 25); c.fill();
+  c.fillStyle = '#e9a24f'; ell(c, 161, 500, 8, 7); c.fill();
+  c.fillStyle = '#4f7a3a'; c.beginPath(); c.ellipse(178, 480, 10, 5, -.5, 0, Math.PI * 2); c.fill();
+}
+function drawClock(c) {     // it is twenty to ten
+  const x = 1430, y = 300;
+  c.fillStyle = '#1b1e25'; ell(c, x, y, 38, 38); c.fill();
+  c.fillStyle = '#d7d0bf'; ell(c, x, y, 31, 31); c.fill();
+  c.strokeStyle = '#1b1e25'; c.lineCap = 'round';
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.lineWidth = 2; c.beginPath(); c.moveTo(x + Math.sin(a) * 25, y - Math.cos(a) * 25); c.lineTo(x + Math.sin(a) * 28, y - Math.cos(a) * 28); c.stroke(); }
+  const hA = (9 + 40 / 60) / 12 * Math.PI * 2, mA = 40 / 60 * Math.PI * 2;
+  c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(hA) * 15, y - Math.cos(hA) * 15); c.stroke();
+  c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(mA) * 23, y - Math.cos(mA) * 23); c.stroke();
+  c.fillStyle = '#b3352c'; ell(c, x, y, 3, 3); c.fill();
+}
+const DOOR = { x: 280, y: 352, w: 300, h: FLOOR - 352 };
+function doorOpen(t) { return t < T.doorClose[0] ? E.io(seg(t, ...T.doorOpen)) : 1 - E.i(seg(t, ...T.doorClose)) * 1; }
+function drawDoor(c, t) {
+  const d = DOOR, o = doorOpen(t);
+  c.fillStyle = '#1b1e25'; c.fillRect(d.x - 16, d.y - 16, d.w + 32, d.h + 16);   // the frame
+  if (o > 0.001) {
+    // the hallway behind: warm light
+    let g = c.createLinearGradient(0, d.y, 0, FLOOR); g.addColorStop(0, '#a77c4a'); g.addColorStop(1, '#5a3f28');
+    c.fillStyle = g; c.fillRect(d.x, d.y, d.w, d.h);
+    g = c.createRadialGradient(d.x + d.w / 2, d.y + 40, 4, d.x + d.w / 2, d.y + 40, 260); g.addColorStop(0, 'rgba(255,214,150,.55)'); g.addColorStop(1, 'rgba(255,214,150,0)');
+    c.fillStyle = g; c.fillRect(d.x, d.y, d.w, d.h);
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(d.x, FLOOR - 70, d.w, 70);   // the hallway floor, darker
+    // the light spills onto the room's floor
+    c.fillStyle = `rgba(255,200,130,${.16 * o})`;
+    c.beginPath(); c.moveTo(d.x, FLOOR); c.lineTo(d.x + d.w, FLOOR); c.lineTo(d.x + d.w + 160, H + 40); c.lineTo(d.x - 120, H + 40); c.closePath(); c.fill();
+  }
+  // the door panel, hinged on the left, swinging into the room (towards us)
+  if (t < INSIDE) { c.save(); c.beginPath(); c.rect(d.x, 0, d.w, FLOOR + 1); c.clip(); drawChar(c, t); c.restore(); }   // still in the hallway: behind the door until it opens
+  const a = o * 1.46, pw = d.w * Math.cos(a), grow = Math.sin(a);
+  const fx = d.x + pw, ty = d.y - 26 * grow, by = FLOOR + 22 * grow;
+  const shade = Math.round(lerp(0, 1, o) * 10);
+  c.fillStyle = `rgb(${47 - shade},${53 - shade},${65 - shade})`;
+  c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(fx, ty); c.lineTo(fx, by); c.lineTo(d.x, FLOOR); c.closePath(); c.fill();
+  if (pw > 40) {   // inset panels and the knob, foreshortened with the panel
+    const P = (u, v) => [d.x + (fx - d.x) * u, lerp(d.y, ty, u) + (lerp(FLOOR, by, u) - lerp(d.y, ty, u)) * v];
+    c.fillStyle = `rgba(66,74,90,${.55})`;
+    for (const [u0, u1, v0, v1] of [[.12, .88, .06, .42], [.12, .88, .5, .94]]) { c.beginPath(); c.moveTo(...P(u0, v0)); c.lineTo(...P(u1, v0)); c.lineTo(...P(u1, v1)); c.lineTo(...P(u0, v1)); c.closePath(); c.fill(); }
+    const [kx, ky] = P(.9, .53); c.fillStyle = '#c9a04a'; ell(c, kx, ky, 9 * Math.max(.3, pw / d.w), 9); c.fill();
+  }
+}
+function windowGlow(t) { return E.o(seg(t, T.voice1[0], T.voice1[0] + .18)) * (1 - E.io(seg(t, T.voice1[1], T.voice1[1] + .45))); }
+// the sky behind the window: its own scale (it is far away), so the stars spread slowly while the window rushes past
+function drawSky(c, t, z, dark) {
+  const g0 = windowGlow(t);
+  const zs = Math.sqrt(z);
+  // sky gradient in window pixels: night blue, a little brighter while the voice speaks
+  const top = mixC([7, 11, 26], [30, 44, 86], g0 * .7), bot = mixC([27, 38, 70], [86, 108, 160], g0 * .7);
+  let g = c.createLinearGradient(0, 0, 0, WIN.h); g.addColorStop(0, rgbs(mixC(top, [0, 0, 0], dark))); g.addColorStop(1, rgbs(mixC(bot, [0, 0, 0], dark)));
+  c.fillStyle = g; c.fillRect(WIN.cx - 4000, -100, 8000, 4000);
+  if (dark >= 1) return;
+  c.save(); c.translate(WIN.cx, 0); const k = zs / z; c.scale(k, k);   // sky space: 1 unit = zs screen px
+  const sr = 1 / Math.sqrt(zs);
+  for (const s of STARS) { const a = (.55 + .45 * Math.sin(t * s.sp + s.ph)) * (1 - dark); c.fillStyle = `rgba(235,240,255,${a})`; ell(c, s.x, s.y, s.r * sr * 1.4, s.r * sr * 1.4); c.fill(); }
+  // a crescent moon
+  c.save(); ell(c, 176, 50, 15, 15); c.clip();   // a true crescent: the disc minus an offset disc, so nothing shows when the sky darkens
+  c.fillStyle = `rgba(244,236,210,${1 - dark})`; c.beginPath(); c.rect(100, -30, 160, 160); c.ellipse(183, 45, 13, 13, 0, 0, Math.PI * 2); c.fill("evenodd"); c.restore();
+  c.restore();
+}
+const mixC = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+const rgbs = a => `rgb(${a.map(v => Math.round(v)).join(',')})`;
+function drawWindow(c, t) {
+  const z = camZ(t), dark = E.io(seg(t, ...T.dark));
+  const glow = windowGlow(t);
+  // a halo of light around it while the voice speaks
+  if (glow > 0) { const g = c.createRadialGradient(WIN.cx, 60, 20, WIN.cx, 60, 420); g.addColorStop(0, `rgba(205,220,255,${.30 * glow})`); g.addColorStop(1, 'rgba(205,220,255,0)'); c.fillStyle = g; c.fillRect(WIN.cx - 460, -40, 920, 520); }
+  // the trim and the sill, in the shape of the notch
+  c.fillStyle = '#4a5265'; notchPath(c, WIN.cx, WIN.w + 26, WIN.h + 13, WIN.r + 10, WIN.f); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(WIN.cx - 292, 136, 584, 8);
+  c.fillStyle = '#4f586c'; rrect(c, WIN.cx - 300, 122, 600, 16, 4); c.fill(); c.fillStyle = '#626c82'; c.fillRect(WIN.cx - 296, 122, 592, 3);
+  // the glass: the sky, clipped to the notch shape
+  c.save(); notchPath(c, WIN.cx, WIN.w, WIN.h, WIN.r, WIN.f); c.clip();
+  drawSky(c, t, z, dark);
+  // a mullion and a faint reflection, which fade as the camera goes through
+  const m = 1 - seg(t, T.push[0], T.push[0] + .35);
+  if (m > 0) { c.fillStyle = `rgba(74,82,101,${m})`; c.fillRect(WIN.cx - 4, 0, 8, WIN.h); c.fillStyle = `rgba(255,255,255,${.05 * m})`; c.beginPath(); c.moveTo(WIN.cx - 200, 0); c.lineTo(WIN.cx - 150, 0); c.lineTo(WIN.cx - 210, WIN.h); c.lineTo(WIN.cx - 260, WIN.h); c.closePath(); c.fill(); }
+  c.restore();
+  // the voice: sound waves coming down through the window
+  if (t > T.voice1[0] && t < T.voice1[1] + .3) {
+    const env = E.o(seg(t, T.voice1[0], T.voice1[0] + .15)) * (1 - seg(t, T.voice1[1] - .1, T.voice1[1] + .3));
+    c.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const ph = ((t - T.voice1[0]) / .75 + i / 3) % 1;
+      const r = 70 + 230 * ph, a = env * Math.sin(Math.PI * ph) * .85;
+      c.strokeStyle = `rgba(226,234,255,${a})`; c.lineWidth = 7 - 3 * ph;
+      c.beginPath(); c.arc(WIN.cx, 60, r, Math.PI * .3, Math.PI * .7); c.stroke();
+    }
+  }
+}
+function drawChair(c) {
+  c.fillStyle = '#1a1210'; c.fillRect(1312, 834, 14, 46); c.fillRect(1536, 834, 14, 46);
+  c.fillStyle = '#5f211e'; rrect(c, 1318, 596, 226, 236, 30); c.fill();          // back
+  c.fillStyle = '#6d2723'; rrect(c, 1338, 616, 186, 150, 22); c.fill();          // back cushion
+  c.fillStyle = '#7a2c27'; rrect(c, 1300, 756, 262, 84, 20); c.fill();           // seat
+  c.fillStyle = '#8a342e'; c.fillRect(1320, 758, 222, 4);
+  c.fillStyle = '#541d1a'; rrect(c, 1280, 690, 58, 160, 22); c.fill(); rrect(c, 1524, 690, 58, 160, 22); c.fill();   // arms
+  c.fillStyle = '#6a2622'; rrect(c, 1280, 690, 58, 24, 12); c.fill(); rrect(c, 1524, 690, 58, 24, 12); c.fill();
+}
+function drawLamp(c) {
+  c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, 1660, FLOOR + 4, 60, 9); c.fill();
+  c.fillStyle = '#15171c'; ell(c, 1660, FLOOR - 4, 44, 9); c.fill();
+  c.fillStyle = '#1a1d23'; c.fillRect(1656, 470, 8, FLOOR - 474);
+  // light under the shade
+  let g = c.createRadialGradient(1660, 470, 4, 1660, 470, 160); g.addColorStop(0, 'rgba(255,220,150,.55)'); g.addColorStop(1, 'rgba(255,220,150,0)');
+  c.fillStyle = g; c.fillRect(1480, 300, 360, 340);
+  c.fillStyle = 'rgba(255,205,130,.06)'; c.beginPath(); c.moveTo(1604, 472); c.lineTo(1716, 472); c.lineTo(1830, FLOOR); c.lineTo(1490, FLOOR); c.closePath(); c.fill();
+  c.fillStyle = '#d9b26c'; c.beginPath(); c.moveTo(1622, 398); c.lineTo(1698, 398); c.lineTo(1722, 472); c.lineTo(1598, 472); c.closePath(); c.fill();
+  c.fillStyle = '#f0d39a'; c.fillRect(1598, 468, 124, 4);
+}
+
+// ================= him =================
+// Local units: feet at (0, 0), y up is negative, hat top at about -600. Drawn at S = 0.82 in the room.
+const WALKS = [
+  { t0: T.walk[0], t1: T.walk[1], x0: 430, x1: 1080, stride: 128, A: .34, B: 8 },
+  { t0: T.shuffle[0], t1: T.shuffle[1], x0: 1080, x1: 960, stride: 44, A: .16, B: 3 },
+];
+function charState(t) {
+  const st = {};
+  st.x = kf(t, [[T.walk[0], 430], [T.walk[1], 1080, 's'], [T.shuffle[0], 1080], [T.shuffle[1], 960, 's']]);
+  let leg = 0, bob = 0, wf = 0, dir = 0;
+  for (const w of WALKS) if (t > w.t0 && t < w.t1) {
+    const u = seg(t, w.t0, w.t1), p = Math.abs(st.x - w.x0) / w.stride;
+    wf = clamp(1.5 * Math.sin(Math.PI * u)); dir = Math.sign(w.x1 - w.x0);
+    leg = w.A * wf * Math.sin(Math.PI * p); bob = -w.B * wf * Math.pow(Math.cos(Math.PI * p), 2);
+  }
+  st.legL = leg; st.legR = -leg; st.dir = dir; st.wf = wf;
+  const hop = t > T.snap && t < T.snap + .3 ? -20 * Math.sin(Math.PI * seg(t, T.snap, T.snap + .3)) : 0;
+  const dip = kf(t, [[4.1, 0], [4.42, 26], [4.6, 26], [4.95, 6], [6.72, 6], [6.86, 0, 'o']]);
+  st.y = bob + hop + dip;
+  st.sq = kf(t, [[0, .985], [4.1, .985], [4.42, .93], [4.6, .93], [4.95, .965], [6.72, .965], [6.8, 1.06, 'o'], [7.02, 1], [8.95, 1], [9.38, 1.03], [9.95, .955], [10.2, .96], [11.0, .96], [11.25, 1]]);
+  st.sx = kf(t, [[8.5, 1], [8.62, .9, 'o'], [8.82, 1]]);
+  st.sh = kf(t, [[0, 6], [4.1, 6], [4.62, 10], [5.05, 16], [6.72, 16], [6.82, -5, 'o'], [7.1, -2], [8.5, -2], [8.95, 2], [9.38, -8], [9.95, 16], [11.0, 14], [11.25, 6]]);
+  st.hd = kf(t, [[0, 8], [4.1, 8], [4.62, 12], [5.05, 17], [6.72, 17], [6.8, -6, 'o'], [7.1, -3], [8.5, -3], [8.95, 0], [9.38, -5], [9.95, 16], [11.0, 14], [11.25, -5]]);
+  st.lean = dir * .045 * wf + kf(t, [[4.1, 0], [4.42, .07], [4.6, .07], [4.95, 0]]);
+  st.tilt = kf(t, [[8.95, 0], [9.3, -.06], [9.7, .05], [9.95, 0]]);   // the head follows the eye-roll a little
+  // the eyes: tired slits, a long blink, snapped wide, a deadpan stare at us, an eye-roll, tired again, up at the window
+  const e = {};
+  e.top = kf(t, [[0, 3.2], [5.2, 3.2], [5.6, .5], [5.9, .5], [6.35, 2.6], [T.snap - .02, 2.6], [T.snap + .06, 19, 'o'], [T.snap + .24, 16], [7.7, 16], [7.76, .8], [7.86, 16], [8.5, 16], [8.8, 7], [8.95, 4.5], [9.3, 9], [9.7, 4.5], [9.95, 3.2], [11.0, 3.2], [11.22, 6.5]]);
+  e.bot = kf(t, [[0, 3.6], [5.2, 3.6], [5.6, .5], [5.9, .5], [6.35, 3], [T.snap - .02, 3], [T.snap + .06, 15, 'o'], [T.snap + .24, 13], [7.7, 13], [7.76, .8], [7.86, 13], [8.5, 13], [8.8, 5], [9.95, 3.6], [11.0, 3.6], [11.22, 5]]);
+  e.tilt = kf(t, [[0, .1], [T.snap - .02, .1], [T.snap + .06, 0], [9.75, 0], [9.95, .08], [11.0, .08], [11.22, 0]]);
+  e.px = kf(t, [[0, 0], [1.15, 0], [1.45, 5], [4.0, 5], [4.8, 0], [T.snap - .02, 0], [T.snap + .06, -3, 'o'], [8.5, -3], [8.75, 0], [10.2, 0], [10.4, -6], [11.0, -6], [11.22, -1]]);
+  e.py = kf(t, [[0, 1], [1.15, 1], [1.45, 2], [4.0, 3], [4.4, 5], [4.8, 2], [T.snap - .02, 2], [T.snap + .06, -5, 'o'], [8.5, -5], [8.75, 0], [9.95, 0], [10.15, 3], [11.0, 3], [11.22, -6]]);
+  if (t > T.roll[0] && t < T.roll[1]) {   // pupils go up and around: left, top, right, back to the middle
+    const u = seg(t, ...T.roll), th = Math.PI + Math.PI * E.s(u), rho = 7.2 * Math.sqrt(Math.sin(Math.PI * u));
+    e.px = rho * Math.cos(th); e.py = rho * Math.sin(th);
+  }
+  e.pr = lerp(4.6, 6, clamp((e.top - 7) / 9));
+  st.eye = e;
+  return st;
+}
+// the briefcase: carried in his right hand, then put down; its handle position in room pixels
+const CASE = { w: 100, h: 72 };
+function charMatrix(st) { return new DOMMatrix().translate(st.x, FLOOR + st.y).rotate(st.lean * 180 / Math.PI).scale(S * st.sx * (1 + (1 - st.sq) * .5), S * st.sq); }
+const SHOULDER_R = (st) => ({ x: 88, y: -316 + st.sh });
+function fkHand(st, ang, len) { const m = charMatrix(st), p = SHOULDER_R(st); return m.transformPoint(new DOMPoint(p.x - len * Math.sin(ang), p.y + len * Math.cos(ang))); }
+function caseState(t, st) {
+  const swing = -st.legL * .22;   // it swings a little with the walk
+  const carried = fkHand(st, -.1 + swing, 168);
+  const u = E.io(seg(t, ...T.putDown));
+  if (t < T.putDown[0]) return { hx: carried.x, hy: carried.y, held: 1, sq: 1 };
+  // from his hand at the start of the put-down to the floor, beside his feet
+  const st0 = charState(T.putDown[0]); const c0 = fkHand(st0, -.1, 168);
+  const fx = c0.x + 34, fy = FLOOR - CASE.h - 14;
+  const land = t >= T.putDown[1] ? Math.exp(-(t - T.putDown[1]) * 16) * Math.sin((t - T.putDown[1]) * 30) : 0;
+  return { hx: lerp(c0.x, fx, u), hy: lerp(c0.y, fy, u), held: 1 - E.io(seg(t, T.putDown[1] + .04, T.putDown[1] + .35)), sq: 1 - .08 * land };
+}
+function drawCase(c, cs, t) {
+  const x = cs.hx, top = cs.hy + 14, h = CASE.h * cs.sq, y = top + (CASE.h - h);
+  c.fillStyle = 'rgba(0,0,0,.35)'; ell(c, x, FLOOR + 2, 62, 8); c.globalAlpha = clamp((top + CASE.h - (FLOOR - 120)) / 120); c.fill(); c.globalAlpha = 1;
+  c.strokeStyle = '#3a2418'; c.lineWidth = 7; c.beginPath(); c.moveTo(x - 17, top + 2); c.quadraticCurveTo(x - 17, top - 16, x, top - 16); c.quadraticCurveTo(x + 17, top - 16, x + 17, top + 2); c.stroke();
+  c.fillStyle = '#5b3a28'; rrect(c, x - CASE.w / 2, y, CASE.w, h, 9); c.fill();
+  c.fillStyle = '#4a2f20'; c.fillRect(x - CASE.w / 2 + 3, y + h * .62, CASE.w - 6, 4);
+  c.fillStyle = '#6c4632'; c.fillRect(x - CASE.w / 2 + 8, y + 4, CASE.w - 16, 3);
+  c.fillStyle = '#c9a04a'; c.fillRect(x - 32, y + 8, 12, 9); c.fillRect(x + 20, y + 8, 12, 9);
+  // dust when it lands
+  if (t > T.putDown[1] && t < T.putDown[1] + .5) {
+    const u = seg(t, T.putDown[1], T.putDown[1] + .5);
+    c.fillStyle = `rgba(150,150,160,${.28 * (1 - u)})`;
+    for (const s of [-1, 1]) { ell(c, x + s * (54 + 40 * E.o(u)), FLOOR - 6 - 10 * u, 14 + 10 * u, 6 + 4 * u); c.fill(); }
+  }
+}
+function drawEye(c, x, y, side, e) {
+  const w = 24, top = Math.max(.35, e.top), bot = Math.max(.35, e.bot);
+  c.save(); c.translate(x, y); c.rotate(side * e.tilt);
+  // the glow, in the shadow of the brim
+  const open = clamp((top + bot) / 12, .15, 2.6);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.scale(1, .55 + .12 * open);
+  let g = c.createRadialGradient(0, 0, 2, 0, 0, w * 1.9); g.addColorStop(0, `rgba(255,214,128,${.34 + .1 * open})`); g.addColorStop(.5, `rgba(245,170,60,${.13 + .05 * open})`); g.addColorStop(1, 'rgba(245,170,60,0)');
+  c.fillStyle = g; c.fillRect(-w * 2, -w * 2, w * 4, w * 4); c.restore();
+  // the almond
+  c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(0, -2 * top, w, 0); c.quadraticCurveTo(0, 2 * bot, -w, 0); c.closePath();
+  g = c.createRadialGradient(0, -1, 1, 0, 0, w); g.addColorStop(0, '#ffe3a3'); g.addColorStop(1, '#ffcf72');
+  c.fillStyle = g; c.fill();
+  c.save(); c.clip(); c.fillStyle = '#1a1209'; ell(c, e.px * side * 0 + e.px, e.py, e.pr, e.pr); c.fill(); c.restore();
+  c.restore();
+}
+function drawChar(c, t) {
+  const st = charState(t), m = charMatrix(st), cs = caseState(t, st);
+  // contact shadow
+  c.fillStyle = 'rgba(0,0,0,.34)'; ell(c, st.x, FLOOR + 3, 86 - 6 * Math.abs(st.y) / 20, 11); c.fill();
+  c.save(); c.setTransform(c.getTransform().multiply(m));
+  // legs, behind the jacket
+  for (const s of [-1, 1]) {
+    const a = s < 0 ? st.legL : st.legR;
+    c.save(); c.translate(s * 26, -160); c.rotate(a);
+    c.fillStyle = '#0c0d10'; rrect(c, -20, -4, 40, 156, 12); c.fill();
+    c.fillStyle = '#050506'; ell(c, s * 6 + st.dir * 8, 152, 30, 12); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.10)'; ell(c, s * 6 + st.dir * 8 - 8, 146, 12, 3); c.fill();
+    c.restore();
+  }
+  const sh = st.sh;
+  // jacket: sloping shoulders like the logo's
+  let g = c.createLinearGradient(0, -340, 0, -140); g.addColorStop(0, '#121317'); g.addColorStop(1, '#060607');
+  c.fillStyle = g; c.beginPath();
+  c.moveTo(-36, -340 + sh * .4); c.quadraticCurveTo(-94, -334 + sh, -100, -286 + sh); c.lineTo(-84, -142); c.quadraticCurveTo(0, -128, 84, -142); c.lineTo(100, -286 + sh); c.quadraticCurveTo(94, -334 + sh, 36, -340 + sh * .4); c.closePath(); c.fill();
+  // shirt, tie, lapels
+  c.fillStyle = '#e9e5dc'; c.beginPath(); c.moveTo(-34, -342 + sh * .4); c.lineTo(34, -342 + sh * .4); c.lineTo(4, -238); c.lineTo(-4, -238); c.closePath(); c.fill();
+  c.fillStyle = '#8e2a23'; c.beginPath(); c.moveTo(-9, -336 + sh * .4); c.lineTo(9, -336 + sh * .4); c.lineTo(6, -320 + sh * .3); c.lineTo(-6, -320 + sh * .3); c.closePath(); c.fill();
+  c.fillStyle = '#b3352c'; c.beginPath(); c.moveTo(-6, -320 + sh * .3); c.lineTo(6, -320 + sh * .3); c.lineTo(10, -252); c.lineTo(0, -238); c.lineTo(-10, -252); c.closePath(); c.fill();
+  c.fillStyle = '#1b1d22';
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 36, -342 + sh * .4); c.lineTo(s * 4, -232); c.lineTo(s * 22, -232); c.lineTo(s * 66, -318 + sh * .8); c.closePath(); c.fill(); }
+  c.fillStyle = '#2a2d35'; ell(c, 0, -214, 4.5, 4.5); c.fill(); ell(c, 0, -184, 4.5, 4.5); c.fill();
+  // head (drawn before the arms so a raised hand would cross it; the arms hang at his sides)
+  const hx = 0, hy = -404 + st.hd;
+  c.save(); c.translate(hx, hy); c.rotate(st.tilt);
+  g = c.createRadialGradient(-22, -26, 6, 0, 0, 86); g.addColorStop(0, '#272b36'); g.addColorStop(1, '#14161c');
+  c.fillStyle = g; ell(c, 0, 0, 74, 68); c.fill();
+  // the shadow under the brim
+  c.save(); ell(c, 0, 0, 74, 68); c.clip(); g = c.createRadialGradient(0, -60, 4, 0, -44, 90); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-80, -80, 160, 120); c.restore();
+  drawEye(c, -30, -8, -1, st.eye); drawEye(c, 30, -8, 1, st.eye);
+  // the hat: crown with the pinch, red band, curved brim (logo.svg at a third of its size)
+  const by = -50;
+  g = c.createLinearGradient(-70, 0, 70, 0); g.addColorStop(0, '#050506'); g.addColorStop(.55, '#121317'); g.addColorStop(1, '#050506');
+  c.fillStyle = g; c.beginPath(); c.moveTo(-68, by - 2); c.lineTo(-68, by - 176); c.quadraticCurveTo(-68, by - 184, -60, by - 184); c.lineTo(60, by - 184); c.quadraticCurveTo(68, by - 184, 68, by - 176); c.lineTo(68, by - 2); c.closePath(); c.fill();
+  c.strokeStyle = '#23262d'; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, by - 164); c.quadraticCurveTo(-4, by - 140, 0, by - 116); c.stroke();
+  c.fillStyle = '#b3352c'; c.fillRect(-68, by - 44, 136, 16); c.fillStyle = '#d2483d'; c.fillRect(-68, by - 44, 136, 3);
+  c.fillStyle = '#050506'; c.beginPath();
+  c.moveTo(-112, by + 2); c.quadraticCurveTo(0, by - 26, 112, by + 2); c.quadraticCurveTo(119, by + 10, 109, by + 15); c.quadraticCurveTo(0, by - 6, -109, by + 15); c.quadraticCurveTo(-119, by + 10, -112, by + 2); c.closePath(); c.fill();
+  c.strokeStyle = '#2a2d35'; c.lineWidth = 2; c.beginPath(); c.moveTo(-104, by + 2); c.quadraticCurveTo(0, by - 21, 104, by + 2); c.stroke();
+  c.restore();
+  // arms: left swings with the walk; right holds the case (or reaches for it, then lets go)
+  const armL = .08 - st.legL * .55;
+  drawArm(c, -88, -316 + sh, armL, 168);
+  let armR = -.1 - st.legL * .22, lenR = 168;
+  if (cs.held > 0) {   // reach the handle
+    const p = m.inverse().transformPoint(new DOMPoint(cs.hx, cs.hy));
+    const dx = p.x - 88, dy = p.y - (-316 + sh);
+    const aIK = Math.atan2(-dx, dy), lIK = Math.hypot(dx, dy);
+    armR = lerp(armR, aIK, cs.held); lenR = lerp(lenR, lIK, cs.held);
+  }
+  c.restore();
+  if (cs.held < 1 || t >= T.putDown[0]) drawCase(c, cs, t);   // on the floor: behind his hand
+  c.save(); c.setTransform(c.getTransform().multiply(m));
+  drawArm(c, 88, -316 + sh, armR, lenR);
+  c.restore();
+  if (t < T.putDown[0]) drawCase(c, cs, t);                    // carried: in front of him
+}
+function drawArm(c, x, y, a, len) {   // a tapered sleeve that starts inside the shoulder, so the arm grows out of the jacket
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(-20, -16, 0, -16); c.quadraticCurveTo(20, -16, 20, 0); c.lineTo(15, len - 10); c.lineTo(-15, len - 10); c.closePath();
+  c.fillStyle = "#131418"; c.fill(); c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#e9e5dc'; c.fillRect(-14, len - 16, 28, 6);
+  c.fillStyle = '#1e212a'; ell(c, 0, len - 2, 15, 15); c.fill();
+  c.restore();
+}
+
+// ================= the Mac: white plate, the top of the screen, the notch =================
+const NOTCH = { cx: 960, w: 380, h: 80, r: 30, f: 10 };
+function drawScreen(c, t) {
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  // the top of the screen: bezel and menu bar (the same proportions as the walkthrough's)
+  c.fillStyle = '#0a0a0b'; c.beginPath(); c.roundRect(120, 0, 1680, 14, [16, 16, 0, 0]); c.fill();
+  c.fillStyle = '#EEF0F3'; c.fillRect(120, 14, 1680, 52);
+  c.fillStyle = '#2a2d33'; c.textBaseline = 'middle';
+  c.font = '700 22px "Helvetica Neue", Helvetica, Arial'; c.fillText('Search', 156, 41);
+  c.font = '400 22px "Helvetica Neue", Helvetica, Arial';
+  let x = 156 + c.measureText('Search').width + 34; c.font = '700 22px "Helvetica Neue", Helvetica, Arial'; x = 156 + c.measureText('Search').width + 34;
+  c.font = '400 22px "Helvetica Neue", Helvetica, Arial';
+  for (const s of ['File', 'Edit', 'View', 'History']) { c.fillText(s, x, 41); x += c.measureText(s).width + 34; }
+  c.textAlign = 'right'; c.fillText('9:41 PM', 1766, 41); c.textAlign = 'left';
+  // the black: everything is still the night sky, then it becomes the notch
+  const SHR = v => { const u = seg(v, ...T.shrink); return .5 * E.o(u) + .5 * E.io(u); };   // it starts contracting at once and lands softly
+  const u = SHR(t);
+  // the frame is all black at the switch, so the shape may start at any size that covers it: just over the frame,
+  // so the rounded corners show from the first frame and it reads as the notch contracting, not a curtain going up
+  const big = { w: 2240, h: 1240, r: 230, f: 40 };
+  const n = { w: loglerp(big.w, NOTCH.w, u), h: loglerp(big.h, NOTCH.h, u), r: loglerp(big.r, NOTCH.r, u), f: loglerp(big.f, NOTCH.f, u) };
+  // motion blur while it shrinks: copies at the sizes it had during the last half frame, averaged as coverage
+  const a = Math.log(loglerp(big.w, NOTCH.w, SHR(t - 1 / 120))), b = Math.log(loglerp(big.w, NOTCH.w, SHR(t + 1 / 120)));
+  const k = Math.min(.12, .5 * (Math.exp(Math.abs(a - b)) - 1));
+  if (k > .003) {
+    const N = 28; octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, off.width, off.height); octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    octx.globalCompositeOperation = 'lighter'; octx.fillStyle = `rgba(0,0,0,${1 / N})`;
+    for (let i = 0; i < N; i++) { const s = 1 + k * i / (N - 1); notchPath(octx, NOTCH.cx, n.w * s, n.h * s, n.r * s, n.f * s); octx.fill(); }
+    octx.globalCompositeOperation = 'source-over';
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(off, 0, 0); c.restore();
+  } else { c.fillStyle = '#000'; notchPath(c, NOTCH.cx, n.w, n.h, n.r, n.f); c.fill(); }
+}
+
+// ================= one frame =================
+const $ = id => document.getElementById(id);
+function caption(el, t, [a, b]) {
+  const u = E.o(seg(t, a, a + .14)) * (1 - E.i(seg(t, b - .12, b)));
+  el.style.opacity = u.toFixed(3); el.style.transform = `translateY(${((1 - E.o(seg(t, a, a + .2))) * 12).toFixed(2)}px)`;
+}
+function card(t) {
+  const el = $('card'), inn = $('cardIn');
+  const u = E.o(seg(t, ...T.page)), out = E.io(seg(t, ...T.pageOut));
+  if (t < T.page[0] || out >= 1) { el.style.opacity = 0; return; }
+  const F0 = { x: NOTCH.cx - NOTCH.w / 2, y: 0, w: NOTCH.w, h: NOTCH.h }, F1 = { x: 310, y: 128, w: 1300, h: 775 };   // the page at 1.25x, so it reads on a phone
+  const w = loglerp(F0.w, F1.w, u), h = loglerp(F0.h, F1.h, u);
+  const x = lerp(F0.x + F0.w / 2, F1.x + F1.w / 2, u) - w / 2, y = lerp(F0.y, F1.y, u);
+  el.style.left = x.toFixed(2) + 'px'; el.style.top = (y + 26 * out).toFixed(2) + 'px'; el.style.width = w.toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px';
+  el.style.borderRadius = `${lerp(0, 22, u).toFixed(2)}px ${lerp(0, 22, u).toFixed(2)}px ${lerp(30, 22, u).toFixed(2)}px ${lerp(30, 22, u).toFixed(2)}px`;
+  const wc = Math.round(lerp(0, 255, E.o(seg(u, .04, .3))));
+  el.style.background = `rgb(${wc},${wc},${wc})`;
+  el.style.opacity = (1 - out).toFixed(3);
+  inn.style.left = ((w - 1300) / 2).toFixed(2) + "px";
+  inn.style.opacity = seg(u, .45, .95).toFixed(3);
+}
+window.seek = function (t) {
+  if (cv.width !== W * Math.max(1, window.devicePixelRatio || 1)) setup();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  if (t < T.shrink[0]) {
+    const cam = camera(t), k = t > T.push[0] ? zoomK(t) : 0;
+    const c = k > .003 ? octx : ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W * DPR, H * DPR);
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.save(); c.translate(960, 540 + cam.shake); c.scale(cam.z, cam.z); c.translate(-cam.cx, -cam.cy);
+    drawRoom(c, t);
+    c.restore();
+    if (c === octx) {   // zoom blur around the window's top centre: copies scaled up, averaged
+      const N = 16, ax = 960 * DPR, ay = 0;
+      ctx.drawImage(off, 0, 0);
+      for (let i = 1; i <= N; i++) { const s = 1 + k * i / N; ctx.globalAlpha = 1 / (i + 1); ctx.setTransform(s, 0, 0, s, ax * (1 - s), ay * (1 - s)); ctx.drawImage(off, 0, 0); }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    }
+  } else {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawScreen(ctx, t); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  caption($('cap1'), t, T.voice1); caption($('cap2'), t, T.voice2);
+  card(t);
+};
+
+// ================= the cues, from the same numbers =================
+window.CUES = function () {
+  const r2 = v => Math.round(v * 100) / 100;
+  const cues = [
+    { t: 0.28, end: 0.9, kind: 'sfx', name: 'door', note: 'door opens' },
+    { t: 2.38, end: 2.6, kind: 'sfx', name: 'door', note: 'door shuts behind him' },
+  ];
+  // footsteps: a foot lands each time the walk phase passes a half step
+  for (const [wi, w] of WALKS.entries()) {
+    let prev = null;
+    for (let t = w.t0; t <= w.t1; t += 1 / 600) {
+      const x = kf(t, [[T.walk[0], 430], [T.walk[1], 1080, 's'], [T.shuffle[0], 1080], [T.shuffle[1], 960, 's']]);
+      const p = Math.abs(x - w.x0) / w.stride - .5, k = Math.floor(p);
+      if (prev !== null && k > prev && k >= 0) cues.push({ t: r2(t), kind: 'sfx', name: 'step', note: wi ? 'shuffle, soft' : 'heavy, tired' });
+      prev = k;
+    }
+  }
+  cues.push(
+    { t: r2(T.putDown[1]), kind: 'sfx', name: 'bag-thud' },
+    { t: 4.85, end: 5.6, kind: 'sfx', name: 'sigh', note: 'a soft exhale of relief as he slumps' },
+    { t: T.voice1[0], end: T.voice1[1], kind: 'voice', who: 'window', text: 'YouTube… cute cats.' },
+    { t: T.sigh[0], end: T.sigh[1], kind: 'sfx', name: 'sigh', note: 'the long-suffering one, through the nose during the eye-roll; the voice’s Ahh carries on from it' },
+    { t: T.voice2[0], end: T.voice2[1], kind: 'voice', who: 'consigliere', text: 'Ahh… not again.' },
+    { t: T.push[0], end: T.push[1] + .05, kind: 'sfx', name: 'whoosh', note: 'the push into the window' },
+    { t: T.shrink[0], end: T.shrink[1], kind: 'sfx', name: 'whoosh', note: 'softer: the black becomes the notch' },
+  );
+  return cues.sort((a, b) => a.t - b.t);
+};
+window.READY = Promise.resolve();
+window.seek(0);
+</script></body></html>

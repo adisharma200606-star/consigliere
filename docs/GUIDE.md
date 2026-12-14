@@ -133,7 +133,7 @@ Expect to type more than you talk. Typing `yt` is faster than speaking, and it w
 
 **Status:** tested (the sound file, the form, every kind of answer) · the real service answers as the code expects (checked without a key) · not yet confirmed with a key
 
-Apple's recogniser is weakest with Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech service is called Vachana) is built for that. Turn it on in **Settings → General → Talking → Hear me with Gnani**, and paste a key from app.gnani.ai/voice. Gnani is a paid service; what it costs, and any credit new accounts get, is on [their limits and billing page](https://docs.gnani.ai/resources/limits-and-billing). A command is a couple of seconds of sound.
+Apple's recogniser is weakest with Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech service is called Vachana) is built for that. Turn it on in **Settings → General → Talking → Hear me with Gnani**. A **Gnani API key** field then appears: get a key at [app.gnani.ai](https://app.gnani.ai) and paste it there. It goes into the Keychain. The key is for your own Gnani account, and Gnani's own terms apply to it. A command is a couple of seconds of sound.
 
 How it works: Apple still listens while you hold the key, so your words appear in the box as you speak. When you let go, the sound (at most 30 seconds, kept only in memory) goes to Gnani once, with the names of your things as hints. If Gnani answers within 3 seconds (`gnani.timeoutSeconds`), its words are used; if it has no key, fails or is slow, Apple's are. So turning it on can never make talking worse, only, at worst, a little slower.
 

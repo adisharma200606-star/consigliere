@@ -1,10 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <!-- Kinetic engine (product-film skill, references/kinetic-style.md). It runs on the walkthrough pipeline:
      plan-K.json ("page": "kinetic.html", one clip, no dissolves) with render.js, audit.js, assemble.sh, plan-jobs.py,
-     and previewq.js with PAGE=kinetic.html. plan-Ksq.json renders the same timeline at 1080x1080 (?sq=1).
+     and previewq.js with PAGE=kinetic.html.
      One timeline: each group (.g > .gw) is one shot with its own 2D camera and time window. DUR[] holds the shot
      lengths, so pacing changes in one place. window.seek(t) draws film time t from scratch.
-     This copy: Consigliere's walkthrough (assets/film/README.md). Shots G0–G8; the engine is the kit's, unchanged. -->
+     This copy: the product walkthrough of the Consigliere launch film (shots K1–K11), built from kinetic-v1.html.
+     It follows the cold open (coldopen.html), whose last frame is the notch on white: K1's first frame is that frame.
+     Captions sit in each shot's own screen layer (.cap), not in the camera, so a push never moves them. -->
 <style>
 @font-face{font-family:'Plex';src:url('IBMPlexMono-Regular.ttf');font-weight:400}
 @font-face{font-family:'Plex';src:url('IBMPlexMono-Medium.ttf');font-weight:500}
@@ -143,6 +145,160 @@ html,body{width:var(--vw);height:1080px;overflow:hidden;background:var(--plate)}
 .ri{position:absolute;left:0;right:0;top:0;text-align:center;font-weight:800;letter-spacing:-.05em;line-height:1.18;white-space:nowrap;color:var(--ink);transform-origin:50% 50%}
 .ri .acc{color:var(--accent)}
 .rline{position:absolute;left:30%;right:30%;height:1px;background:var(--border)}
+/* the cold open draws "Search" at x = 156: start the words 2 px later so the cut is invisible */
+.mb{padding-left:36px}
+
+/* ===== K: the launch walkthrough. Everything below is drawn from the Swift views named beside it. ===== */
+/* The top edge is the top of the Mac's screen, so nothing fades there: the notch hangs from it, as in the cold open. */
+#world{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(to bottom,#000 0,#000 90%,transparent 100%)}
+.kc.cap{z-index:30}
+.kc.cap.left{text-align:left}
+.credit{position:absolute;left:0;text-align:center;font:400 26px var(--font-mono);color:var(--muted);letter-spacing:.02em;white-space:nowrap;z-index:30}
+.credit b{font-weight:500;color:var(--ink)}
+/* InputScreen: the field clips and scrolls like a TextField; the marked row is regular weight in the text colour */
+.fld{position:absolute;left:40px;top:96px;width:800px;height:110px;overflow:hidden}
+.fld .ft{position:absolute;left:0;top:0;height:110px;display:flex;align-items:center;font-size:92px;font-weight:100;letter-spacing:-.01em;white-space:pre}
+.bx-h2{position:absolute;right:96px;top:150px;font:400 20px var(--font-mono);letter-spacing:2.4px;color:var(--n-faint)}
+.gear{position:absolute;right:40px;top:140px;width:34px;height:34px}
+.gear svg{width:34px;height:34px;stroke:var(--n-faint);fill:none;stroke-width:1.6}
+.dots{position:absolute;right:104px;top:150px;display:flex;gap:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--n-accent)}
+.brow .t{color:var(--n-faint);white-space:pre}
+.brow.sel .t{color:var(--n-text)}
+.brow.sel .n{color:var(--n-accent)}
+.brow .t .q{color:inherit}
+/* LineScreen: he sits beside what he says; the text is the accent, light, lowercase */
+.ln{position:absolute;left:44px;right:40px;top:92px;height:70px;display:flex;align-items:center;gap:20px}
+
+.ln .lt{font-size:34px;font-weight:300;letter-spacing:1px;color:var(--n-accent);white-space:nowrap}
+/* PullScreen */
+.pu-l{position:absolute;left:44px;top:96px;font:400 20px var(--font-mono);letter-spacing:2px;color:var(--n-faint)}
+.pu-t{position:absolute;left:44px;top:128px;font-size:34px;font-weight:300;color:var(--n-text);white-space:nowrap}
+.pu-d{position:absolute;left:44px;top:176px;font:400 20px var(--font-mono);color:var(--n-sec)}
+.pill{position:absolute;height:56px;padding:0 24px;border-radius:6px;border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;font:400 22px var(--font-mono);letter-spacing:1.2px;color:var(--n-text);white-space:nowrap}
+/* the closed notch with something beside it (CompactLeadingView, CompactTrailingView) */
+.tbar{position:absolute;width:4px;height:20px;background:var(--n-accent);box-shadow:0 0 8px var(--n-accent),0 0 16px var(--n-accent)}
+.ttxt{position:absolute;font:400 24px var(--font-mono);color:var(--n-text);font-variant-numeric:tabular-nums}
+.cbars{position:absolute;display:flex;gap:3px;align-items:flex-end;height:28px}
+.cbars i{width:5px;border-radius:3px;background:var(--n-accent)}
+.ccov{position:absolute;width:32px;height:32px;border-radius:8px}
+/* the page that opened */
+.pg .bar{height:62px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 24px;background:#F6F7F9}
+.pg{position:absolute;border-radius:22px;background:#fff;border:1px solid var(--border);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.08)}
+.pg .dt{width:14px;height:14px;border-radius:50%;background:#D9DCE1}
+.pg .url{margin-left:30px;height:38px;flex:1;border-radius:10px;background:#fff;border:1px solid #E1E3E8;display:flex;align-items:center;gap:10px;padding:0 16px;font:400 20px var(--font-mono);color:var(--muted);white-space:nowrap}
+.pg .url svg{width:16px;height:16px;flex:none}
+.vid{position:absolute;border-radius:14px}
+.vtl{position:absolute;height:14px;border-radius:7px;background:#E3E5E9}
+.mrow{position:absolute;left:28px;right:28px;height:58px;border-bottom:1px solid #EEF0F3;display:flex;align-items:center;gap:22px;font-size:21px;color:#202124;white-space:nowrap}
+.mrow b{width:200px;font-weight:700}
+.mrow span{color:#5f6368}
+.rec h1{position:absolute;left:40px;top:96px;font-size:44px;font-weight:700;letter-spacing:-.02em;color:#1c1c1e;white-space:nowrap}
+/* keys (a held key stays down) */
+.key small{font-size:20px;font-weight:500;position:absolute;bottom:12px;right:16px;color:#6B7280}
+.key{position:absolute}
+.drag{position:absolute;height:52px;padding:0 20px 0 14px;border-radius:12px;background:rgba(246,247,249,.92);border:1px solid #D4D7DD;box-shadow:0 14px 30px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;font:400 21px var(--font-mono);color:#3a3f48;white-space:nowrap}
+.drag svg{width:22px;height:22px}
+.plus{position:absolute;width:34px;height:34px;border-radius:50%;background:#2fb84f;color:#fff;font:700 30px/34px var(--font);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+/* JobsScreen */
+.jh-s{position:absolute;left:40px;top:98px;width:64px;height:64px;image-rendering:pixelated}
+.jh-l{position:absolute;left:124px;top:100px;font:400 20px var(--font-mono);letter-spacing:2px;color:var(--n-faint)}
+.jh-d{position:absolute;left:124px;top:128px;font-size:31px;font-weight:300;color:var(--n-text)}
+.jh-c{position:absolute;right:96px;top:122px;font:400 20px var(--font-mono);color:var(--n-accent);white-space:nowrap;transform-origin:100% 50%}
+.jrw{position:absolute;left:36px;right:36px;height:96px;display:flex;align-items:center;gap:24px;padding:0 16px}
+.jrw .ck{width:34px;height:34px;position:relative;flex:none}
+.jrw .ck svg{position:absolute;left:0;top:0;width:34px;height:34px;shape-rendering:crispEdges}
+.jrw .tt{font-size:31px;font-weight:400;white-space:nowrap;position:relative;color:var(--n-text)}
+.jrw .tt s{position:absolute;left:0;top:54%;height:2px;background:var(--n-sec)}
+.jrw .dd{font:400 19px var(--font-mono);color:var(--n-sec);margin-top:5px;white-space:nowrap}
+.jrw .st{margin-left:auto;height:54px;padding:0 22px;border-radius:6px;border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;font:400 22px var(--font-mono);letter-spacing:1.2px;color:var(--n-text)}
+.jrw .mo{width:40px;text-align:center;font:500 28px var(--font-mono);color:var(--n-faint);margin-left:14px}
+.jrw .sp{margin-left:auto}
+.jadd{position:absolute;left:56px;top:508px;display:flex;align-items:baseline;gap:20px;white-space:nowrap}
+.jadd b{font:500 28px var(--font-mono);color:var(--n-accent)}
+.jadd span{font-size:33px;font-weight:300;color:var(--n-faint)}
+.jhint{position:absolute;left:56px;top:566px;font:400 18px var(--font-mono);letter-spacing:.8px;color:var(--n-faint);white-space:nowrap}
+#boom{position:absolute;left:0;top:0;width:0;height:0}
+#boom i{position:absolute;display:block}
+/* MusicScreen: the lyrics button beside the heart, and LyricsPanel in the cover's place */
+.pl-q{position:absolute;right:76px;top:560px;width:40px;height:40px}
+.pl-q svg{width:40px;height:40px}
+.lyr{position:absolute;left:49px;top:88px;width:446px;height:446px;border-radius:32px;overflow:hidden}
+.lyr .bk{position:absolute;inset:-60px;filter:blur(40px);opacity:.55}
+.lyr .dk{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.lyr .ls{position:absolute;left:28px;right:28px;top:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.lyr .lw{position:absolute;left:0;right:0;top:0}
+.lyr .ll{font-size:34px;font-weight:700;line-height:1.18;color:var(--n-text);margin-bottom:20px;transform-origin:0 50%}
+/* flip: a MacBook screen whose picture turns while the bezel and its notch stay */
+.lap{position:absolute;border-radius:34px;background:#0b0c0f;box-shadow:0 30px 70px rgba(0,0,0,.18)}
+.lsc{position:absolute;overflow:hidden;border-radius:10px;background:#111}
+.lpic{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.lpic .wp{position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 15%,#f6c9a9 0,#d98aa0 35%,#6b5ca5 70%,#2c2f63 100%)}
+.lpic .lmb{position:absolute;left:0;right:0;top:0;height:30px;background:rgba(246,247,249,.78);display:flex;align-items:center;gap:22px;padding:0 20px;font-size:15px;color:#222;white-space:nowrap}
+.lpic .lmb b{font-weight:700}
+.lpic .lmb .r{margin-left:auto}
+.lpic .win{position:absolute;border-radius:12px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.25);overflow:hidden}
+.lpic .win .wb{height:34px;background:#F3F4F6;border-bottom:1px solid #E4E6EA;display:flex;align-items:center;gap:7px;padding:0 12px}
+.lpic .win .wb i{width:10px;height:10px;border-radius:50%;background:#D9DCE1;display:block}
+.lpic .dock{position:absolute;bottom:10px;left:50%;height:56px;transform:translateX(-50%);border-radius:18px;background:rgba(255,255,255,.35);display:flex;gap:10px;padding:8px 12px}
+.lpic .dock i{width:40px;height:40px;border-radius:10px;display:block}
+.lnotch{position:absolute;background:#0b0c0f;border-radius:0 0 14px 14px}
+.chip{position:absolute;height:84px;padding:0 34px;border-radius:42px;background:#000;color:var(--n-text);display:flex;align-items:center;gap:18px;font-size:46px;font-weight:200;white-space:nowrap}
+.chip small{font:400 20px var(--font-mono);color:var(--n-faint);letter-spacing:1px}
+/* SettingsWindow: the Advanced page, its Character card (CharacterPicker) */
+.sw{position:absolute;border-radius:24px;background:#0D0E12;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
+.sw .sb{position:absolute;left:0;top:0;bottom:0;width:400px;background:rgba(255,255,255,.025);border-right:2px solid rgba(255,255,255,.06)}
+.sw .tl{position:absolute;top:24px;display:flex;gap:16px;left:28px}
+.sw .tl i{width:24px;height:24px;border-radius:50%;display:block}
+.sw .ap{position:absolute;left:40px;top:88px;display:flex;align-items:center;gap:20px}
+.sw .ap img{width:72px;height:72px;border-radius:16px}
+.sw .ap b{display:block;font-size:30px;font-weight:700;color:var(--n-text)}
+.sw .ap span{font-size:22px;color:var(--n-sec)}
+.sw .pgi{position:absolute;left:20px;right:20px;height:60px;border-radius:16px;display:flex;align-items:center;gap:20px;padding:0 20px;font-size:26px;color:rgba(241,244,249,.85);white-space:nowrap}
+.sw .pgi.on{background:var(--n-text);color:#000;font-weight:600}
+.sw .pgi svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sw h2{position:absolute;left:456px;top:56px;font-size:48px;font-weight:700;color:var(--n-text)}
+.sw .ct{position:absolute;left:456px;font-size:21px;font-weight:600;letter-spacing:2px;color:var(--n-sec)}
+.sw .cd{position:absolute;left:456px;right:56px;border-radius:24px;background:rgba(255,255,255,.045);border:2px solid rgba(255,255,255,.06)}
+.sw .rw{position:absolute;left:32px;right:32px;height:48px;display:flex;align-items:center;font-size:26px;color:var(--n-text);white-space:nowrap}
+.sw .rw .f{margin-left:auto;height:44px;min-width:220px;padding:0 16px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;font-size:24px;color:rgba(241,244,249,.85)}
+.sw .rw .tg{margin-left:auto;width:76px;height:44px;border-radius:22px;background:rgba(255,255,255,.18);position:relative}
+.sw .rw .tg::after{content:'';position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:50%;background:#e8eaee}
+.sw .fn{position:absolute;left:456px;right:80px;font-size:22px;line-height:1.4;color:var(--n-sec)}
+.th{position:absolute;width:104px;height:104px;border-radius:16px;background:rgba(255,255,255,.03);border:2px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.th img{width:88px;height:88px;image-rendering:pixelated}
+.th .ring{position:absolute;inset:-2px;border-radius:16px;border:4px solid var(--n-accent);opacity:0}
+.mbtn{position:absolute;height:48px;padding:0 22px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.10);display:flex;align-items:center;font-size:26px;color:var(--n-text);white-space:nowrap}
+.mchk{position:absolute;display:flex;align-items:center;gap:14px;font-size:26px;color:var(--n-text);white-space:nowrap}
+.mchk i{width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:block}
+.photo{position:absolute;width:460px;height:460px;border-radius:26px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.30)}
+.photo .bg{position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 30%,#e7f1e6 0,#c8ddc9 60%,#a9c3ad 100%)}
+.photo .fl{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(#b99a74,#a48460)}
+.photo svg{position:absolute;left:30px;top:30px;width:400px;height:400px}
+.dogc{position:absolute;transform-origin:50% 100%}
+.dogc svg{width:100%;height:100%;display:block}
+.bub{position:absolute;padding:10px 16px;background:#000;border:4px solid rgba(255,255,255,.8);font:500 22px var(--font-mono);color:#fff;white-space:nowrap}
+/* commands: the script, and ChooserScreen */
+.code{position:absolute;border-radius:20px;background:#fff;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.08);overflow:hidden}
+.code .cb{height:56px;background:#F6F7F9;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 22px;font:400 20px var(--font-mono);color:var(--muted);white-space:nowrap}
+.code .cb i{width:13px;height:13px;border-radius:50%;background:#D9DCE1;display:block}
+.code .cb span{margin-left:18px}
+.code pre{position:absolute;left:30px;top:80px;font:400 23px/1.55 var(--font-mono);color:#2b2f36;white-space:pre}
+.code pre .c{color:#8a909c}
+.code pre .s{color:#3F5F8E}
+.ch-t{position:absolute;left:52px;top:100px;font:400 20px var(--font-mono);letter-spacing:1.2px;color:var(--n-sec)}
+.crow{position:absolute;left:30px;right:30px;height:84px;display:flex;align-items:center;gap:28px;padding:0 24px;border-bottom:1px solid var(--n-hair);white-space:nowrap}
+.crow .n{font:400 20px var(--font-mono);color:var(--n-accent);width:32px}
+.crow .t{font-size:32px;font-weight:300;color:var(--n-text)}
+/* AnswerScreen */
+.an-q{position:absolute;left:52px;top:96px;font:400 20px var(--font-mono);letter-spacing:1.2px;color:var(--n-faint);white-space:nowrap}
+.an-a{position:absolute;left:52px;right:52px;top:134px;font-size:31px;font-weight:300;line-height:1.42;color:var(--n-text)}
+.an-c{position:absolute;left:52px;right:52px;top:282px;height:72px;border:1px solid rgba(229,235,242,.16);border-radius:6px;display:flex;align-items:center;gap:16px;padding:0 12px 0 24px;white-space:nowrap}
+.an-c b{font:400 24px var(--font-mono);color:var(--n-accent)}
+.an-c span{font:400 24px var(--font-mono);color:var(--n-text)}
+.an-c .pill{position:relative;margin-left:auto;height:52px}
+/* end card */
+.eurl{font:500 30px var(--font-mono);color:var(--ink);white-space:nowrap}
 </style></head><body>
 <div id="stage"><div id="world"></div><canvas id="fx" width="3840" height="2160"></canvas><div id="ptr"></div></div>
 <svg width="0" height="0" style="position:absolute"><defs id="mbdefs"></defs></svg>
@@ -241,201 +397,420 @@ function burst(t,t0,src,dst){const g=seg(t,t0,t0+.9);if(g<=0||g>=1)return;const 
     if(q.c[1]<1){FX.globalAlpha=al;FX.fillStyle=PLATE;FX.fillRect(x-s/2,y-s/2,s,s);}   // a tint: plate underneath, accent at partial strength
     FX.globalAlpha=al*q.c[1];FX.fillStyle=q.c[0];FX.fillRect(x-s/2,y-s/2,s,s);}FX.globalAlpha=1;}
 
-// ================= the film: Consigliere =================
-// One person, one morning: opens a page by its name, puts music on from the notch, ticks off a job, and is left
-// with his head in the menu bar for what is still owed. Every name, song and job on screen is made up.
-const DUR=[2.4,6.4,2.0,7.8,2.0,5.8,2.0,3.6,4.4];   // G0 lockup · G1 box · G2 caption · G3 music · G4 caption · G5 jobs · G6 caption · G7 reel · G8 end
+// ================= the film: Consigliere, the launch walkthrough =================
+// One evening on one Mac, right after the cold open: the page it opened by name, then a typo, a spoken request, the stash,
+// a timer, the jobs and his head in the menu bar, music with its words, the screen turned round, a picture of a dog that
+// becomes him, a script of one's own, a question with one's own key, and the end card. Every name, song, job, page and
+// answer on screen is made up, except the artist asked for by voice (Arijit Singh), named in text only.
+const DUR=[6.4,3.8,4.2,3.2,4.2,4.8,3.4,4.4,3.4,3.6,3.6];   // K1 box · K2 voice · K3 stash · K4 timer · K5 jobs · K6 music · K7 flip · K8 character · K9 commands · K10 ask · K11 end
 const ST=[0];for(const d of DUR)ST.push(+(ST[ST.length-1]+d).toFixed(3));const END=ST[ST.length-1];
 const TOFF=+(Q.get('toff')||0);
 window.FILM={SC:'K',HOLDS:{},SLOW:1,R0:TOFF,TOFF,warp:x=>x,unwarp:x=>x};
-window.clipDur=(a,b)=>Math.min(b??END,END)-a;window.END=END;
-const CAPS=1;
-const REEL=['Timers.','Notes.','Reminders.','Jobs.','Lyrics.','Drag to save.','Ask.','And <span class="acc">more.</span>'];
-const REH=Math.round(150*1.18);
+window.clipDur=(a,b)=>Math.min(b??END,END)-a;window.END=END;window.ST=ST;window.DUR=DUR;
 
 // ---------- pieces ----------
 const G=[];
 const ARROW='<svg viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5h6.3z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>';
-const g=(id,html)=>`<div class="g" id="${id}"><div class="gw" id="${id}w">${html}</div></div>`;
-const capTop=(size,lines=1)=>Math.round(540-size*1.04*lines/2);
-const kc=(id,top,size,src,extra='')=>`<div class="kc${extra}" id="${id}" style="left:0;width:${VW}px;top:${top}px;font-size:${size}px">${kcap(src.replace(' | ',' '))}</div>`;
+// a shot: its world (.gw, moved by the camera) and its screen layer (captions, keys), which only the shot's transition moves
+const g=(id,html,over='')=>`<div class="g" id="${id}"><div class="gw" id="${id}w">${html}</div>${over}</div>`;
+const kc=(id,top,size,src,extra='',style='')=>`<div class="kc cap${extra}" id="${id}" style="left:0;width:${VW}px;top:${top}px;font-size:${size}px;${style}">${kcap(src)}</div>`;
 const sv=(p,box='0 0 24 24')=>`<svg viewBox="${box}">${p}</svg>`;
 const IC={recent:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',playlists:'<path d="M4 7h10M4 12h10M4 17h6"/><path d="M18 5v10"/><circle cx="16" cy="16" r="2.4"/>',
   liked:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',albums:'<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M7 5h10M9 2.5h6"/>',
-  artists:'<circle cx="15" cy="8" r="4"/><path d="M12.5 10.5 5 19l1.5 1.5L15 12"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
-  shuffle:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>'};
+  artists:'<circle cx="15" cy="8" r="4"/><path d="M12.5 10.5 5 19l1.5 1.5L15 12"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'};
 const TABS=[['recent','Recent'],['playlists','Playlists'],['liked','Liked'],['albums','Albums'],['artists','Artists'],['search','Search']];
 const PREV=sv('<path d="M11 6v12L2.5 12zM21.5 6v12L13 12z"/>'),NEXT=sv('<path d="M13 6v12l8.5-6zM2.5 6v12L11 12z"/>');
-const PAUSE=sv('<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>'),PLAY=sv('<path d="M7 4v16l13-8z"/>');
+const PAUSE=sv('<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>');
 const HEART=`<svg viewBox="0 0 24 24" style="fill:none;stroke:#6F7C92;stroke-width:2">${IC.liked}</svg>`;
-const CHECK=sv('<path d="M5 12.5l4.5 4.5L19 7"/>');
+// quote.bubble (lyrics off) and quote.bubble.fill in the accent (lyrics on)
+const QB='<path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H11l-5 4v-4H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"/>';
+const QM='<path d="M8.2 9.3h2.3v2.3c0 1.3-.7 2.2-2 2.6M13.5 9.3h2.3v2.3c0 1.3-.7 2.2-2 2.6" stroke-width="1.7" stroke-linecap="round"/>';
+const QOFF=`<svg viewBox="0 0 24 24" style="fill:none;stroke:#6F7C92;stroke-width:1.8;stroke-linejoin:round">${QB}${QM}</svg>`;
+const QON=`<svg viewBox="0 0 24 24" style="stroke-linejoin:round"><g style="fill:#A9BBD6;stroke:#A9BBD6;stroke-width:1.8">${QB}</g><g style="fill:none;stroke:#000">${QM}</g></svg>`;
+const GEAR='<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M5.1 18.9l1.8-1.8M17.1 6.9l1.8-1.8"/>';
+const LOCK='<svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="#8a909c"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" stroke="#8a909c" stroke-width="1.6" fill="none"/></svg>';
+const GLOBE='<svg viewBox="0 0 24 24" style="fill:none;stroke:#5c6270;stroke-width:1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
 // made-up covers, painted in CSS
 const CV={A:'radial-gradient(circle at 32% 34%,#f6c177 0 17%,transparent 18%),linear-gradient(160deg,#3b2a20,#c06c3e 58%,#2a1a14)',
-  B:'radial-gradient(circle at 70% 28%,#ff8fc2 0 13%,transparent 14%),repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 5px,transparent 5px 24px),linear-gradient(180deg,#1b1446,#40217a 48%,#0e7480)',
-  p1:'radial-gradient(circle at 75% 25%,#ffe29f 0 10%,transparent 11%),linear-gradient(135deg,#1d2b64,#f8cdda)',p2:'linear-gradient(135deg,#f7971e,#ffd200)',p3:'linear-gradient(135deg,#0f2027,#2c5364)',
-  p4:'linear-gradient(135deg,#8e2de2,#4a00e0)',p5:'linear-gradient(135deg,#bdc3c7,#2c3e50)',p6:'linear-gradient(135deg,#e53935,#e35d5b)',
-  s2:'linear-gradient(135deg,#355c7d,#c06c84)',s3:'linear-gradient(135deg,#283c86,#45a247)',s4:'linear-gradient(135deg,#c94b4b,#4b134f)',s5:'linear-gradient(135deg,#232526,#414345)'};
-const PLAYLISTS=[['Late Night Drive','34 songs','p1'],['Sunday Cooking','21 songs','p2'],['Deep Focus','58 songs','p3'],['Old Favourites','112 songs','p4'],['Rainy Window','17 songs','p5'],['Gym Rotation','40 songs','p6']];
-const SONGS=[['Neon on the Water','Velvet Static','B'],['Midnight Freeway','The Lantern Club','s2'],['Paper Moons','Juno Hale','s3'],['Slow Burn','Marlo & the Tide','s4'],['Glass City','North Arcade','s5']];
-const bez=(Y,extra='')=>`<div class="o bz" style="top:${Y}px"></div><div class="o mb" style="top:${Y+14}px"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><div class="r">${extra}<span>◉</span><span>Wed 9 Dec&nbsp; 10:41</span></div></div>`;
-const key=(id,x,y,label,cls='')=>`<div class="o key ${cls}" id="${id}" style="left:${x}px;top:${y}px">${label}</div>`;
-const boxRows=(p,rows)=>rows.map((r,i)=>`<div class="brow${i?'':' sel'}" id="${p}${i}" style="top:${218+90*i}px"><span class="n">0${i+1}</span><span class="t">${r[0]}</span><span class="d">${r[1]}</span></div>`+(i<rows.length-1?`<div class="hair" style="top:${307+90*i}px"></div>`:'')).join('');
+  B:'radial-gradient(circle at 70% 28%,#ff8fc2 0 13%,transparent 14%),repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 5px,transparent 5px 24px),linear-gradient(180deg,#1b1446,#40217a 48%,#0e7480)'};
+// the top of the Mac's screen, as the cold open leaves it: the browser "Search" in front, 9:41 PM
+const bez=(Y,right='')=>`<div class="o bz" style="top:${Y}px"></div><div class="o mb" style="top:${Y+14}px"><b>Search</b><span>File</span><span>Edit</span><span>View</span><span>History</span><div class="r">${right}<span>9:41 PM</span></div></div>`;
+const key=(id,x,y,label,cls='',extra='')=>`<div class="key ${cls}" id="${id}" style="left:${x}px;top:${y}px">${label}${extra}</div>`;
+// his frames: two stacked pictures, one shown at a time (no reloading an <img> between frames)
+const SPR=(id,style='',flip=false)=>`<span class="spr" id="${id}" style="position:absolute;display:block;${style}">${[0,1].map(k=>`<img src="dragon_idle_${k}.png" style="position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated${flip?';transform:scaleX(-1)':''}">`).join('')}</span>`;
+function sprT(el,t,iv=.55){const f=Math.floor(t/iv+1e-6)%2;el.children[0].style.opacity=f?0:1;el.children[1].style.opacity=f?1:0;}
+const GEARI=`<div class="gear">${sv(GEAR)}</div>`;
+// InputScreen: the field (clipped, scrolls with the caret), "hold to talk" or the listening dots, the gear, the rows
+const boxHTML=(p,listen=false)=>`<div class="in" id="${p}b"><div class="fld"><div class="ft" id="${p}ft"><span id="${p}tx"></span><span class="ncar" id="${p}c"></span></div></div>`+
+  (listen?`<div class="dots" id="${p}dt"><i></i><i></i><i></i></div>`:'<div class="bx-h2">hold to talk</div>')+`${GEARI}<div class="hair" style="top:216px"></div><div id="${p}rw"></div></div>`;
+// LineScreen: him, then what he says
+const lineHTML=p=>`<div class="in" id="${p}l"><div class="ln"><span style="position:relative;width:56px;height:56px;flex:none">${SPR(p+'sp','left:0;top:0;width:56px;height:56px')}</span><span class="lt" id="${p}lt"></span></div></div>`;
+const rowsHTML=(p,rows)=>rows.map((r,i)=>`<div class="brow${i?'':' sel'}" id="${p}r${i}" style="top:${218+90*i}px"><span class="n">0${i+1}</span><span class="t">${r[0]}</span><span class="d">${r[1]}</span></div>`+(i<rows.length-1?`<div class="hair" style="top:${307+90*i}px"></div>`:'')).join('');
+const tl=(x,y,w)=>`<i class="vtl" style="left:${x}px;top:${y}px;width:${w}px"></i>`;
+const page=(id,x,y,w,h,url,inner)=>`<div class="pg" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i class="dt"></i><i class="dt"></i><i class="dt"></i><div class="url" id="${id}u">${LOCK}<span>${url}</span></div></div>${inner}</div>`;
+// a page of video results (generic: no real logo), the way the cold open drew it
+const vidPage=`<div class="vid" style="left:28px;top:90px;width:470px;height:264px;background:linear-gradient(135deg,#F8E1C8,#EDBB8E)"></div>`+
+  ['#d9e4f2','#dfeedd','#f1dfe9','#efe9da'].map((c,i)=>`<div class="vid" style="left:526px;top:${90+68*i}px;width:110px;height:58px;background:${c}"></div>${tl(650,96+68*i,130)}${tl(650,120+68*i,90)}`).join('')+tl(28,372,330)+tl(28,398,200);
+const mailPage=[['Nonna Rosa','Sunday lunch? Bring the good bread'],['Vinny’s Garage','Your car is ready for pickup'],['City Library','Two books are due on Friday'],['Marco','Photos from the wedding']]
+  .map((m,i)=>`<div class="mrow" style="top:${80+60*i}px"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('');
+const recipePage=(id,title,c1,c2)=>`<div id="${id}"><div class="rec"><h1>${title}</h1></div><div class="vid" style="left:40px;top:170px;width:380px;height:230px;background:linear-gradient(135deg,${c1},${c2})"></div>`+
+  [0,1,2,3,4,5].map(i=>tl(452,180+40*i,i===5?220:380)).join('')+'</div>';
+// JobsScreen pieces: the pixel checkbox (8 x 8) and the pixel explosion's sixteen bits
+const TICK=['........','......#.','.....##.','#...##..','##.##...','.###....','..#.....','........'];
+function ckSVG(done){let r='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const edge=x===0||y===0||x===7||y===7;const c=done?(TICK[y][x]==='#'?'#000':'#A9BBD6'):(edge?'#6F7C92':null);if(c)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;}return `<svg viewBox="0 0 8 8">${r}</svg>`;}
+const BITS=[...Array(16)].map((_,i)=>{const j=[0,9,-7,4,-11,6,-3,10,-6,2,-9,7,-4,11,-2,5][i],far=[34,26,40,30,22,38,28,36,24,42,32,27,39,23,35,29][i];
+  return{a:(i*22.5+j)*Math.PI/180,d:far*2.1,s:(i%3===0?4:3)*2.1,c:['#A9BBD6','#F29A3B','#FFFFFF','#40A39C'][i%4]};});
+// a picture of a dog (made up, drawn here): the photo someone uploads, and the character made from it
+const DOG=`<svg viewBox="0 0 200 200">
+  <path d="M52 150 C30 140 26 112 38 100" stroke="#b77a43" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <ellipse cx="92" cy="146" rx="52" ry="40" fill="#d6995c"/><ellipse cx="116" cy="146" rx="25" ry="31" fill="#fff4e3"/>
+  <rect x="98" y="156" width="17" height="34" rx="8.5" fill="#d6995c"/><rect x="124" y="156" width="17" height="34" rx="8.5" fill="#d6995c"/>
+  <ellipse cx="106" cy="189" rx="11" ry="6" fill="#fff4e3"/><ellipse cx="133" cy="189" rx="11" ry="6" fill="#fff4e3"/>
+  <circle cx="122" cy="76" r="40" fill="#d6995c"/><ellipse cx="145" cy="92" rx="23" ry="17" fill="#fff4e3"/>
+  <path d="M96 50 C76 48 68 76 77 102 C83 115 99 108 101 92 Z" fill="#8b5a32"/>
+  <path d="M138 42 C150 34 162 44 156 60" fill="#8b5a32"/>
+  <ellipse cx="160" cy="84" rx="7.5" ry="6" fill="#2b2220"/><circle cx="131" cy="69" r="5.2" fill="#2b2220"/><circle cx="132.6" cy="67.4" r="1.7" fill="#fff"/>
+  <path d="M146 101 C150 106 157 105 160 99" stroke="#2b2220" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="151" cy="110" rx="6" ry="7" fill="#ef7b8a"/>
+  <path d="M95 112 C108 122 132 124 148 116" stroke="#c0392b" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="122" cy="126" r="6" fill="#f2c14e"/></svg>`;
+// CharacterRecipe (Sources/ConsigliereCore/CharacterRecipe.swift): idle 0.55 s a frame, fly 0.14 s a frame
+const IDLE=[[0,1.04,0],[.03,1,0],[.05,.97,0],[.03,1,0]],FLY=[[.04,1,-7],[.08,.98,0],[.04,1,7],[.08,.98,0]];
+function pose(el,t,fly,H){const P=fly?FLY:IDLE,f=P[Math.floor(t/(fly?.14:.55)+1e-6)%4];return `translateY(${(-f[0]*H).toFixed(2)}px) rotate(${f[2]}deg) scale(${f[1]},${(1/f[1]).toFixed(4)})`;}
+const SBI={general:'<rect x="3" y="6" width="18" height="5" rx="2.5"/><rect x="3" y="13" width="18" height="5" rx="2.5"/>',things:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  music:'<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',jobs:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>',
+  voice:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',ask:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',advanced:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'};
+const LYRICS=['The city hums a lullaby','Neon on the water','We were never meant to sleep','So drive a little farther','Lights out on the harbour'];
+const CODE=`<span class="c">#!/bin/sh</span>
+<span class="c"># ~/.consigliere/commands/weather.sh</span>
+echo <span class="s">'{"items": [</span>
+<span class="s">  {"title": "Sunny, 22°C", "subtitle": "Rome, now"},</span>
+<span class="s">  {"title": "Rain at 18:00", "subtitle": "take an umbrella"}]}'</span>`;
 
-const GIDS=['G0','G1','G2','G3','G4','G5','G6','G7','G8'];
+const GIDS=DUR.map((_,i)=>'K'+(i+1));
+const CAPY=846,CAPS=88;   // captions: one line in the white under the product
 $('world').innerHTML=[
- g('G0',`<img class="o" id="lg0" src="logo.png" style="left:850px;top:120px;width:220px;height:220px">
-   <div class="o" id="l0" style="left:0;width:1920px;top:400px;text-align:center"><div class="ename" style="font-size:190px">${letters('Consigliere')}</div></div>
-   ${kc('l0s',640,46,'A Mac assistant that lives in your notch.',' ksub')}`),
- g('G1',`${bez(330)}
-   <div class="o bw" id="bw1" style="left:550px;top:530px"><div class="bar"><i class="dt"></i><i class="dt"></i><i class="dt"></i><div class="url">youtube.com</div></div>
-     <div class="gr">${['#e8d5c4','#cdd9e8','#d6e6d0','#eee','#eee','#eee'].map(c=>`<div><div class="tl" style="background:${c}"></div><div class="tx"></div></div>`).join('')}</div></div>
-   <div class="o ntc" id="n1" style="top:330px">
-     <div class="in" id="b1"><div class="bx-t"><span id="t1"></span><span class="ncar" id="c1"></span></div><div class="bx-h">hold to talk</div><div class="hair" style="top:216px"></div>
-       ${boxRows('b1r',[['youtube','browser'],['youtube music','browser'],['yoga timer','timer']])}</div>
-     <div class="line" id="ln1"></div></div>
-   ${key('k1a',805,720,'⌘')}${key('k1b',995,720,'⌘')}${key('k1r',830,900,'return','w')}`),
- g('G2',kc('c2',capTop(124),124,'Type a name. {It opens.}')),
- g('G3',`${bez(40)}
-   <div class="o ntc" id="n3" style="top:40px">
-     <div class="in" id="np3"><div class="o cov" id="cv3" style="left:49px;top:88px;width:446px;height:446px"></div><div class="o cov" id="cv3b" style="left:49px;top:88px;width:446px;height:446px;background:${CV.B}"></div>
-       <div class="pl-t" id="pt3"></div><div class="pl-a" id="pa3"></div><div class="pl-h">${HEART}</div>
-       <div class="pl-p"><i id="pf3"></i></div><div class="pl-tm"><span id="tm3a"></span><span id="tm3b"></span></div>
-       <div class="pl-b">${PREV}<div class="pp" id="pp3"></div>${NEXT}</div>
-       <div class="pl-m">${TABS.map((t,i)=>`<span id="m3_${i}">${sv(IC[t[0]])}${t[1]}</span>`).join('')}</div></div>
-     <div class="in" id="lp3"><div class="lp-bk"><span class="ch">‹</span><div class="o" id="lc3" style="position:relative;width:52px;height:52px;border-radius:10px;background:${CV.A}"></div>
-         <div><div class="tt" id="tt3"></div><div class="st" id="st3">Playlists</div></div><div class="pz" id="pz3"></div></div>
-       <div class="lp-ic">${TABS.map((t,i)=>`<span id="ic3_${i}">${sv(IC[t[0]])}</span>`).join('')}</div>
-       <div id="rows3"></div></div>
-     <div class="o cov" id="cc3" style="left:30px;top:28px;width:36px;height:36px;border-radius:8px;background:${CV.B}"></div>
-     <div class="bars" id="bb3" style="right:34px;top:34px"><i></i><i></i><i></i><i></i></div></div>
-   ${key('k3a',1390,430,'⇧')}${key('k3b',1560,430,'⇧')}`),
- g('G4',kc('c4',capTop(124),124,'Your music. {No Spotify window.}')),
- g('G5',`${bez(200,'<img class="head" id="hd5" src="dragon_idle_0.png">')}
+ // K1: the box, "yt cute cats" (the cold open's request), then a typo
+ g('K1',`${bez(0)}
+   ${page('pa1',550,200,820,420,'youtube.com/results?search_query=cute+cats',vidPage)}
+   ${page('pb1',550,200,820,420,'mail.google.com',mailPage)}
+   <div class="o ntc" id="n1" style="top:0">${boxHTML('K1')}${lineHTML('K1')}</div>`,
+   `${key('k1a',805,770,'⌘')}${key('k1b',995,770,'⌘')}${key('k1r',1300,760,'return','w')}
+   ${kc('c1a',CAPY,CAPS,"Type the name. {It’s done.}")}${kc('c1b',CAPY,CAPS,'Spelled wrong? {Still done.}')}`),
+ // K2: hold the right Option key and say it
+ g('K2',`${bez(0)}<div class="o ntc" id="n2" style="top:0">${boxHTML('K2',true)}${lineHTML('K2')}</div>`,
+   `${key('k2',875,680,'⌥','','<small>option</small>')}<div class="credit" id="k2h" style="width:${VW}px;top:812px;font-size:22px">hold</div>
+   ${kc('c2',CAPY+12,CAPS,'Or just {say it.}')}<div class="credit" id="cr2" style="width:${VW}px;top:968px">voice: <b>Gnani Vachana</b></div>`),
+ // K3: a link dragged onto the notch is kept; a click on the notch hands one back
+ g('K3',`${bez(0)}
+   ${page('pg3',510,190,900,440,'<span id="pg3t">nonna-recipes.blog/cacio-e-pepe</span>',recipePage('pr3a','Cacio e pepe, the real way','#f3e3c3','#d9b27c')+recipePage('pr3b','How to fold a fitted sheet','#dfe9f3','#a9c0d9'))}
+   <div class="o ntc" id="n3" style="top:0">${lineHTML('K3')}
+     <div class="in" id="K3p"><div class="pu-l">from the vault</div><div class="pu-t">how to fold a fitted sheet</div><div class="pu-d">saved 12 days ago</div><div class="pill" style="left:44px;top:224px">another</div></div></div>
+   <div class="drag" id="dg3">${GLOBE}nonna-recipes.blog/cacio-e-pepe</div><div class="plus" id="pl3">+</div>`,
+   `${kc('c3a',CAPY+24,CAPS,'He keeps {what you give him.}')}${kc('c3b',CAPY+24,CAPS,'Click. {One comes back.}')}`),
+ // K4: timer 10, and the countdown beside the closed notch
+ g('K4',`${bez(0)}<div class="o ntc" id="n4" style="top:0">${boxHTML('K4')}${lineHTML('K4')}
+     <div class="tbar" id="tb4" style="left:44px;top:30px"></div><div class="ttxt" id="tt4" style="right:30px;top:24px"></div></div>`,
+   `${key('k4r',1300,760,'return','w')}${kc('c4',CAPY,CAPS,'He watches {the clock.}')}`),
+ // K5: his head in the menu bar, moving while a job waits; a click opens the jobs; one is ticked off
+ g('K5',`${bez(0,`<span style="position:relative;width:38px;height:38px;display:inline-block" id="hd5w">${SPR('hd5','left:0;top:0;width:38px;height:38px',true)}</span>`)}
    <div class="o tip" id="tp5">Jobs waiting</div>
-   <div class="o ntc" id="n5" style="top:200px">
-     <div class="in" id="b5"><div class="bx-t"><span id="t5"></span><span class="ncar" id="c5"></span></div><div class="bx-h">hold to talk</div></div>
-     <div class="in" id="j5"><div class="jb-l">TODAY'S JOBS</div><div class="jb-d">wednesday, 9 december</div><div class="jb-c" id="jc5"></div><div class="hair" style="top:200px"></div>
-       ${[['email the landlord','opens mail'],['finish the history essay','opens docs'],['renew the passport','opens the passport site']].map((j,i)=>
-         `<div class="jrow" id="jr${i}" style="top:${204+100*i}px"><div class="cb" id="cb${i}"></div><div><div class="t" id="jt${i}">${j[0]}<s id="js${i}"></s></div><div class="d">${j[1]}</div></div><div class="go" id="go${i}">start</div></div>`).join('')}</div></div>`),
- g('G6',kc('c6',capTop(124),124,'He waits up top {until it’s done.}')),
- g('G7',`<div class="o reel" id="rl" style="left:0;width:${VW}px;top:0;height:1080px">${REEL.map((w,i)=>`<div class="ri" id="ri${i}" style="font-size:150px">${w}</div>`).join('')}<i class="rline" style="top:${540-REH/2-12}px"></i><i class="rline" style="top:${540+REH/2+6}px"></i></div>`),
- g('G8',`<img class="o" id="e3" src="logo.png" style="left:870px;top:110px;width:180px;height:180px">
-   <div class="o" id="e0" style="left:0;width:1920px;top:330px;text-align:center"><div class="ename" style="font-size:170px">${letters('Consigliere')}</div></div>
-   <div class="o" id="e1" style="left:0;width:1920px;top:540px;text-align:center"><div class="etag">Type a name. It opens. He handles the rest.</div></div>
-   <div class="o" id="e2" style="left:0;width:1920px;top:650px;display:flex;justify-content:center"><div class="epill">Free and open source, on GitHub <span>→</span></div></div>`)].join('');
-$('ptr').innerHTML=['mc3','mc5','mc5b'].map(id=>`<div class="mc" id="${id}">${ARROW}</div>`).join('');
+   <div class="o ntc" id="n5" style="top:0"><div class="in" id="j5">
+     ${SPR('j5s','left:40px;top:98px;width:64px;height:64px')}<div class="jh-l">today's jobs</div><div class="jh-d">tuesday 15 december</div><div class="jh-c" id="jc5"></div>${GEARI.replace('class="gear"','class="gear" style="top:112px"')}
+     <div class="hair" style="top:196px"></div>
+     ${[['email the landlord','opens gmail',1],['read','30 min · opens books',1],['call mom','by 22:00',0]].map((j,i)=>
+       `<div class="jrw" id="jr${i}" style="top:${198+98*i}px"><div class="ck" id="ck${i}">${ckSVG(false)}</div><div><div class="tt" id="jt${i}">${j[0]}<s id="js${i}"></s></div><div class="dd" id="jd${i}">${j[1]}</div></div>${j[2]?`<div class="st" id="go${i}">start</div>`:'<div class="sp"></div>'}<div class="mo">⋯</div></div><div class="hair" style="top:${294+98*i}px"></div>`).join('')}
+     <div id="boom">${BITS.map((_,i)=>`<i id="bt${i}"></i>`).join('')}<i id="bring" style="border:4px solid #A9BBD6"></i></div>
+     <div class="jadd"><b>+</b><span>add a job: read 30 min, gym by 7pm</span></div>
+     <div class="jhint">enter adds · work: puts it in a folder · ⋯ for more · esc closes</div></div></div>`,
+   `${kc('c5',CAPY+20,CAPS,'The jobs. {What’s owed.}')}`),
+ // K6: the player under the notch, its words, then the cover and the bars beside the closed notch
+ g('K6',`${bez(0)}
+   <div class="o ntc" id="n6" style="top:0">
+     <div class="in" id="np6" style="width:544px;left:50%;margin-left:-272px"><div class="o cov" id="cv6" style="left:49px;top:88px;width:446px;height:446px;background:${CV.B}"></div>
+       <div class="lyr" id="ly6"><div class="bk" style="background:${CV.B}"></div><div class="dk"></div><div class="ls" style="height:446px"><div class="lw" id="lw6">${LYRICS.map((l,i)=>`<div class="ll" id="ll${i}">${l}</div>`).join('')}</div></div></div>
+       <div class="pl-t">Neon on the Water</div><div class="pl-a">Velvet Static</div><div class="pl-q" id="q6"></div><div class="pl-h">${HEART}</div>
+       <div class="pl-p"><i id="pf6"></i></div><div class="pl-tm"><span id="tm6a"></span><span>3:52</span></div>
+       <div class="pl-b">${PREV}<div class="pp">${PAUSE}</div>${NEXT}</div>
+       <div class="pl-m">${TABS.map(t=>`<span>${sv(IC[t[0]])}${t[1]}</span>`).join('')}</div></div>
+     <div class="ccov" id="cc6" style="left:28px;top:24px;background:${CV.B}"></div>
+     <div class="cbars" id="bb6" style="right:30px;top:28px"><i></i><i></i><i></i><i></i></div></div>`,
+   `${key('k6a',1400,470,'⇧')}${key('k6b',1570,470,'⇧')}
+   <div class="kc cap left" id="c6" style="left:150px;top:350px;font-size:66px;line-height:1.12">${kcap('Music | in the notch. | {Words and all.}')}</div>`),
+ // K7: flip 90, flip, flip 270: the picture turns, the bezel and its notch stay
+ g('K7',`<div class="o lap" id="lap7" style="left:400px;top:178px;width:1120px;height:700px"></div>
+   <div class="o lsc" id="ls7" style="left:420px;top:198px;width:1080px;height:660px">
+     <div class="lpic" id="lp7"><div class="wp"></div>
+       <div class="lmb"><b>Search</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span class="r">9:41 PM</span></div>
+       <div class="win" style="left:9%;top:12%;width:60%;height:62%"><div class="wb"><i></i><i></i><i></i></div>
+         <div style="position:absolute;left:5%;top:16%;width:56%;height:52%;border-radius:10px;background:linear-gradient(135deg,#F8E1C8,#EDBB8E)"></div>
+         ${[0,1,2].map(i=>`<div style="position:absolute;left:66%;top:${16+19*i}%;width:28%;height:15%;border-radius:8px;background:${['#d9e4f2','#dfeedd','#f1dfe9'][i]}"></div>`).join('')}
+         <div style="position:absolute;left:5%;top:74%;width:40%;height:5%;border-radius:6px;background:#E3E5E9"></div></div>
+       <div class="win" style="right:6%;top:24%;width:20%;height:40%"><div class="wb"><i></i><i></i><i></i></div>
+         ${[0,1,2,3,4].map(i=>`<div style="position:absolute;left:12%;top:${22+14*i}%;width:${i%2?56:76}%;height:6%;border-radius:5px;background:#E3E5E9"></div>`).join('')}</div>
+       <div class="dock">${['#ff9f43','#54a0ff','#5f27cd','#10ac84','#ee5253','#c8d6e5'].map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></div>
+   <div class="o lnotch" id="lnt7" style="left:888px;top:198px;width:144px;height:30px"></div>`,
+   `<div class="chip" id="ch7"><span id="ch7t"></span><small id="ch7k">⏎</small></div>
+   ${kc('c7',60,80,'Turn the screen. {Why not.}')}`),
+ // K8: Settings → Character: upload a picture; it is cut out and becomes him; "pet" and out he comes
+ g('K8',`<div class="sw" id="sw8" style="left:200px;top:120px;width:1640px;height:1120px">
+     <div class="sb"><div class="tl"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+       <div class="ap"><img src="logo.png"><div><b>Consigliere</b><span>at your service</span></div></div>
+       ${['general','things','music','jobs','voice','ask','advanced'].map((k,i)=>`<div class="pgi${k==='advanced'?' on':''}" style="top:${210+68*i}px">${sv(SBI[k])}${['General','Things','Music','Jobs','Voice and sound','Ask','Advanced'][i]}</div>`).join('')}</div>
+     <h2>Advanced</h2>
+     <div class="ct" style="top:140px">HOTKEYS</div><div class="cd" style="top:176px;height:280px">
+       ${['Open the box','Hold to talk','Save the page in front','Mark my place'].map((r,i)=>`<div class="rw" style="top:${26+60*i}px">${r}<span class="f">${['opt+space','ctrl+opt+space','ctrl+opt+s','ctrl+opt+m'][i]}</span></div>`).join('')}</div>
+     <div class="ct" style="top:490px">CHARACTER</div><div class="cd" style="top:526px;height:430px">
+       <div class="th" id="th8a" style="left:32px;top:30px"><img src="dragon_idle_0.png"><i class="ring" id="rg8a"></i></div>
+       <div class="th" id="th8b" style="left:152px;top:30px"><div class="dogc" id="dt8" style="left:8px;top:8px;width:88px;height:88px">${DOG}</div><i class="ring" id="rg8b"></i></div>
+       <div class="mbtn" id="up8" style="left:32px;top:166px">Upload a picture…</div><div class="mchk" style="left:318px;top:175px"><i></i>Pixel look</div>
+       <div class="rw" style="top:248px">Size in points<span class="f" style="min-width:110px">64</span></div>
+       <div class="rw" style="top:308px">The pictures face left<span class="tg"></span></div>
+       <div class="rw" style="top:368px">Character folder<span class="f" style="min-width:420px">~/.consigliere/character</span></div></div>
+     <div class="fn" style="top:976px">Upload any picture: a sticker, a drawing, a photo of your dog. A background is cut out on this Mac, nothing is sent anywhere, and the picture is made to bob and wobble like him.</div></div>
+   <div class="photo" id="ph8"><div class="bg" id="ph8bg"></div><div class="fl" id="ph8fl"></div>${DOG}</div>
+   ${bez(-1400)}<div class="o ntc" id="n8" style="top:-1400px">${boxHTML('K8')}</div>
+   <div class="dogc" id="dg8" style="width:200px;height:200px">${DOG}</div><div class="bub" id="bb8">eccomi. here i am.</div>`,
+   `${kc('c8',CAPY,CAPS,'Any picture {can be him.}')}`),
+ // K9: a script of your own, run by name, its rows in the notch
+ g('K9',`${bez(0)}
+   <div class="code" id="cd9" style="left:450px;top:420px;width:1020px;height:290px"><div class="cb"><i></i><i></i><i></i><span>weather.sh</span></div><pre id="pre9">${CODE}</pre></div>
+   <div class="o ntc" id="n9" style="top:0">${boxHTML('K9')}
+     <div class="in" id="K9ch"><div class="ch-t">weather</div><div class="hair" style="top:140px;left:30px;right:30px"></div>
+       <div class="crow" style="top:142px"><span class="n">01</span><span class="t">sunny, 22°c  ·  rome, now</span></div>
+       <div class="crow" style="top:226px"><span class="n">02</span><span class="t">rain at 18:00  ·  take an umbrella</span></div></div></div>`,
+   `${kc('c9',CAPY-60,CAPS,'Write a script. {He runs it.}')}`),
+ // K10: a question, with your own key
+ g('K10',`${bez(0)}<div class="o ntc" id="n10" style="top:0">${boxHTML('K10')}
+     <div class="in" id="K10a"><div class="an-q">how do i undo a git commit?</div><div class="an-a" id="an10"></div>
+       <div class="an-c" id="ac10"><b>$</b><span>git reset --soft HEAD~1</span><span class="pill">copy</span></div></div></div>`,
+   `${kc('c10',CAPY,CAPS,'Your key. {Ollama or Anthropic.}')}`),
+ // K11: the end card, the only hold
+ g('K11',`<img class="o" id="e3" src="logo.png" style="left:860px;top:120px;width:200px;height:200px">
+   <div class="o" id="e0" style="left:0;width:1920px;top:350px;text-align:center"><div class="ename" style="font-size:170px">${letters('Consigliere')}</div></div>
+   <div class="o" id="e1" style="left:0;width:1920px;top:560px;text-align:center"><div class="etag" style="font-size:40px">Free and open source for macOS</div></div>
+   <div class="o" id="e2" style="left:0;width:1920px;top:660px;display:flex;justify-content:center"><div class="epill" style="background:#fff;color:var(--ink);border:2px solid var(--ink)"><span class="eurl">github.com/adisharma200606-star/consigliere</span></div></div>`)].join('');
+$('ptr').innerHTML=['mc3','mc5','mc5b','mc6','mc8'].map(id=>`<div class="mc" id="${id}">${ARROW}</div>`).join('');
 $('mbdefs').innerHTML=GIDS.map(id=>`<filter id="mb${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>`).join('');
-$('pp3').innerHTML=PAUSE;
 
 // ---------- helpers for this film ----------
-// the notch: keyframes {t,w,h,r}; it stays centred under the camera's x = 960 and hangs from the bezel
+// the notch: keyframes {t,w,h,r}; it stays centred under x = 960 and hangs from its top
 function notch(el,t,k){let a=k[k.length-1],b=a;if(t<a.t){a=b=k[0];for(let i=0;i<k.length-1;i++){if(t>=k[i].t&&t<=k[i+1].t){a=k[i];b=k[i+1];break;}}}
   const u=b.t>a.t?eio(seg(t,a.t,b.t)):1,w=lerp(a.w,b.w,u),h=lerp(a.h,b.h,u),r=lerp(a.r,b.r,u);
   el.style.left=(960-w/2).toFixed(2)+'px';el.style.width=w.toFixed(2)+'px';el.style.height=h.toFixed(2)+'px';el.style.borderRadius=`0 0 ${r.toFixed(1)}px ${r.toFixed(1)}px`;return{w,h};}
-function keyP(el,t,show,ts){let p=0;for(const q of ts)p=Math.max(p,press(t,q));const u=eo(seg(t,show[0],show[0]+.3))*(1-eo(seg(t,show[1],show[1]+.25)));
+const N0={w:380,h:80,r:30},NB={w:1100,h:332,r:44},NB2={w:1100,h:422,r:44},NL={w:1100,h:172,r:44};
+const kf=(t,s)=>({t,...s});
+// a key: rises in, dips on each press; `hold` keeps it down between two times
+function keyP(el,t,shows,ts,hold){let p=0;for(const q of ts)p=Math.max(p,press(t,q));if(hold)p=Math.max(p,seg(t,hold[0],hold[0]+.08)*(1-seg(t,hold[1],hold[1]+.12)));
+  let u=0;for(const s of shows)u=Math.max(u,eo(seg(t,s[0],s[0]+.3))*(1-eo(seg(t,s[1],s[1]+.25))));
   el.style.opacity=u;el.style.transform=`translateY(${(lerp(24,0,u)+6*p).toFixed(2)}px)`;el.style.boxShadow=`0 ${(7-6*p).toFixed(2)}px 0 #D9DCE2`;}
 const rise=(el,t,t0,d=.3,dy=16)=>{const u=eo(seg(t,t0,t0+d));el.style.opacity=u;el.style.transform=`translateY(${((1-u)*dy).toFixed(2)}px)`;return u;};
-const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function setHTML(el,key,html){if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=html;}}   // keyed on scene state only, so a frame never depends on the one before
+function setText(el,s){if(el.textContent!==s)el.textContent=s;}
+// typing into the box: the caret is solid while typing, then blinks; the field scrolls so the caret stays in view
+function typeBox(p,T,str,t0,cps,on,off){const n=Math.floor(clamp((T-t0)*cps+1e-6,0,str.length));const s=str.slice(0,n);setText($(p+'tx'),s);
+  $(p+'c').style.opacity=caret(T,on,t0+str.length/cps,off);const w=textW($(p+'tx'),s)+12;$(p+'ft').style.transform=`translateX(${Math.min(0,790-w).toFixed(1)}px)`;return s;}
+function boxRows(p,T,list,t0){const el=$(p+'rw');setHTML(el,list.map(r=>r.join('|')).join('/'),rowsHTML(p,list));[...el.querySelectorAll('.brow')].forEach((r,i)=>rise(r,T,t0+i*.05,.22,10));}
+function cap(el,T,t0,t1){words(el,T,t0,.08,.36);if(t1===undefined||T<t1){el.style.transform='';el.style.opacity=1;el.style.filter='';}else wordsOut(el,T,t1,-120,.3);}
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const cd=rem=>{const s=Math.max(0,Math.ceil(rem-1e-6));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};   // CountdownTimer.format: whole seconds, rounded up
 
 const M={};
-function measure(){['G3','G5'].forEach(id=>{$(id).style.display='block';$(id).style.transform='';$(id+'w').style.transform='';});M.hd=pos($('hd5'));}
+function measure(){['K5','K6','K8'].forEach(id=>{$(id).style.display='block';$(id).style.transform='';$(id+'w').style.transform='';});
+  notch($('n5'),9,[kf(0,{w:1100,h:612,r:44})]);
+  M.hd=pos($('hd5w'));M.ly=LYRICS.map((_,i)=>{const e=$('ll'+i);return e.offsetTop+e.offsetHeight/2;});
+  M.ck=pos($('ck0'));M.ckIn={x:$('jr0').offsetLeft+$('ck0').offsetLeft,y:$('jr0').offsetTop+$('ck0').offsetTop};M.up=pos($('up8'));M.tb=pos($('th8b'));}
 
-// ---------- G0: the icon pops, the name builds, the promise follows; whip out ----------
-G.push(['G0',0,ST[1]+PD,t=>{const T=t;pop($('lg0'),T,.1);put($('l0'),{});buildLetters($('l0'),T,.4,.045);words($('l0s'),T,1.05,.06,.35);
-  return tout('pan',t-ST[1]);}]);
+// ---------- K1: ⌘ ⌘, "yt cute cats", Return: the row bursts into the page; then "gnail" opens the mail ----------
+const cam1=T=>K(T,[{t:0,cx:960,cy:540,m:1},{t:.72,cx:960,cy:540,m:1},{t:1.1,cx:740,cy:230,m:1.6},{t:2.28,cx:745,cy:232,m:1.62},{t:2.7,cx:960,cy:400,m:1.02},
+  {t:3.75,cx:960,cy:400,m:1.02},{t:4.2,cx:740,cy:230,m:1.6},{t:4.98,cx:745,cy:232,m:1.62},{t:5.4,cx:960,cy:400,m:1.02},{t:DUR[0],cx:960,cy:405,m:1.03}]);
+G.push(['K1',ST[0],ST[1]+PD,t=>{const T=t-ST[0];const c=cam1(T);setCam('K1',c);
+  keyP($('k1a'),T,[[.12,1.05],[3.5,4.2]],[.36,3.72]);keyP($('k1b'),T,[[.12,1.05],[3.5,4.2]],[.6,3.9]);keyP($('k1r'),T,[[1.95,2.4],[4.72,5.16]],[2.28,5.0]);
+  notch($('n1'),T,[kf(0,N0),kf(.7,N0),kf(1.05,NB2),kf(1.4,NB2),kf(1.62,NB),kf(2.3,NB),kf(2.62,NL),kf(3.55,NL),kf(3.82,N0),kf(3.96,N0),kf(4.28,NB),kf(5.02,NB),kf(5.34,NL),kf(9,NL)]);
+  const second=T>=3.7;
+  $('K1b').style.opacity=second?seg(T,4.14,4.28)*(1-seg(T,5.02,5.14)):eo(seg(T,.9,1.05))*(1-seg(T,2.3,2.42));
+  const s=second?typeBox('K1',T,'gnail',4.32,12,4.2,5.02):typeBox('K1',T,'yt cute cats',1.12,14,1.0,2.3);
+  if(!second)boxRows('K1',T,s.length>=4?[['youtube  ›  '+s.slice(3),'search']]:s.length>=1?[['youtube','search'],['youtube music','search']]:[],1.18);
+  else boxRows('K1',T,s.length>=4?[['gmail','search']]:[],4.6);
+  if(T>=2.3&&T<3.22)FXQ.push(()=>burst(T,2.3,rr($('K1r0')),rr($('pa1'))));
+  if(T>=5.02&&T<5.94)FXQ.push(()=>burst(T,5.02,rr($('K1r0')),rr($('pb1'))));
+  $('K1l').style.opacity=second?seg(T,5.2,5.36):seg(T,2.5,2.66)*(1-seg(T,3.5,3.62));
+  setText($('K1lt'),second?'inbox. i didn’t peek.':'opening youtube. mamma mia.');sprT($('K1sp'),t);
+  const ua=eo(seg(T,2.75,3.1)),da=eio(seg(T,3.5,3.78));put($('pa1'),{op:ua*(1-da),y:lerp(20,0,ua)+30*da,f:ua<1||da>0?`blur(${(6*(1-ua)+8*da).toFixed(2)}px)`:''});
+  const ub=eo(seg(T,5.47,5.82));put($('pb1'),{op:ub,y:lerp(20,0,ub),f:ub<1?`blur(${(6*(1-ub)).toFixed(2)}px)`:''});
+  cap($('c1a'),T,2.72,3.62);cap($('c1b'),T,5.3);
+  return mix(tout('pan',t-ST[1]),camFx(cam1,T));}]);
 
-// ---------- G1: ⌘ ⌘, the box opens, "yt", Return: the row bursts into the page, and he says his line ----------
-const cam1=T=>K(T,[{t:0,cx:960,cy:560,m:1},{t:1.3,cx:960,cy:560,m:1},{t:1.75,cx:720,cy:470,m:1.7},{t:2.1,cx:722,cy:470,m:1.72},{t:2.55,cx:960,cy:610,m:1},
-  {t:3.5,cx:960,cy:610,m:1},{t:4.1,cx:960,cy:580,m:1},{t:DUR[1],cx:960,cy:570,m:1.04}]);
-G.push(['G1',ST[1],ST[2]+FD,t=>{const T=t-ST[1];const c=cam1(T);setCam('G1',c);
-  keyP($('k1a'),T,[.1,1.1],[.45]);keyP($('k1b'),T,[.1,1.1],[.75]);keyP($('k1r'),T,[2.55,3.6],[3.3]);
-  notch($('n1'),T,[{t:0,w:380,h:80,r:30},{t:.85,w:380,h:80,r:30},{t:1.25,w:1180,h:508,r:44},{t:3.55,w:1180,h:508,r:44},{t:3.9,w:380,h:80,r:30},{t:4.05,w:380,h:80,r:30},{t:4.4,w:1100,h:170,r:44},{t:9,w:1100,h:170,r:44}]);
-  $('b1').style.opacity=eo(seg(T,1.1,1.3))*(1-seg(T,3.45,3.6));
-  $('t1').textContent='yt'.slice(0,Math.floor(clamp((T-1.6)*7,0,2)));$('c1').style.opacity=caret(T,1.25,1.9,3.5);
-  for(let i=0;i<3;i++)rise($('b1r'+i),T,2.0+i*.08);
-  if(T>=3.32&&T<4.25)FXQ.push(()=>burst(T,3.32,rr($('b1r0')),rr($('bw1'))));
-  const ru=eo(seg(T,3.85,4.2));put($('bw1'),{op:ru,y:lerp(20,0,ru),f:ru<1?`blur(${(6*(1-ru)).toFixed(2)}px)`:''});
-  const L='Nobody saw nothing. It’s open.';$('ln1').textContent=L.slice(0,Math.floor(clamp((T-4.45)*24,0,L.length)));$('ln1').style.opacity=seg(T,4.4,4.5);
-  return mix(tin('pan',T),tout('focus',t-ST[2]),camFx(cam1,T));}]);
+// ---------- K2: hold the right Option key, say "play arijit singh", let go: it plays ----------
+const cam2=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.4,cx:960,cy:300,m:1.3},{t:.75,cx:900,cy:250,m:1.32},{t:2.1,cx:902,cy:250,m:1.33},{t:2.5,cx:960,cy:280,m:1.3},{t:DUR[1],cx:960,cy:282,m:1.31}]);
+G.push(['K2',ST[1],ST[2]+PD,t=>{const T=t-ST[1];const c=cam2(T);setCam('K2',c);
+  keyP($('k2'),T,[[.1,2.45]],[],[.32,2.0]);const held=seg(T,.32,.4)*(1-seg(T,2.0,2.1));$('k2h').style.opacity=held*eo(seg(T,.1,.4));
+  notch($('n2'),T,[kf(0,N0),kf(.38,N0),kf(.7,NB),kf(2.12,NB),kf(2.44,NL),kf(9,NL)]);
+  $('K2b').style.opacity=seg(T,.56,.7)*(1-seg(T,2.12,2.24));
+  // Apple's words appear while he speaks; on letting go the words Gnani heard are used (here they are the same)
+  const said=T<.8?'':T<1.2?'play':T<1.6?'play arijit':'play arijit singh';setText($('K2tx'),said);$('K2c').style.opacity=caret(T,.6,2.0,2.1);
+  boxRows('K2',T,T>=1.6?[['play music  ›  arijit singh','music']]:T>=1.2?[['play music  ›  arijit','music']]:[],1.24);
+  [...$('K2dt').children].forEach((d,i)=>d.style.opacity=(.2+.8*(.5+.5*Math.sin((t-i*.15)*Math.PI*2)))*(1-seg(T,2.0,2.1)));
+  $('K2l').style.opacity=seg(T,2.32,2.48);setText($('K2lt'),'playing arijit singh');sprT($('K2sp'),t);
+  cap($('c2'),T,1.0);const cu=eo(seg(T,1.5,1.85));$('cr2').style.opacity=cu;$('cr2').style.transform=`translateY(${((1-cu)*12).toFixed(2)}px)`;
+  return mix(tin('pan',T),tout('up',t-ST[2]),camFx(cam2,T));}]);
 
-// ---------- G2: the claim ----------
-G.push(['G2',ST[2],ST[3]+.5,t=>{const T=t-ST[2];words($('c2'),T,.12,.09);if(T<DUR[2]-.3)$('c2').style.transform='';wordsOut($('c2'),T,DUR[2]-.3,-160,.32);
-  return mix(tin('focus',T),tout('up',t-ST[3]));}]);
+// ---------- K3: a link dragged onto the notch: kept. A click on the notch: one thing comes back ----------
+const cam3=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:2.95,cx:960,cy:470,m:1},{t:3.4,cx:960,cy:360,m:1.1},{t:DUR[2],cx:960,cy:361,m:1.11}]);
+const NP={w:1100,h:306,r:44};
+const P3=[{t:.2,x:1180,y:720},{t:.62,x:652,y:222},{t:.76,x:652,y:222},{t:1.38,x:960,y:46,drag:1},{t:2.2,x:1060,y:176},{t:3.1,x:962,y:44}];
+G.push(['K3',ST[2],ST[3]+FD,t=>{const T=t-ST[2];const c=cam3(T);setCam('K3',c);
+  notch($('n3'),T,[kf(0,N0),kf(1.42,N0),kf(1.74,NL),kf(2.62,NL),kf(2.88,N0),kf(3.26,N0),kf(3.58,NP),kf(9,NP)]);
+  cursor($('mc3'),T,P3,[.66,3.22],[.22,3.72],c);const tip=cursorW(Math.min(T,1.45),P3);
+  // the drag picture follows the pointer; over the notch macOS adds the green +; dropped, it goes in
+  const dOn=seg(T,.74,.84),dIn=eio(seg(T,1.42,1.56));const dg=$('dg3');
+  dg.style.left=(tip.x+16).toFixed(1)+'px';dg.style.top=(tip.y+10).toFixed(1)+'px';
+  dg.style.transformOrigin='0 0';dg.style.opacity=dOn*(1-dIn);dg.style.transform=`translate(${(-80*dIn).toFixed(1)}px,${(-40*dIn).toFixed(1)}px) scale(${(1-.75*dIn).toFixed(3)})`;
+  const pl=$('pl3');at(pl,tip.x+2,tip.y+30);pl.style.opacity=seg(T,1.22,1.3)*(1-seg(T,1.4,1.46));
+  $('K3l').style.opacity=seg(T,1.6,1.76)*(1-seg(T,2.6,2.72));setText($('K3lt'),'in the vault.');sprT($('K3sp'),t);
+  $('K3p').style.opacity=seg(T,3.44,3.6);
+  // the pulled thing opens first (rule 1): the page behind becomes it
+  const sw=seg(T,3.28,3.46);$('pr3a').style.opacity=1-sw;$('pr3b').style.opacity=sw;setText($('pg3t'),T<3.37?'nonna-recipes.blog/cacio-e-pepe':'tidyhouse.blog/fitted-sheet');
+  cap($('c3a'),T,1.7,2.84);cap($('c3b'),T,3.5);
+  return mix(tin('up',T),tout('focus',t-ST[3]),camFx(cam3,T));}]);
 
-// ---------- G3: ⇧ ⇧, the player under the notch; Playlists → a playlist → a song; it closes to the cover and bars beside the notch ----------
-const cam3=T=>K(T,[{t:0,cx:960,cy:540,m:1},{t:1.2,cx:960,cy:520,m:1},{t:2.4,cx:960,cy:520,m:1},{t:2.8,cx:960,cy:470,m:1.12},{t:4.1,cx:960,cy:470,m:1.12},
-  {t:4.6,cx:960,cy:430,m:1.2},{t:5.5,cx:960,cy:432,m:1.22},{t:6.1,cx:960,cy:220,m:1.4},{t:6.55,cx:960,cy:84,m:2.4},{t:DUR[3],cx:960,cy:84,m:2.5}]);
-function rowHTML(kind){if(kind==='pl')return PLAYLISTS.map((p,i)=>`<div class="lrow" id="r3_${i}" style="top:${232+92*i}px"><div class="c" style="background:${CV[p[2]]}"></div><div><div class="t">${p[0]}</div><div class="d">Playlist · ${p[1]}</div></div><span class="cv">›</span></div>`).join('');
-  return `<div class="lrow" id="r3_0" style="top:232px"><div class="ic">${sv(IC.shuffle)}</div><div class="t">Shuffle</div></div>`+
-    SONGS.map((s,i)=>`<div class="lrow" id="r3_${i+1}" style="top:${232+92*(i+1)}px"><div class="c" style="background:${CV[s[2]]}"></div><div><div class="t">${s[0]}</div><div class="d">${s[1]}</div></div></div>`).join('');}
-G.push(['G3',ST[3],ST[4]+FD,t=>{const T=t-ST[3];const c=cam3(T);setCam('G3',c);
-  keyP($('k3a'),T,[.05,1.0],[.35]);keyP($('k3b'),T,[.05,1.0],[.62]);
-  notch($('n3'),T,[{t:0,w:380,h:80,r:30},{t:.75,w:380,h:80,r:30},{t:1.2,w:544,h:930,r:56},{t:5.7,w:544,h:930,r:56},{t:6.05,w:380,h:80,r:30},{t:6.2,w:380,h:80,r:30},{t:6.45,w:560,h:80,r:30},{t:9,w:560,h:80,r:30}]);
-  const inside=T>=3.2,picked=T>=4.1;
-  $('np3').style.opacity=eo(seg(T,1.05,1.25))*(T<3.2?1-seg(T,2.3,2.45):seg(T,4.05,4.25))*(1-seg(T,5.55,5.7));
-  $('lp3').style.opacity=seg(T,2.3,2.45)*(1-seg(T,4.05,4.2));
-  // now playing
-  $('cv3').style.background=CV.A;const cb=eo(seg(T,4.1,4.4));$('cv3b').style.opacity=picked?cb:0;$('cv3b').style.transform=`scale(${picked?lerp(.92,1,bo(seg(T,4.1,4.45))):1})`;
-  $('pt3').textContent=picked?'Neon on the Water':'Slow Motion City';$('pa3').textContent=picked?'Velvet Static':'The Night Owls';
-  const D=picked?232:221,P=picked?clamp(T-4.1,0,99)+0.5:84;$('pf3').style.width=(P/D*100).toFixed(2)+'%';$('tm3a').textContent=mmss(P);$('tm3b').textContent=mmss(D);
-  setHTML($('pp3'),picked?'pause':'play',picked?PAUSE:PLAY);
-  setHTML($('pz3'),inside?'pause':'play',inside?PAUSE:PLAY);   // the small button follows the song: paused until one is picked
-  for(let i=0;i<6;i++)$('m3_'+i).classList.toggle('on',i===1&&T>=2.05&&T<2.45);
-  // the list
-  setHTML($('rows3'),inside?'songs':'pl',rowHTML(inside?'songs':'pl'));
-  $('tt3').textContent=inside?'Late Night Drive':'Slow Motion City';$('st3').style.display=inside?'none':'block';$('lc3').style.display=inside?'none':'block';
-  for(let i=0;i<6;i++)$('ic3_'+i).classList.toggle('on',!inside&&i===1);
-  const rows=[...$('rows3').children];rows.forEach((r,i)=>{rise(r,T,(inside?3.2:2.35)+i*.05,.28,12);r.classList.toggle('hl',(!inside&&i===0&&T>=2.95)||(inside&&i===1&&T>=3.85));});
-  if(T>=4.02&&T<4.95&&rows[1])FXQ.push(()=>burst(T,4.02,rr(rows[1]),rr($('cv3b'))));
-  cursor($('mc3'),T,[{t:1.3,x:1420,y:780},{t:2.0,x:836,y:906},{t:2.5,x:836,y:906},{t:2.95,x:905,y:322},{t:3.4,x:905,y:322},{t:3.85,x:905,y:414}],[2.2,3.12,3.98],[1.35,4.5],c);
-  // closed: the cover and the bars beside the notch
-  const cu=seg(T,6.35,6.55);$('cc3').style.opacity=cu;$('bb3').style.opacity=cu;
-  [...$('bb3').children].forEach((b,i)=>b.style.height=(8+20*Math.abs(Math.sin(t*5.2+i*1.3))).toFixed(1)+'px');
-  return mix(tin('up',T),tout('focus',t-ST[4]),camFx(cam3,T));}]);
+// ---------- K4: "timer 10": he counts beside the closed notch ----------
+const cam4=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.1,cx:960,cy:300,m:1.3},{t:.42,cx:900,cy:250,m:1.32},{t:1.12,cx:902,cy:250,m:1.33},{t:1.42,cx:960,cy:290,m:1.28},
+  {t:1.85,cx:960,cy:290,m:1.28},{t:2.3,cx:960,cy:40,m:2.6},{t:DUR[3],cx:960,cy:40,m:2.66}]);
+const NT={w:560,h:80,r:30};
+G.push(['K4',ST[3],ST[4]+PD,t=>{const T=t-ST[3];const c=cam4(T);setCam('K4',c);
+  notch($('n4'),T,[kf(0,N0),kf(.1,N0),kf(.4,NB),kf(1.12,NB),kf(1.4,NL),kf(1.82,NL),kf(2.05,N0),kf(2.08,N0),kf(2.3,NT),kf(9,NT)]);
+  $('K4b').style.opacity=seg(T,.26,.4)*(1-seg(T,1.12,1.22));
+  const s=typeBox('K4',T,'timer 10',.42,16,.3,1.12);
+  boxRows('K4',T,s.length>=7?[['timer  ›  '+s.slice(6),'in the notch']]:s.length>=3?[['timer','in the notch']]:[],.6);
+  keyP($('k4r'),T,[[.9,1.36]],[1.1]);
+  $('K4l').style.opacity=seg(T,1.28,1.42)*(1-seg(T,1.76,1.86));setText($('K4lt'),'timer set. i’m counting.');sprT($('K4sp'),t);
+  const su=seg(T,2.2,2.36);$('tb4').style.opacity=su;$('tt4').style.opacity=su;setText($('tt4'),cd(600-(T-1.1)));
+  cap($('c4'),T,1.95);
+  return mix(tin('focus',T),tout('pan',t-ST[4]),camFx(cam4,T));}]);
 
-// ---------- G4: the claim ----------
-G.push(['G4',ST[4],ST[5]+.5,t=>{const T=t-ST[4];words($('c4'),T,.12,.09);if(T<DUR[4]-.3)$('c4').style.transform='';wordsOut($('c4'),T,DUR[4]-.3,-160,.32);
-  return mix(tin('focus',T),tout('pan',t-ST[5]));}]);
+// ---------- K5: his head moves in the menu bar while a job waits; a click opens the jobs; one is ticked off ----------
+const cam5=T=>{const H=M.hd;return K(T,[{t:0,cx:H.x+19-160,cy:H.y+70,m:2.5},{t:1.2,cx:H.x+19-165,cy:H.y+72,m:2.54},{t:1.58,cx:960,cy:350,m:1.02},{t:DUR[4],cx:960,cy:352,m:1.03}]);};
+const NJ={w:1100,h:612,r:44};
+G.push(['K5',ST[4],ST[5]+PD,t=>{const T=t-ST[4];const c=cam5(T);setCam('K5',c);const H=M.hd;
+  sprT($('hd5'),t);sprT($('j5s'),t);
+  const tp=$('tp5');tp.style.left=(H.x-70)+'px';tp.style.top=(H.y+56)+'px';tp.style.transformOrigin='30% 0';pop(tp,T,.86,{s:1});if(T>1.18)tp.style.opacity=1-seg(T,1.18,1.28);
+  cursor($('mc5'),T,[{t:.15,x:H.x+150,y:H.y+190},{t:.7,x:H.x+20,y:H.y+22}],[1.08],[.15,1.2],c);
+  notch($('n5'),T,[kf(0,N0),kf(1.2,N0),kf(1.56,NJ),kf(9,NJ)]);
+  $('j5').style.opacity=seg(T,1.42,1.58);for(let i=0;i<3;i++)rise($('jr'+i),T,1.48+i*.06,.26,12);
+  const done=T>=2.4,su=eio(seg(T,2.44,2.7));setHTML($('ck0'),done?'y':'n',ckSVG(done));
+  $('js0').style.width=(su*100).toFixed(1)+'%';$('jt0').style.color=done?`color-mix(in oklab, #6F7C92 ${Math.round(su*100)}%, #F1F4F9)`:'';$('jt0').style.fontWeight=done?300:400;
+  setText($('jd0'),done?'done':'opens gmail');$('go0').style.opacity=1-seg(T,2.4,2.52);
+  setText($('jc5'),done?'1 of 3 done':'0 of 3 done');$('jc5').style.transform=done?`scale(${lerp(1.3,1,bo(seg(T,2.4,2.68))).toFixed(3)})`:'';
+  // PixelBoom: sixteen bits and a ring, in nine hard steps over 0.7 s
+  const raw=seg(T,2.4,3.1),q=Math.floor(raw*9)/9,e=1-Math.pow(1-q,2),on=T>=2.4&&raw<1,C=M.ck;const bx=M.ckIn.x+17,by=M.ckIn.y+17;
+  BITS.forEach((b,i)=>{const el=$('bt'+i);el.style.display=on?'block':'none';if(!on)return;el.style.width=el.style.height=b.s+'px';el.style.background=b.c;
+    el.style.left=(bx-b.s/2+Math.round(Math.cos(b.a)*b.d*e/4)*4).toFixed(0)+'px';el.style.top=(by-b.s/2+Math.round(Math.sin(b.a)*b.d*e/4)*4).toFixed(0)+'px';el.style.opacity=(1-q).toFixed(3);});
+  const rg=$('bring'),rs=(16+40*e)*2.1;rg.style.display=on&&q<.5?'block':'none';rg.style.left=(bx-rs/2)+'px';rg.style.top=(by-rs/2)+'px';rg.style.width=rg.style.height=rs+'px';rg.style.opacity=(.8-q).toFixed(3);
+  cursor($('mc5b'),T,[{t:1.62,x:760,y:760},{t:2.22,x:C.x+16,y:C.y+16},{t:3.0,x:C.x+16,y:C.y+16},{t:3.6,x:840,y:640}],[2.36],[1.62,3.7],c);
+  cap($('c5'),T,2.72);
+  return mix(tin('pan',T),tout('up',t-ST[5]),camFx(cam5,T));}]);
 
-// ---------- G5: "jobs", one ticked off; a whip to the menu bar, where his head waits for the rest ----------
-const cam5=T=>{const H=M.hd;return K(T,[{t:0,cx:960,cy:520,m:1},{t:1.45,cx:960,cy:520,m:1},{t:1.9,cx:960,cy:470,m:1.45},{t:2.8,cx:962,cy:470,m:1.46},{t:3.15,cx:960,cy:470,m:1.05},
-  {t:3.45,cx:H.x+22-80,cy:H.y+80,m:2.3},{t:DUR[5],cx:H.x+22-82,cy:H.y+82,m:2.36}]);};
-G.push(['G5',ST[5],ST[6]+FD,t=>{const T=t-ST[5];const c=cam5(T);setCam('G5',c);const H=M.hd;
-  notch($('n5'),T,[{t:0,w:380,h:80,r:30},{t:.2,w:380,h:80,r:30},{t:.55,w:1180,h:250,r:44},{t:1.2,w:1180,h:250,r:44},{t:1.55,w:1180,h:540,r:44},{t:3.0,w:1180,h:540,r:44},{t:3.3,w:380,h:80,r:30},{t:9,w:380,h:80,r:30}]);
-  $('b5').style.opacity=seg(T,.45,.6)*(1-seg(T,1.15,1.28));$('t5').textContent='jobs'.slice(0,Math.floor(clamp((T-.6)*10,0,4)));$('c5').style.opacity=caret(T,.5,1.0,1.15);
-  $('j5').style.opacity=seg(T,1.4,1.6)*(1-seg(T,2.95,3.08));
-  for(let i=0;i<3;i++)rise($('jr'+i),T,1.5+i*.08);
-  const done=T>=2.32;const cb=$('cb0');cb.classList.toggle('on',done);setHTML(cb,done?'y':'n',done?CHECK:'');cb.style.transform=done?`scale(${lerp(1.5,1,bo(seg(T,2.32,2.6)))})`:'';
-  const sw=eio(seg(T,2.36,2.62));$('js0').style.width=(sw*100).toFixed(1)+'%';$('jt0').style.color=done?`color-mix(in oklab, #6F7C92 ${Math.round(sw*100)}%, #F1F4F9)`:'';$('go0').style.opacity=1-seg(T,2.32,2.45);
-  $('jc5').textContent=done?'1 of 3 done':'0 of 3 done';$('jc5').style.transform=done?`scale(${lerp(1.3,1,bo(seg(T,2.32,2.6)))})`:'';
-  cursor($('mc5'),T,[{t:1.6,x:760,y:780},{t:2.1,x:428,y:460}],[2.25],[1.65,2.85],c);
-  // his head drops into the menu bar; the pointer finds it and its tooltip says why he is there
-  const hu=seg(T,3.55,4.0);$('hd5').style.opacity=seg(T,3.55,3.65);$('hd5').style.transform=`translateY(${((1-bo(hu))*-30).toFixed(2)}px)`;
-  const tp=$('tp5');tp.style.left=(H.x-70)+'px';tp.style.top=(H.y+62)+'px';pop(tp,T,4.55,{s:1});tp.style.transformOrigin='30% 0';
-  cursor($('mc5b'),T,[{t:3.95,x:H.x+130,y:H.y+180},{t:4.4,x:H.x+18,y:H.y+24}],[],[3.95,DUR[5]-.2],c);
-  return mix(tin('pan',T),tout('focus',t-ST[6]),camFx(cam5,T));}]);
+// ---------- K6: ⇧ ⇧, the player; the lyrics button; ⇧ ⇧ again: the cover and the bars beside the notch ----------
+const cam6=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:1.62,cx:960,cy:470,m:1},{t:2.0,cx:960,cy:330,m:1.22},{t:3.55,cx:960,cy:334,m:1.23},{t:4.0,cx:960,cy:40,m:2.4},{t:DUR[5],cx:960,cy:40,m:2.48}]);
+const NP6={w:544,h:930,r:56},NM={w:500,h:80,r:30};
+G.push(['K6',ST[5],ST[6]+FD,t=>{const T=t-ST[5];const c=cam6(T);setCam('K6',c);
+  keyP($('k6a'),T,[[.05,.85],[3.28,3.95]],[.25,3.5]);keyP($('k6b'),T,[[.05,.85],[3.28,3.95]],[.45,3.68]);
+  notch($('n6'),T,[kf(0,N0),kf(.55,N0),kf(.95,NP6),kf(3.74,NP6),kf(4.06,N0),kf(4.1,N0),kf(4.3,NM),kf(9,NM)]);
+  $('np6').style.opacity=eo(seg(T,.72,.95))*(1-seg(T,3.72,3.86));
+  const on=T>=1.64,lu=seg(T,1.64,1.84);$('cv6').style.opacity=1-lu;$('ly6').style.opacity=lu;setHTML($('q6'),on?'on':'off',on?QON:QOFF);
+  const P=84+T;$('pf6').style.width=(P/232*100).toFixed(2)+'%';setText($('tm6a'),mmss(P));
+  // the line being sung lights up and moves to the middle; the ones before dim more than the ones after
+  const li=T<2.25?0:T<2.85?1:T<3.45?2:3;let yc=0;for(let i=0;i<=li;i++){const u=eio(seg(T,[1.0,2.25,2.85,3.45][i],[1.0,2.25,2.85,3.45][i]+.4));yc=lerp(yc,M.ly[i],i?u:1);}
+  $('lw6').style.transform=`translateY(${(223-yc).toFixed(2)}px)`;
+  LYRICS.forEach((_,i)=>{const e=$('ll'+i);e.style.opacity=i===li?1:i<li?.32:.5;e.style.transform=`scale(${i===li?1:.97})`;});
+  cursor($('mc6'),T,[{t:1.0,x:1330,y:800},{t:1.5,x:1138,y:582}],[1.6],[1.0,2.05],c);
+  const cu=seg(T,4.24,4.4);$('cc6').style.opacity=cu;$('bb6').style.opacity=cu;
+  [...$('bb6').children].forEach((b,i)=>{const lv=.5+.5*Math.sin(t*5.5+i*1.7)*Math.cos(t*2.3+i*.6);b.style.height=(6+22*clamp(lv,0,1)).toFixed(1)+'px';});
+  cap($('c6'),T,2.0,3.5);
+  return mix(tin('up',T),tout('focus',t-ST[6]),camFx(cam6,T));}]);
 
-// ---------- G6: the claim ----------
-G.push(['G6',ST[6],ST[7]+.5,t=>{const T=t-ST[6];words($('c6'),T,.12,.09);if(T<DUR[6]-.3)$('c6').style.transform='';wordsOut($('c6'),T,DUR[6]-.3,-160,.32);
-  return mix(tin('focus',T),tout('up',t-ST[7]));}]);
+// ---------- K7: flip 90, flip, flip 270 ----------
+const ANG=[[.42,0,90],[1.32,90,180],[2.22,180,270]];
+function angleAt(T){let a=0;for(const [t0,f,to] of ANG){if(T>=t0)a=lerp(f,to,eio(seg(T,t0+.05,t0+.6)));}return a;}
+G.push(['K7',ST[6],ST[7]+PD,t=>{const T=t-ST[6];setCam('K7',{cx:960,cy:540,m:1});
+  const W=1080,H=660,th=angleAt(T)*Math.PI/180,s=Math.abs(Math.sin(th)),co=Math.abs(Math.cos(th));
+  const w=lerp(W,H,s),h=lerp(H,W,s),bw=w*co+h*s,bh=w*s+h*co,k=Math.min(W/bw,H/bh);const lp=$('lp7');
+  lp.style.width=w.toFixed(1)+'px';lp.style.height=h.toFixed(1)+'px';lp.style.transform=`translate(${W/2}px,${H/2}px) rotate(${(th*180/Math.PI).toFixed(3)}deg) scale(${k.toFixed(4)}) translate(${(-w/2).toFixed(1)}px,${(-h/2).toFixed(1)}px)`;
+  // what is typed, shown under the Mac (the box closes before the screen turns)
+  const cmds=[['flip 90',0],['flip',.9],['flip 270',1.8]];let ci=0;for(let i=0;i<3;i++)if(T>=cmds[i][1])ci=i;const [cs,c0]=cmds[ci];
+  const n=Math.floor(clamp((T-c0-.06)*16,0,cs.length));setText($('ch7t'),cs.slice(0,n));
+  const ch=$('ch7');ch.style.left='0px';ch.style.top='0px';const cw=ch.offsetWidth;ch.style.left=(960-cw/2).toFixed(1)+'px';ch.style.top='930px';
+  ch.style.opacity=eo(seg(T,0,.2));const ent=ANG[ci][0];$('ch7k').style.opacity=T>=ent-.02?1:.25;$('ch7k').style.color=T>=ent-.02&&T<ent+.3?'#A9BBD6':'';
+  cap($('c7'),T,.55);
+  return mix(tin('focus',T),tout('pan',t-ST[7]));}]);
 
-// ---------- G7: the reel – the rest of what he does, ending on "And more." ----------
-const RL=REEL.length-1;
-const RV=7.2,RT0=.32,RT1=RT0+.2,RP1=.5*RV*(RT1-RT0),RT2=RT1+(RL-1-RP1)/RV,ROV=.25,RD=2*(1+ROV)/RV,RT3=RT2+RD,RT4=RT3+.26;
-function reelP(T){if(T<RT0)return 0;if(T<RT1)return .5*(RV/(RT1-RT0))*(T-RT0)**2;if(T<RT2)return RP1+RV*(T-RT1);
-  if(T<RT3){const x=T-RT2;return RL-1+RV*x-.5*(RV/RD)*x*x;}return lerp(RL+ROV,RL,eio(seg(T,RT3,RT4)));}
-G.push(['G7',ST[7],ST[8]+FD,t=>{const T=t-ST[7];const p=reelP(T),v=Math.abs(reelP(T+DT60)-p)*REH;
-  REEL.forEach((_,i)=>{const d=i-p,e=$('ri'+i);if(Math.abs(d)>2.6){e.style.opacity=0;return;}const ad=Math.abs(d);
-    e.style.transform=`translateY(${(540-REH/2+d*REH).toFixed(1)}px) scaleY(${(1-.16*Math.min(ad,1.6)**2*.5).toFixed(3)})`;e.style.opacity=(1-.62*Math.min(ad,1.4)).toFixed(3);});
-  const land=seg(T,RT4,RT4+.12)*(1-seg(T,RT4+.12,RT4+.4));$('ri'+RL).style.transform+=` scale(${(1+.05*land).toFixed(3)})`;
-  return mix(tin('up',T),tout('focus',t-ST[8]),{bx:0,by:mb(v)});}]);
+// ---------- K8: Settings → Character → "Upload a picture…": a dog, cut out, becomes him; "pet" and out he flies ----------
+const NB8=NB;
+const cam8=T=>K(T,[{t:0,cx:1060,cy:640,m:.98},{t:.3,cx:1060,cy:640,m:.98},{t:.75,cx:1010,cy:760,m:1.2},{t:2.1,cx:1012,cy:762,m:1.21},{t:2.48,cx:960,cy:-1400+470,m:1.15},{t:DUR[7],cx:960,cy:-1400+470,m:1.15}]);
+G.push(['K8',ST[7],ST[8]+PD,t=>{const T=t-ST[7];const c=cam8(T);setCam('K8',c);const U=M.up,TB=M.tb;
+  cursor($('mc8'),T,[{t:.1,x:1500,y:1180},{t:.6,x:U.x+120,y:U.y+26},{t:.74,x:U.x+120,y:U.y+26},{t:.95,x:U.x+170,y:U.y+90}],[.68],[.1,.9],c);
+  // the photo: in, background cut away (Vision's subject lifting), then into the picker as a new choice
+  const ph=$('ph8'),pin=seg(T,.8,1.14),cut=eio(seg(T,1.12,1.5)),fly=eio(seg(T,1.58,1.98));
+  const sx=1240,sy=680,tx=TB.x+52,ty=TB.y+52,sc=lerp(1,.205,fly);
+  at(ph,sx-230,sy-230);ph.style.transform=`translate(${((tx-sx)*fly).toFixed(1)}px,${((ty-sy)*fly).toFixed(1)}px) scale(${(pin<1?lerp(.85,1,bo(pin)):1)*sc})`;
+  ph.style.opacity=T<.8||T>=2.0?0:eo(seg(T,.8,.92));$('ph8bg').style.opacity=1-cut;$('ph8fl').style.opacity=1-cut;
+  ph.style.boxShadow=`0 30px 70px rgba(0,0,0,${(.3*(1-cut)).toFixed(3)})`;const glow=Math.sin(Math.PI*seg(T,1.1,1.62));
+  ph.querySelector('svg').style.filter=glow>.01?`drop-shadow(0 0 ${(10*glow).toFixed(1)}px rgba(169,187,214,${glow.toFixed(2)})) drop-shadow(0 0 2px rgba(255,255,255,${glow.toFixed(2)}))`:'';
+  const tb=$('th8b');tb.style.opacity=T<1.96?0:1;tb.style.transform=T<1.96?'':`scale(${lerp(1.12,1,bo(seg(T,1.96,2.2))).toFixed(3)})`;
+  $('rg8a').style.opacity=1-seg(T,1.96,2.06);$('rg8b').style.opacity=seg(T,1.96,2.06);$('dt8').style.transform=pose(null,t,false,88);
+  // "pet": the box, then he flies out of the notch: the fly poses (a wobble), then his line in the bubble
+  notch($('n8'),T,[kf(0,N0),kf(2.5,N0),kf(2.78,NB8),kf(3.1,NB8),kf(3.34,N0),kf(9,N0)]);
+  $('K8b').style.opacity=seg(T,2.64,2.78)*(1-seg(T,3.08,3.18));const s=typeBox('K8',T,'pet',2.8,14,2.7,3.1);
+  boxRows('K8',T,s.length>=2?[['your dragon','your dragon']]:[],2.88);
+  const go=eio(seg(T,3.2,3.85)),dg=$("dg8"),D=200,x=lerp(960,1190,go),y=lerp(-1400+40,-1400+330,go)+Math.sin(Math.PI*go)*-40;
+  at(dg,x-D/2,y-D/2);dg.style.opacity=seg(T,3.2,3.3);dg.style.transform=`scale(${lerp(.35,1,go).toFixed(3)})`;dg.firstElementChild.style.transform=pose(null,t,true,D*.76);  // the pose on the picture inside, so the frame of his window keeps its size
+  const bb=$('bb8');at(bb,x-110,y-D/2-74);pop(bb,T,3.72,{s:1});bb.style.transformOrigin='50% 100%';
+  cap($('c8'),T,3.4);
+  return mix(tin('pan',T),tout('up',t-ST[8]),camFx(cam8,T));}]);
 
-// ---------- G8: end card, the only hold ----------
-G.push(['G8',ST[8],END+1,t=>{const T=t-ST[8];pop($('e3'),T,.1);put($('e0'),{});buildLetters($('e0'),T,.3,.04);
+// ---------- K9: weather.sh in ~/.consigliere/commands; "weather"; its rows in the notch ----------
+const cam9=T=>K(T,[{t:0,cx:960,cy:420,m:1},{t:2.0,cx:960,cy:420,m:1},{t:2.5,cx:960,cy:330,m:1.1},{t:DUR[8],cx:960,cy:332,m:1.11}]);
+G.push(['K9',ST[8],ST[9]+PD,t=>{const T=t-ST[8];const c=cam9(T);setCam('K9',c);
+  const ce=eio(seg(T,2.0,2.32)),ci=eo(seg(T,.05,.4));put($('cd9'),{op:ci*(1-ce),y:20*(1-ci)+120*ce,f:ce>0?`blur(${(10*ce).toFixed(2)}px)`:''});
+  notch($('n9'),T,[kf(0,N0),kf(.72,N0),kf(1.04,NB),kf(9,NB)]);
+  $('K9b').style.opacity=seg(T,.9,1.04)*(1-seg(T,1.7,1.84));const s=typeBox('K9',T,'weather',1.08,16,.96,1.7);
+  boxRows('K9',T,s.length>=1?[['weather','your command']]:[],1.12);
+  $('K9ch').style.opacity=seg(T,1.78,1.94);[...$('K9ch').querySelectorAll('.crow')].forEach((r,i)=>rise(r,T,1.8+i*.07,.26,10));
+  cap($('c9'),T,2.2);
+  return mix(tin('up',T),tout('pan',t-ST[9]),camFx(cam9,T));}]);
+
+// ---------- K10: a question; the answer in the notch, with the command to copy ----------
+const cam10=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.06,cx:960,cy:300,m:1.3},{t:.38,cx:900,cy:250,m:1.32},{t:1.7,cx:902,cy:250,m:1.33},{t:2.05,cx:960,cy:290,m:1.14},{t:DUR[9],cx:960,cy:292,m:1.15}]);
+const NA={w:1100,h:372,r:44};
+const ANSWER='Use git reset --soft HEAD~1. It takes back the last commit and keeps its changes staged, so nothing is lost.';
+G.push(['K10',ST[9],ST[10]+FD,t=>{const T=t-ST[9];const c=cam10(T);setCam('K10',c);
+  notch($('n10'),T,[kf(0,N0),kf(.06,N0),kf(.36,NB),kf(1.74,NB),kf(2.02,NA),kf(9,NA)]);
+  $('K10b').style.opacity=seg(T,.2,.36)*(1-seg(T,1.74,1.86));const q='how do i undo a git commit?';const s=typeBox('K10',T,q,.4,21,.3,1.74);
+  boxRows('K10',T,s.length>=5?[['ask: '+s,'ollama']]:[],.72);
+  $('K10a').style.opacity=seg(T,1.84,1.98);const ans=T>=2.18;setText($('an10'),ans?ANSWER:'thinking…');$('an10').style.color=ans?'':'#6F7C92';
+  $('an10').style.opacity=ans?eo(seg(T,2.18,2.36)):1;rise($('ac10'),T,2.22,.3,10);if(!ans)$('ac10').style.opacity=0;
+  cap($('c10'),T,2.3);
+  return mix(tin('pan',T),tout('focus',t-ST[10]),camFx(cam10,T));}]);
+
+// ---------- K11: the end card, the only hold ----------
+G.push(['K11',ST[10],END+1,t=>{const T=t-ST[10];pop($('e3'),T,.1);put($('e0'),{});buildLetters($('e0'),T,.3,.04);
   const u1=eo(seg(T,.95,1.35));put($('e1'),{op:u1,y:lerp(12,0,u1)});pop($('e2'),T,1.35);return tin('focus',T);}]);
 
 const RESET={};
+
+// what is heard, film seconds from the start of the walkthrough (cues-K.json is written from this)
+window.CUES=[
+ [0,.7,'sfx','open','⌘ ⌘: the box opens'],[0,2.3,'sfx',null,'Return: YouTube opens; opening something has no sound of its own'],
+ [0,2.5,'voice','Opening YouTube. Mamma mia.',2.0,'target:youtube (yt01), shown in the notch as he says it'],
+ [0,3.96,'sfx','open','⌘ ⌘: the box again'],
+ [1,.38,'sfx','open','hold right ⌥: the box opens, listening'],
+ [2,1.42,'sfx','save','the link dropped on the notch'],[2,1.6,'voice','In the vault.',1.0,'saved (sv02), shown in the notch'],[2,3.26,'sfx','pull','a click on the notch: one thing comes back'],
+ [3,.1,'sfx','open','the box opens for “timer 10”'],
+ [4,2.4,'sfx','done','a job ticked off (with the pixel explosion)'],[4,2.6,'voice','Paid in full.',.9,'job_done (jd02), spoken only: the list stays'],
+ [6,1.95,'voice','Flipped. Like a pancake.',1.4,'target:flip (fl02), spoken once the screen has turned'],
+ [7,2.5,'sfx','open','“pet”: the box opens'],
+ [8,.72,'sfx','open','the box opens for “weather”'],
+ [9,.06,'sfx','open','the box opens for the question'],[9,2.18,'sfx','answer','the answer arrives']];
 
 // ---------- seek ----------
 let measured=false;

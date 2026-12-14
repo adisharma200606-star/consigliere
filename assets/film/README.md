@@ -1,20 +1,24 @@
-# The demo film
+# The launch film
 
-`kinetic.html` is the whole 36-second walkthrough (`../demo.mp4`, `../demo.gif`), made with Adi's product-film kit (Route C, kinetic style): every frame is drawn from the time alone by `window.seek(t)`, so the same frame always comes out the same. The engine at the top of the page is the kit's, unchanged; everything under "the film: Consigliere" is this film.
+The 59-second film (`../demo.mp4`; `../demo.gif` is its product half) is two pieces made with Adi's product-film kit. Every frame is drawn from the time alone by `window.seek(t)`, so the same frame always comes out the same.
 
-What is on screen is the app's own UI, redrawn at twice its size from its Swift views: the box (`InputScreen`), the music player (`MusicScreen`), the jobs list (`JobsScreen`), his head in the menu bar (`MenuBarHead`). Its colours and fonts (#A9BBD6, Helvetica Neue, IBM Plex Mono) come from `Theme.swift` and `Config.swift`. Every name, song, playlist and job in it is made up.
+- `coldopen.html` (14 s): he comes home, puts his briefcase down, hears "YouTube… cute cats." through the window, sighs "Ahh… not again.", and the window becomes the MacBook notch. He is the logo, drawn as a full figure.
+- `kinetic.html` (45 s): the walkthrough, in the kit's kinetic style. On screen is the app's own UI, redrawn from its Swift views (the box, the music player, the jobs list, Settings, his head in the menu bar), in its colours and fonts from `Theme.swift` and `Config.swift`. Every name, song, job and page in it is made up.
+- `cues-O.json`, `cues-K.json`: when each sound and spoken line happens. `mix.js` turns them into the soundtrack: the app's own sounds, effects synthesised with ffmpeg (nothing to license), and the lines spoken with macOS `say` (or a recording dropped in `audio/recorded/<who>-<n>.wav`).
 
 To render it again:
 
 ```bash
-bash ~/Code/product-film/product-film/templates/new-film.sh walkthrough ~/films/consigliere   # once
-cp kinetic.html logo.png dragon_idle_0.png ~/Code/consigliere/App/Consigliere/Resources/fonts/IBMPlexMono-{Regular,Medium}.ttf ~/films/consigliere/
-cd ~/films/consigliere
-PAGE=kinetic.html node previewq.js look.jpg "beat=K@12.4"          # one frame to check
-for r in 0:546 546:1092 1092:1638 1638:2184; do node render.js plan-K.json K:$r & done; wait
-node audit.js plan-K.json                                         # stuck pointers, one-frame jumps
-bash assemble.sh plan-K.json                                      # film-K.mp4 (1080p60), poster, contact sheet
-ffmpeg -i film-K.mp4 -vf "fps=15,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" demo.gif
+bash ~/Code/product-film/product-film/templates/new-film.sh walkthrough ~/films/consigliere-launch   # once
+cp coldopen.html kinetic.html plan-O.json plan-K.json cues-*.json ../logo.png ../logo.svg \
+   ~/Code/consigliere/App/Consigliere/Resources/fonts/IBMPlexMono-{Regular,Medium}.ttf ~/films/consigliere-launch/
+mkdir -p ~/films/consigliere-launch/audio && cp mix.js ~/films/consigliere-launch/audio/
+cd ~/films/consigliere-launch
+node render.js plan-O.json && node render.js plan-K.json   # frames → segments (split ranges across workers to go faster)
+node audit.js plan-K.json                                  # stuck pointers, one-frame jumps
+bash assemble.sh plan-O.json && bash assemble.sh plan-K.json
+node audio/mix.js 59 soundtrack.wav cues-O.json@0 cues-K.json@14   # needs the effects in audio/sfx (see mix.js)
+ffmpeg -i film-O_master.mp4 -i film-K_master.mp4 -i soundtrack.wav \
+  -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0,format=yuv420p[v]" -map "[v]" -map 2:a \
+  -c:v libx264 -crf 18 -c:a aac -movflags +faststart consigliere-launch.mp4
 ```
-
-Pacing lives in one line, `DUR` (the length of each shot); the shots are G0 to G8.
