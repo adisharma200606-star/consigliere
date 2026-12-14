@@ -19,6 +19,7 @@ final class Brain {
     private let music: MusicFeature
     private let character: CharacterFeature
     private let jobs: JobsFeature
+    private let asking: AskFeature
     var config: Config { stage.config }
 
     /// Every installed app, as catalog entries. Filled in shortly after launch.
@@ -42,7 +43,7 @@ final class Brain {
     private var decision: Decision?
     /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
     private var talkSerial = 0
-    private var askTask: Task<Void, Never>?
+
 
     init() {
         let loaded = ConfigStore.load()
@@ -88,6 +89,7 @@ final class Brain {
         music = MusicFeature(stage: stage)
         character = CharacterFeature(stage: stage)
         jobs = JobsFeature(stage: stage, timer: timer, character: character)
+        asking = AskFeature(stage: stage)
     }
 
     // MARK: - Starting and stopping
@@ -97,8 +99,6 @@ final class Brain {
         stage.searchableProvider = { [weak self] in self?.searchable ?? [] }
         stage.onClose { [weak self] in
             guard let self = self else { return }
-            self.askTask?.cancel()
-            self.askTask = nil
             if self.ears.isListening { self.ears.stop { _ in } }
         }
         jobs.openBox = { [weak self] in self?.openBox() }
@@ -214,7 +214,7 @@ final class Brain {
         model.onSubmit = { [weak self] index in self?.submit(choosing: index) }
         model.onAnother = { [weak self] in self?.capture.pull(another: true) }
         model.onChoose = { [weak self] index in self?.stage.chosen(index) }
-        model.onCopyCommand = { [weak self] in self?.copyCommand() }
+        model.onCopyCommand = { [weak self] in self?.asking.copyCommand() }
         model.onTimerTap = { [weak self] in self?.timer.show() }
         model.onMusicTap = { [weak self] in self?.music.open() }
         model.onStopTimer = { [weak self] in self?.timer.stop() }
@@ -369,7 +369,7 @@ final class Brain {
             }
 
         case .ask(let question):
-            ask(question)
+            asking.ask(question)
         }
     }
 
@@ -469,49 +469,6 @@ final class Brain {
                 self.showLine(category: "unknown", target: nil, text: problem, hold: 6)
             }
         }
-    }
-
-    // MARK: - Ask
-
-    private func ask(_ question: String) {
-        cancelAutoClose()
-        askTask?.cancel()
-        model.question = question
-        model.answerText = ""
-        model.answerCommand = nil
-        model.didCopy = false
-        model.isThinking = true
-        model.screen = .answer
-        if !controller.isOpen { controller.open(takeKeyboard: true) }
-
-        // The clipboard is only read, and only sent, when the question points at it ("explain this").
-        let clip = Ask.wantsClipboard(question) ? NSPasteboard.general.string(forType: .string) : nil
-        let settings = config.ask
-
-        askTask = Task { @MainActor [weak self] in
-            let text: String
-            var command: String? = nil
-            do {
-                let answer = try await AskClient.ask(question: question, clip: clip, config: settings)
-                text = answer.text
-                command = answer.command
-            } catch {
-                text = AskClient.explain(error)
-            }
-            guard let self = self, !Task.isCancelled, self.model.screen == .answer else { return }
-            self.model.isThinking = false
-            self.model.answerText = text
-            self.model.answerCommand = command
-            self.sounds.play(.answer)
-            self.stage.speak("explained")
-        }
-    }
-
-    private func copyCommand() {
-        guard let command = model.answerCommand else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(command, forType: .string)
-        model.didCopy = true
     }
 
     // MARK: - The right-click menu, and a test line for the settings window
