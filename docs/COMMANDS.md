@@ -1,6 +1,6 @@
 # Your own commands
 
-**Status:** built and tested in code (the brain's rules, and running real programs in a test); not yet tried on Adi's Mac.
+**Status:** built and tested in code (the brain's rules, and running real programs in a test); not yet tried in the running app.
 
 A command is a small program you write yourself, in any language, that Consigliere runs when you type its name.
 It prints something, and he shows it: one line, or a list to pick from. The idea is borrowed from Alfred

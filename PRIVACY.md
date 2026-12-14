@@ -2,29 +2,31 @@
 
 Consigliere runs on your Mac. It has no server, no account and no analytics. Most of what it does never touches the internet.
 
-This page lists every way it can send something off your Mac: what is sent, to whom, when, and how to switch it off. It was written by reading the code (every `URLSession` call in `App/Consigliere/`). If the code and this page ever disagree, the page is wrong. Please report it (see `SECURITY.md`).
+This page lists every way it can send something off your Mac: what is sent, to whom, when, and how to switch it off. It was written by reading the code (every `URLSession` call in `App/Consigliere/`, and the Sparkle updater's settings). If the code and this page ever disagree, the page is wrong. Please report it (see `SECURITY.md`).
 
-Ollama, Gnani and Spotify need a key or a login that you add yourself; without one, nothing goes to that service. LRCLIB needs no key, and is only asked while the lyrics view is showing.
+Ollama, Anthropic, Gnani and Spotify need a key or a login that you add yourself; without one, nothing goes to that service. LRCLIB needs no key, and is only asked while the lyrics view is showing. The daily update check (Sparkle) only runs by itself in downloaded copies. Commands you add yourself can use the network as they like.
 
 ## What can leave the Mac
 
-### Ask: Ollama's cloud (ollama.com)
+### Ask: Ollama's cloud (ollama.com) or Anthropic (anthropic.com)
 
-- **What:** the question you typed, plus a fixed set of instructions for the model. If the question contains the word *this* or *these* (`explain this`), the text on your clipboard is added, cut to a maximum length. Otherwise the clipboard is not read at all.
+Ask is bring-your-own-key. You choose one provider in **Settings → Ask → Provider**, and only that one is ever sent anything. There is no server of this project's in between.
+
+- **What:** the question you typed, plus a fixed set of instructions for the model, and the model's name and a few request settings (length, effort). If the question contains the word *this* or *these* (`explain this`), the text on your clipboard is added, cut to a maximum length. Otherwise the clipboard is not read at all.
 - **When:** only when you press Enter on a row that says **Ask: …**.
-- **To:** `https://ollama.com/v1/messages`, over HTTPS, with your Ollama API key.
-- **Off:** do not add an Ollama key (Settings → Ask). Without a key, nothing is sent; the notch asks for one.
-- Ollama's own privacy policy covers what happens to the question after that.
+- **To:** with **Ollama**, `https://ollama.com/v1/messages`, over HTTPS, with your Ollama API key. With **Anthropic**, `https://api.anthropic.com/v1/messages`, over HTTPS, with your Anthropic API key. The same content goes to either.
+- **Off:** do not add a key for the chosen provider (Settings → Ask). Without a key, nothing is sent; the notch asks for one.
+- The provider's own privacy policy covers what happens to the question after that. Both are paid services; you pay them directly.
 
-Code: `AskClient.ask`, `Ask.build` and `Ask.wantsClipboard` in `Sources/ConsigliereCore/Ask.swift`, `AskFeature.ask`.
+Code: `AskClient.ask`, `Ask.build` and `Ask.wantsClipboard` in `Sources/ConsigliereCore/Ask.swift`, `AskProvider` in `Sources/ConsigliereCore/AskProvider.swift`, `AskFeature.ask`.
 
-### Smart jobs: Ollama's cloud (ollama.com)
+### Smart jobs: the Ask provider (Ollama or Anthropic)
 
 - **What:** the title of each new job the plain rules could not place, the names of things that can be opened, and your job folder names. "Names of things" means the names of your catalog entries and, while **Every app on this Mac opens by name** is on, the names of the apps installed on your Mac, up to 400 names in total. No addresses, no notes, no clipboard.
-- **Off by default.** Only when you have switched it on and added an Ollama key.
+- **Off by default.** Only when you have switched it on and added a key for the Ask provider.
 - **When:** right after you add a job that the built-in rules cannot match to something to open, or to a folder. Jobs the rules already placed are never sent.
-- **To:** the same address and key as Ask.
-- **Switch:** Settings → Jobs → **Ollama sorts new jobs** (`jobs.smart`). Configs from before December 2026 had it on; check yours.
+- **To:** the same provider, address and key as Ask.
+- **Switch:** the smart-jobs switch in Settings → Jobs (`jobs.smart`). Configs from before 14 December 2026 had it on; check yours.
 
 Code: `Smart` in `Sources/ConsigliereCore/Smart.swift`, `AskClient.sortJobs`, `JobsFeature.sortWithOllama`.
 
@@ -68,6 +70,27 @@ Only if you set Spotify up (a Client ID in Settings → Music, and a login).
 
 Code: `App/Consigliere/Music/SpotifyAuth.swift`, `SpotifyWeb.swift`, `SpotifyLibrary.swift`, `SpotifyLocal.swift`, `MusicPlayer.swift`.
 
+### Checking for updates: Sparkle (github.com)
+
+Only in a copy **downloaded from the Releases page**, and only once the project's update signing key has been set up (until then the updater stays switched off; see `docs/RELEASING.md`).
+
+- **What:** a plain request for one file, `appcast.xml`, which says what the newest version is. If you then choose to install an update, the new version's zip is downloaded from the same place. Nothing about you or your use is sent: Sparkle's optional "system profile" is not switched on. As with any download, GitHub sees your IP address and the app's name and version.
+- **When:** once a day, and when you click **Check for Updates…** in the menu.
+- **To:** `https://github.com/adisharma200606-star/consigliere/releases/latest/download/appcast.xml` (GitHub may redirect the download to its own file servers).
+- **Never by itself in a copy built from source with `scripts/install.sh`:** the script switches the daily check off, because that copy is updated by running the script again. **Check for Updates…** still asks if you click it.
+- **Off:** set `SUEnableAutomaticChecks` to `false` (in `App/project.yml` before building, or with `defaults write io.github.adisharma200606-star.consigliere SUEnableAutomaticChecks -bool false`).
+
+Code: `App/Consigliere/Updater.swift`, `SUFeedURL` in `App/project.yml`.
+
+### Your own commands (script commands)
+
+A command in `~/.consigliere/commands/` (`docs/COMMANDS.md`) is a program **you** put there, and Consigliere runs it when you type its name. Consigliere itself sends nothing for it, but the program can do anything a program on your Mac can do, **including using the network** (a weather command, say, asks a weather service). What a command sends, and to whom, is up to the command. Only run commands you wrote or have read.
+
+- **What the command receives:** the words you typed after its name, as separate arguments, and the preferences its `manifest.json` asks for, as environment variables (`CONSIGLIERE_PREF_…`). Passwords among those settings are kept in the Keychain, and handed to the command only when it runs.
+- **Off:** an empty `~/.consigliere/commands/` folder. Nothing outside that folder can run.
+
+Code: `Sources/ConsigliereCore/Scripts.swift`, `CommandManifest.swift`, `App/Consigliere/Commands/`, `Tools/ScriptTool.swift`.
+
 ### Apple's own syncing
 
 Consigliere does not send these itself, but they leave the Mac through iCloud if you use it:
@@ -83,7 +106,7 @@ These are read on the Mac and never sent anywhere:
 
 - **Keys you press.** The tap shortcuts watch only the modifier keys (Command, Control, Option, Shift) going down and up, and only the fact that some other key or a click happened, never which key. Nothing is stored. `~/.consigliere/keys.log` records whether the listener is on and each double tap it noticed, never other keys.
 - **The front browser tab.** Its address and title are read only when you use the save gesture or **mark my place**, through AppleScript, which macOS asks you to allow once.
-- **The clipboard.** Read only for an Ask question containing *this* or *these* (sent to Ollama, as above), and written only when you click **Copy** on an answer.
+- **The clipboard.** Read only for an Ask question containing *this* or *these* (sent to the Ask provider, as above), and written only when you click **Copy** on an answer.
 - **A picture you upload for the character.** Its background is cut out by macOS itself (Vision), on the Mac, and the frames made from it are saved in `~/.consigliere/characters/`. The picture is never sent anywhere.
 - **Whether you are using the Mac.** The character checks how many seconds since the last key or mouse event, so he leaves you alone when you are away. The number of seconds only, never what was typed.
 - **Spotify's sound, for the moving bars.** While the bars beside the closed notch show, a Core Audio tap listens to the Spotify app only, never the microphone or other apps. Each slice becomes four loudness numbers and is thrown away. Nothing is stored, logged or sent. macOS asks once to allow it.
@@ -106,14 +129,17 @@ Everything is plain text in `~/.consigliere/`, readable by you (and by anything 
 | `lyrics/` | one small file per song whose words were looked up |
 | `images/` | images you dropped on the notch |
 | `stash.json` | the stash, only when iCloud Drive is off |
-| `character/` | your own character pictures, if any |
+| `character/` | your own drawn character frames, if any |
+| `characters/` | the characters made from pictures you uploaded, one folder of frames each |
+| `commands/` | your own commands (programs you put there), and their `manifest.json` files |
+| `command-preferences.json` | the text and checkbox settings your commands ask for (passwords are in the Keychain instead) |
 | `notch.log`, `music.log`, `flip.log`, `keys.log`, `gnani.log` | step-by-step logs for when something goes wrong. Never a key or a token. `music.log` includes the words of the last `play …`. |
 
 A timer started through the Clock shortcut writes its length (a number) to a temporary file, `consigliere-timer.txt`, in the system's temporary folder.
 
 ## Keys and tokens
 
-The Ollama key, the Gnani key, the Spotify Client ID and secret, and the Spotify refresh token are all kept in the macOS Keychain (`AskClient.Keychain`). They are never written to a file or a log. Clearing a key field in Settings removes it from the Keychain.
+The Ollama key, the Anthropic key, the Gnani key, the Spotify Client ID and secret, the Spotify refresh token, and any password a command of yours asks for are all kept in the macOS Keychain (`AskClient.Keychain`), under the service `io.github.adisharma200606-star.consigliere`. They are never written to a file or a log. Clearing a key field in Settings removes it from the Keychain.
 
 ## What Consigliere never does
 

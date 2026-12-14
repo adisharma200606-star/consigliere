@@ -2,27 +2,33 @@ import ConsigliereCore
 import Foundation
 import Security
 
-/// Talks to Ollama's cloud (ollama.com): one question for Ask, or a few jobs to sort for smart jobs. Claude until
-/// 24 November 2026. Ollama answers the same request Claude's API did, at its `/v1/messages` address, so the
-/// questions and the replies are written exactly as before; only the address, the key and the model changed.
-/// Nothing runs on this Mac: Ollama's app is not needed and is not used.
+/// Talks to whoever answers Ask and smart jobs: Ollama's cloud (ollama.com) or Anthropic (api.anthropic.com),
+/// with the person's own key (`AskProvider`). One question for Ask, or a few jobs to sort for smart jobs. Both
+/// answer the same request, Anthropic's Messages API, so the questions and the replies are written once; only
+/// the address, the key and the model differ. Nothing runs on this Mac.
 ///
-/// The key lives in the Mac's Keychain, never in a file. Spending is counted per month against
+/// The keys live in the Mac's Keychain, never in a file. Spending is counted per month against
 /// `ask.monthlyBudgetUSD`, using the token counts the API reports with every reply.
 enum AskClient {
 
     enum Problem: Error {
-        case noKey
+        case noKey(AskProvider)
         case overBudget(spent: Double, budget: Double)
-        case server(String)
-        case network(String)
+        case declined
+        case server(AskProvider, String)
+        case network(AskProvider, String)
+    }
+
+    /// Whether a key for the chosen provider has been saved.
+    static func hasKey(for config: AskConfig) -> Bool {
+        return !(Keychain.read(account: config.askProvider.keychainAccount) ?? "").isEmpty
     }
 
     // MARK: asking
 
     static func ask(question: String, clip: String?, config: AskConfig) async throws -> Ask.Answer {
         let prompt = Ask.build(question: question, clip: clip)
-        let body = try Ask.requestBody(prompt: prompt, model: config.model, maxTokens: config.maxTokens, effort: config.effort)
+        let body = try Ask.requestBody(prompt: prompt, model: config.resolvedModel, maxTokens: config.maxTokens, effort: config.effort)
         return Ask.shape(try await send(body, config: config))
     }
 
@@ -31,45 +37,48 @@ enum AskClient {
     static func sortJobs(_ jobs: [Job], catalog: [CatalogEntry], groups: [String], config: AskConfig) async throws -> [Smart.Suggestion] {
         guard !jobs.isEmpty else { return [] }
         let prompt = Smart.prompt(for: jobs, catalog: catalog, groups: groups)
-        let body = try Smart.requestBody(prompt: prompt, model: config.model, effort: config.effort)
+        let body = try Smart.requestBody(prompt: prompt, model: config.resolvedModel, effort: config.effort)
         let text = try await send(body, config: config)
         return Smart.readReply(text, askedIDs: jobs.map { $0.id }, catalog: catalog, groups: groups)
     }
 
-    /// One request to Ollama's cloud: checks the key and the budget first, counts what it cost after, and
-    /// hands back the text of the reply (thinking, if any, is skipped: it comes back empty anyway).
+    /// One request: checks the key and the budget first, counts what it cost after, and hands back the text of
+    /// the reply (thinking, if any, is skipped: it comes back empty anyway).
     private static func send(_ body: Data, config: AskConfig) async throws -> String {
-        guard let key = Keychain.read(), !key.isEmpty else { throw Problem.noKey }
+        let provider = config.askProvider
+        guard let key = Keychain.read(account: provider.keychainAccount), !key.isEmpty else { throw Problem.noKey(provider) }
         let spent = Spending.thisMonth()
-        if spent >= config.monthlyBudgetUSD { throw Problem.overBudget(spent: spent, budget: config.monthlyBudgetUSD) }
+        if config.isOverBudget(spent: spent) { throw Problem.overBudget(spent: spent, budget: config.monthlyBudgetUSD) }
 
-        guard let url = URL(string: "https://ollama.com/v1/messages") else { throw Problem.network("bad address") }
+        guard let url = URL(string: provider.endpoint) else { throw Problem.network(provider, "bad address") }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.timeoutInterval = 30
-        // Ollama wants the key as "Bearer"; it does not accept Claude's x-api-key header on its own.
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "authorization")
-        request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        request.timeoutInterval = provider.timeoutSeconds
+        for (name, value) in provider.headers(key: key, model: config.resolvedModel) {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
         request.setValue("application/json", forHTTPHeaderField: "content-type")
-        request.httpBody = body
+        request.httpBody = try provider.prepare(body)
 
         let data: Data
         let response: URLResponse
         do {
             (data, response) = try await URLSession.shared.data(for: request)
         } catch {
-            throw Problem.network(error.localizedDescription)
+            throw Problem.network(provider, error.localizedDescription)
         }
 
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {
             let message = (try? JSONDecoder().decode(ErrorReply.self, from: data))?.error.message ?? "HTTP \(status)"
-            throw Problem.server(message)
+            throw Problem.server(provider, message)
         }
 
         let reply = try JSONDecoder().decode(Reply.self, from: data)
         // Thinking tokens are counted in output_tokens, so the budget sees them too.
         Spending.add(config.cost(inputTokens: reply.usage.input_tokens, outputTokens: reply.usage.output_tokens))
+        // Claude can decline a question (stop_reason "refusal"), with nothing useful in the text.
+        if reply.stop_reason == "refusal" { throw Problem.declined }
         return reply.content.compactMap { $0.type == "text" ? $0.text : nil }.joined(separator: "\n")
     }
 
@@ -77,14 +86,16 @@ enum AskClient {
     static func explain(_ error: Error) -> String {
         guard let problem = error as? Problem else { return "That did not work." }
         switch problem {
-        case .noKey:
-            return "I need an Ollama API key for that. Type settings, then add it under Ask."
+        case .noKey(let provider):
+            return "I need your \(provider.displayName) API key for that. Type settings, then add it under Ask."
         case .overBudget(let spent, let budget):
-            return String(format: "This month's budget is used up ($%.2f of $%.2f). It resets next month, or raise it in the config.", spent, budget)
-        case .server(let message):
-            return "Ollama said no: \(message)"
-        case .network(let message):
-            return "I could not reach Ollama. \(message)"
+            return String(format: "This month's budget is used up ($%.2f of $%.2f). It resets next month, or raise it in Settings.", spent, budget)
+        case .declined:
+            return "I won't answer that one."
+        case .server(let provider, let message):
+            return "\(provider.displayName) said no: \(message)"
+        case .network(let provider, let message):
+            return "I could not reach \(provider.displayName). \(message)"
         }
     }
 
@@ -99,6 +110,7 @@ enum AskClient {
         }
         let content: [Block]
         let usage: Usage
+        let stop_reason: String?
     }
 
     private struct ErrorReply: Decodable {
@@ -112,11 +124,11 @@ enum AskClient {
         // The app's own name. Keys saved before 14 December 2026 were filed under the old one ("com.adi.brochacho");
         // IdentityMigration copies them across at the first launch of the renamed app.
         private static let service = AppIdentity.current
-        /// The Ollama key. Internal rather than private only because it is a default argument below. The old
-        /// Claude key, under "anthropic-api-key", is no longer read by anything.
-        static let askAccount = "ollama-api-key"
+        /// The Ollama key. Internal rather than private only because it is a default argument below. The
+        /// Anthropic key has its own slot, "anthropic-api-key" (see `AskProvider.keychainAccount`).
+        static let askAccount = AskProvider.ollama.keychainAccount
 
-        /// `account` names which secret: the Ollama key by default, or the Spotify keys (see MusicPlayer).
+        /// `account` names which secret: the Ollama key by default, the Anthropic key, or the Spotify keys.
         static func read(account: String = askAccount) -> String? {
             let query: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,

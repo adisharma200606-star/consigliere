@@ -252,7 +252,7 @@ final class Brain {
         model.isUnknown = decision.mode == .nothing
 
         if decision.mode == .ask {
-            model.rows = [NotchModel.Row(id: 0, title: "Ask: \(decision.query ?? "")", detail: "Ollama")]
+            model.rows = [NotchModel.Row(id: 0, title: "Ask: \(decision.query ?? "")", detail: config.ask.askProvider.displayName)]
             return
         }
         model.rows = decision.results.enumerated().map { index, hit in

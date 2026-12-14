@@ -6,8 +6,8 @@ Your own Mac does not need any of this: `scripts/install.sh` still builds and in
 ## The short version
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v2.0.0
+git push origin v2.0.0
 ```
 
 Wait for the **release** run under the repo's Actions tab to go green (about ten minutes). A new release appears on
@@ -15,12 +15,12 @@ the Releases page with four files:
 
 | File | For |
 |---|---|
-| `Consigliere-1.0.0.dmg` | people downloading by hand: open it, drag the app to Applications |
-| `Consigliere-1.0.0.zip` | Sparkle, the updater inside the app: this is what it downloads |
-| `appcast.xml` | Sparkle again: the little "newest version is 1.0.0, here is the zip and its signature" file |
+| `Consigliere-2.0.0.dmg` | people downloading by hand: open it, drag the app to Applications |
+| `Consigliere-2.0.0.zip` | Sparkle, the updater inside the app: this is what it downloads |
+| `appcast.xml` | Sparkle again: the little "newest version is 2.0.0, here is the zip and its signature" file |
 | `SHA256SUMS.txt` | anyone who wants to check the download was not changed on the way |
 
-Push the tag only from a commit on `main` whose **ci** run is green. A tag with a dash (`v1.1.0-beta`) becomes a
+Push the tag only from a commit on `main` whose **ci** run is green. A tag with a dash (`v2.1.0-beta`) becomes a
 pre-release: it is published, but the "latest" link, and so the updater, stay on the last proper release.
 
 ## What the release run does
@@ -37,7 +37,7 @@ pre-release: it is published, but the "latest" link, and so the updater, stay on
    key inside the built app (exactly the check people's Macs will do), and writes `appcast.xml`.
 5. Writes the checksums and publishes the GitHub Release with `gh release create`.
 
-You can try steps 3 and 4 on your Mac without publishing anything: `scripts/release/package.sh 1.0.0` puts the files in
+You can try steps 3 and 4 on your Mac without publishing anything: `scripts/release/package.sh 2.0.0` puts the files in
 a folder under `/tmp` and prints where.
 
 ## One-time setup: the update key
@@ -77,8 +77,10 @@ round), or if the two halves are not a pair, because any of those would publish 
 ## What people see
 
 - **First download.** The dmg is not notarised (that needs Apple's paid developer account), so macOS says it cannot
-  check the app. They right-click Consigliere in Applications and choose **Open**, once, or run
-  `xattr -dr com.apple.quarantine /Applications/Consigliere.app`. The README and every release page say so.
+  check the app and refuses to open it. On macOS 15 and later, right-click → **Open** no longer gets past this.
+  Instead they try to open it once, then go to **System Settings → Privacy & Security**, click **Open Anyway** beside
+  the message about Consigliere, and confirm. Or they run
+  `xattr -dr com.apple.quarantine /Applications/Consigliere.app`. The README and every release page should say so.
 - **After that.** Once a day the app quietly reads `appcast.xml`. If there is a newer version, Sparkle shows its own
   small window ("A new version of Consigliere is available") with the release notes link and an **Install Update**
   button. It does not steal the keyboard: the app tells Sparkle it lives in the menu bar, so the window waits behind
@@ -102,7 +104,7 @@ asked for. It shows only when there is something to install, and never speaks. I
   An ad hoc signature is different for every build, so after an update macOS may treat the app as new and ask again,
   or quietly stop a permission working until it is switched off and on in System Settings. Only a paid Developer ID
   fixes this for good. This is the main cost of not paying Apple.
-- **Gatekeeper on the first download.** The right-click > Open step is needed once per download from a browser.
+- **Gatekeeper on the first download.** The **Open Anyway** step (or the `xattr` command) is needed once per download from a browser.
   Sparkle clears the "downloaded from the internet" mark from the updates it installs, so those open without it.
 - **No Homebrew cask.** Homebrew only accepts notarised apps.
 - **Not yet tried end to end.** The build, the packing, the signing and the signature check were run on a Mac with a

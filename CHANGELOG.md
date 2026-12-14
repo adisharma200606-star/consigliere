@@ -1,32 +1,38 @@
 # Changelog
 
-What changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). There are no release tags: the app is installed from `main` (`scripts/install.sh`), so changes are grouped by date. **Version 1** is everything from 25 September 2026, when the app first ran on a Mac. **Version 2** is everything from 11 October 2026. The reasons behind many of these changes, with dates and quotes, are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+What changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). **2.0.0** is the first tagged release, the first that can be downloaded from GitHub's Releases page. Everything before it was installed straight from `main` with `scripts/install.sh`, so it is grouped by date. Within that history, **version 1** is everything from 25 September 2026, when the app first ran on a Mac, and **version 2** everything from 11 October 2026. The reasons behind many of these changes, with dates and quotes, are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-15
+
+The first release for people other than its author: neutral defaults, a first-run setup, releases that update themselves, and everything from 13 to 15 December 2026.
 
 ### Added
+- **Releases.** Pushing a `v*` tag builds a disk image and a zip on GitHub's cloud Mac and publishes them with checksums. Downloaded copies check for updates once a day with Sparkle 2.10.1, and only install an update signed with the project's key; **Check for Updates…** is in the menu. Copies built with `install.sh` do not check by themselves. See `docs/RELEASING.md`.
+- **First-run setup**, on a new install only: "Before we start" (which browser, which language for talking, the tap shortcuts and the Accessibility permission), then "Teach him a name" (what already opens, and adding one web page of your own with a live line showing what to type). Then the three slides.
+- **Anthropic in Ask.** Settings → Ask → **Provider**: Ollama or Anthropic, each with its own key in the Keychain. Ask and smart jobs are bring-your-own-key: both providers are paid, and questions go straight from the Mac to the one chosen. A monthly budget of 0 means no limit.
+- **Any picture can be him.** Settings → Advanced → Character → **Upload a picture…**: a sticker, a drawing or a photo. The background is cut out on the Mac, and he bobs and wobbles. Uploads are kept in `~/.consigliere/characters/`.
+- **Script commands.** A program of your own in `~/.consigliere/commands/` runs by name, and what it prints becomes his line or a list to pick from. Only that folder can run. See `docs/COMMANDS.md`.
+- **`flip 90` and `flip 270`** lay the screen on its side.
+- **A time picker** for when the jobs list opens by itself each day (Settings → Jobs).
+- Hold-to-talk can use **Gnani's speech-to-text** (api.vachana.ai), which is better with Indian English and Hindi. Off by default; the key is kept in the Keychain. Apple's words are used if Gnani has no key, fails, or takes longer than `gnani.timeoutSeconds`.
 - `LICENSE` (GPL-3.0), `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, this changelog, and `docs/DECISIONS.md`. The guide is now a plain user manual, and its history moved to `DECISIONS.md`.
 
 ### Changed
-- Fewer wake-ups at rest (about 0.3 a minute instead of 2, or 32 once Settings had been opened). The jobs are looked at when something can change instead of every 30 seconds; the check that the timer beside the notch is on screen runs only while something is there; the Accessibility light stops once allowed or when its window closes; keeping Spotify hidden listens for it showing itself instead of asking four times a second. Every remaining timer is listed in "Timers and events" in `docs/ARCHITECTURE.md`.
-- His head in the menu bar hides the moment he leaves the notch for `pet` and comes back the moment he is home, instead of at the next 30-second check.
-
-## 2026-12-14
-
-### Added
-- Hold-to-talk can use Gnani's speech-to-text (api.vachana.ai), which is better with Indian English and Hindi. Off by default; the key is kept in the Keychain. Apple's words are used if Gnani has no key, fails, or takes longer than `gnani.timeoutSeconds`.
-
-### Changed
-- His head is always in the menu bar. While a job is active he moves in short bursts (about 4 seconds, about once a minute) instead of all the time, which used a lot of CPU. With no active job he sits still, and a click opens the list ready to add one.
-- CI runs every JavaScript test file.
-- Neutral defaults for new installs: web pages open in the Mac's default browser, talking listens for the Mac's own language (Apple's recogniser and Gnani), smart jobs are off, the jobs list has no folders and never opens by itself. Each can be switched on in Settings.
-- `config.json` has a `configVersion`. An existing config keeps the old defaults (Search, `en-IN`, the `work` and `general` folders, smart jobs on, the list at 10:00) for any key it never set, so nothing changes on a Mac already in use. See `docs/CONFIG_MIGRATION.md`.
+- **Neutral defaults for new installs:** web pages open in the Mac's default browser (Search and Brave are options), talking listens for the Mac's own language (Apple's recogniser and Gnani), smart jobs are off, the jobs list has no folders and never opens by itself. Each can be switched on in Settings.
+- `config.json` has a **`configVersion`**. An existing config keeps the old defaults (Search, `en-IN`, the `work` and `general` folders, smart jobs on, the list at 10:00) for any key it never set, so nothing changes on a Mac already in use. See `docs/CONFIG_MIGRATION.md`.
+- **A new identity.** The bundle ID and Keychain service are `io.github.adisharma200606-star.consigliere` instead of `com.adi.brochacho`. The first launch copies the old keys and small settings across and leaves the old ones in place; macOS asks for some permissions once more (the list is under "The new identity" in `docs/DECISIONS.md`).
+- `flip` is a built-in again, for everyone, after one day out of the list.
+- **His head is always in the menu bar.** While a job is active he moves in short bursts (about 4 seconds, about once a minute) instead of all the time, which used a lot of CPU. With no active job he sits still, and a click opens the list ready to add one. He hides the moment he leaves the notch for `pet` and comes back the moment he is home, instead of at the next 30-second check.
+- **Spotify stays out of sight whoever starts it** (Consigliere, Spotify's own "open at login", or a relaunch after an update), and for a few seconds when a song starts while it is hidden. Typing `spotify` still opens it normally.
+- **Fewer wake-ups at rest** (about 0.3 a minute instead of 2, or 32 once Settings had been opened). The jobs are looked at when something can change instead of every 30 seconds; the check that the timer beside the notch is on screen runs only while something is there; the Accessibility light stops once allowed or when its window closes; keeping Spotify hidden listens for it showing itself instead of asking four times a second. Every remaining timer is listed in "Timers and events" in `docs/ARCHITECTURE.md`.
+- **The Xcode project left git.** XcodeGen makes it fresh in `install.sh`, CI and the release run, so Xcode's own edits can never block an update. Nothing commits it any more.
+- **Stricter CI.** Every push and pull request runs every JavaScript test file, checks that the committed fixtures are exactly what the JavaScript writes, runs `swift test`, builds the app and runs the install script in build-only mode; any red step fails the run.
+- **The Brain split up.** Each feature (timer, capture, jobs, music, character, ask) is its own object in `Features/`, sharing the notch, sounds and voice through a `Stage`. Built-in tools are small plug-ins in `Tools/`, found by name in a `ToolRegistry`, so adding one never touches the Brain's routing.
 
 ### Removed
-- From the built-in catalog for new installs: Steam, Duolingo, LinkedIn, Claude, WhatsApp, VS Code, the `ipod` entry, and a character-specific nickname for `pet`. Installed apps still open by name.
-- The guitar and ukulele tuner.
+- **A trimmed built-in catalog** for new installs: Steam, Duolingo, LinkedIn, Claude, WhatsApp, VS Code, the `ipod` entry, and a character-specific nickname for `pet` are gone. Installed apps still open by name.
+- The guitar and ukulele tuner. `CatalogMigration.retiredTools` takes `tuner` out of old configs.
 - Text replacement in Brave.
-- `flip` is no longer in the built-in list for new installs. Existing configs keep it. `CatalogMigration.retiredTools` takes `tuner` out of old configs.
 
 ## 2026-12-11
 
@@ -94,7 +100,7 @@ What changed, newest first, in the style of [Keep a Changelog](https://keepachan
 ## 2026-11-04
 
 ### Added
-- Text replacement in Brave, using the list in System Settings (removed on 14 December).
+- Text replacement in Brave, using the list in System Settings (removed in 2.0.0).
 
 ### Fixed
 - His head beside the notch: a stray fly-out setting is switched off once, and every decision is logged to `notch.log`.
@@ -121,9 +127,9 @@ What changed, newest first, in the style of [Keep a Changelog](https://keepachan
 ### Changed
 - He never leaves the notch on his own: jobs no longer bring him out (`character.roam` off by default), and play ends after 12 seconds untouched or 45 seconds in all.
 
-## [2.0] - 2026-10-11
+## Version 2 - 2026-10-11
 
-Version 2.
+Version 2, not a tagged release.
 
 ### Added
 - Jobs: the day's to-do list, where each job knows what to open.
@@ -145,16 +151,16 @@ Version 2.
 - Built-in commands added after the first launch never reached an existing `config.json`. `CatalogMigration` now adds each new one once and never re-adds one deleted on purpose.
 - Enter goes through one reliable key path, so it works through iPhone Mirroring too and never fires twice.
 
-## [1.0] - 2026-09-25
+## Version 1 - 2026-09-25
 
-Version 1: the first day on a real Mac. Everything below was written before that, without a Mac, and built on GitHub's cloud Mac.
+Version 1, not a tagged release: the first day on a real Mac. Everything below was written before that, without a Mac, and built on GitHub's cloud Mac.
 
 ## 2026-09-24
 
 ### Added
 - The timer screen with stop and more time, a glance at notes and reminders, flipping the screen, every installed app opening by name, an app picker, a three-slide tutorial, and one-command updates (`scripts/install.sh`).
 - The Nocturne look: thin Helvetica, monospaced labels, hairlines, one steel accent, a rim of light and grain on the notch.
-- CI commits the generated Xcode project, so the app opens with no Homebrew or XcodeGen.
+- CI commits the generated Xcode project, so the app opens with no Homebrew or XcodeGen (stopped in 2.0.0: the project is no longer in git).
 
 ### Changed
 - Screen rotation uses a small original Objective-C bridge, `RotationBridge`.
@@ -165,3 +171,5 @@ Version 1: the first day on a real Mac. Everything below was written before that
 - The brain in JavaScript with tests and golden fixtures, the phone prototype, the Swift port of the brain, and CI on a cloud Mac.
 - The matcher, the stash, living bookmarks, the timer, tools that take words, the tuner, notes and reminders, Ask, the interface sounds and the line bank.
 - The Mac app: the notch, hotkeys, opening things, drag to save, the voice, sounds, hold-to-talk, settings.
+
+[2.0.0]: https://github.com/adisharma200606-star/consigliere/releases/tag/v2.0.0

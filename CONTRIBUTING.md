@@ -7,12 +7,18 @@ Consigliere was made for one person and is shared as it is. Changes are welcome,
 - A Mac with macOS 13 or later. A MacBook with a notch shows the full thing; anywhere else it appears as a small floating pill.
 - Xcode (the full app, not only the command-line tools).
 - Node.js, for the reference tests.
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen), only if you change `App/project.yml`. CI commits the generated Xcode project to `main`, so a fresh clone opens in Xcode without it.
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The Xcode project is not kept in git: XcodeGen makes it from `App/project.yml` every time, and neither CI nor anything else commits it.
 
 ## Building
 
 ```bash
-cd App && xcodegen generate     # only needed after changing project.yml
+scripts/install.sh              # makes the project, builds a Release copy, signs it, installs and starts it
+```
+
+Or, to work in Xcode:
+
+```bash
+cd App && xcodegen generate     # run it after every pull, and after changing project.yml or adding a file
 open Consigliere.xcodeproj      # then build and run the "Consigliere" scheme
 ```
 
@@ -61,7 +67,7 @@ Some files are generated. Edit the source, then run the generator:
 - **Comments explain why, in plain words.** The owner of this code is learning from it. A comment that says what the next line does is not needed; one that says why it is done this way is.
 - **Logic belongs in `ConsigliereCore`** (`Sources/ConsigliereCore/`). It uses Foundation only, has no UI, no network and no clock or randomness of its own (they are passed in), so it can be tested without a Mac's screen. The app target in `App/Consigliere/` stays thin.
 - **Views do no work.** They read `NotchModel` and call the closures on it. `Brain.swift` is the only class that knows about all the others.
-- **Secrets go in the Keychain** (`AskClient.Keychain`), never in a file or a log.
+- **Secrets go in the Keychain** (`AskClient.Keychain`), never in a file or a log. That covers the Ask keys, the Gnani key, the Spotify keys and token, and passwords your own commands ask for.
 - **Anything that sends data off the Mac** must be listed in `PRIVACY.md`, with what is sent, when, and how to switch it off.
 - **No polling when an event will do.** A timer that wakes the app all day costs battery for nothing. Prefer a notification (wake, screen change, an app hiding) or one timer set for the next moment that matters. Every timer that still repeats is listed, with its reason, in "Timers and events" in `docs/ARCHITECTURE.md`; add yours there.
 - **The notch library is vendored, not forked** (`App/Vendor/DynamicNotchKit`). Read `App/Vendor/DynamicNotchKit/PATCHES.md` before changing it, and add every change you make to that list.

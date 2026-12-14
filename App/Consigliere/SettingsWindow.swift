@@ -60,6 +60,7 @@ final class SettingsState: ObservableObject {
     @Published var config: Config
     @Published var selection: String? = nil
     @Published var apiKey: String = ""
+    @Published var anthropicKey: String = ""
     @Published var spotifyID: String = ""
     @Published var spotifySecret: String = ""
     @Published var gnaniKey: String = ""
@@ -74,6 +75,7 @@ final class SettingsState: ObservableObject {
         self.brain = brain
         self.config = brain.config
         self.apiKey = AskClient.Keychain.read() ?? ""
+        self.anthropicKey = AskClient.Keychain.read(account: AskProvider.anthropic.keychainAccount) ?? ""
         self.spotifyID = AskClient.Keychain.read(account: MusicPlayer.clientIDAccount) ?? ""
         self.spotifySecret = AskClient.Keychain.read(account: MusicPlayer.clientSecretAccount) ?? ""
         self.gnaniKey = AskClient.Keychain.read(account: GnaniClient.keyAccount) ?? ""
@@ -81,7 +83,9 @@ final class SettingsState: ObservableObject {
             $config.dropFirst().debounce(for: .milliseconds(500), scheduler: RunLoop.main)
                 .sink { [weak self] config in self?.brain.update(config); self?.saidSaved() },
             $apiKey.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
-                .sink { [weak self] key in AskClient.Keychain.write(key); self?.saidSaved() },
+                .sink { [weak self] key in AskClient.Keychain.write(key.filter { !$0.isWhitespace }); self?.saidSaved() },
+            $anthropicKey.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
+                .sink { [weak self] key in AskClient.Keychain.write(key.filter { !$0.isWhitespace }, account: AskProvider.anthropic.keychainAccount); self?.saidSaved() },
             // Pasted keys often bring a space or a line break along; Spotify then rejects them.
             $spotifyID.dropFirst().debounce(for: .milliseconds(800), scheduler: RunLoop.main)
                 .sink { [weak self] id in AskClient.Keychain.write(id.filter { !$0.isWhitespace }, account: MusicPlayer.clientIDAccount); self?.saidSaved() },
@@ -383,7 +387,7 @@ private struct CharacterPicker: View {
         var list = [Choice(folder: "", label: "the dragon", picture: CharacterFrames.bundled.idle.first)]
         let uploaded = made.map { CharacterPicker.tilded($0.path) }
         let current = state.config.character.folder
-        // His own folder (Adi's Gengar, or drawn frames), if it is not one of the uploaded ones.
+        // His own folder (his own character art, or drawn frames), if it is not one of the uploaded ones.
         if !current.isEmpty, !uploaded.contains(current) {
             let frames = CharacterFrames.load(folder: current)
             if frames.idle.first !== CharacterFrames.bundled.idle.first {
@@ -717,7 +721,7 @@ private struct JobsPage: View {
                     }
                 TimeRow(title: "The list opens by itself", detail: "Once a day, quietly, so the day can be planned. It never takes the keyboard.",
                         time: $state.config.jobs.openListAt, offTime: "10:00")
-                ToggleRow(title: "Ollama sorts new jobs", detail: "Only when the plain rules can't tell what a job opens or which folder it goes in. Sends the job's title and the names of your things and folders.",
+                ToggleRow(title: "Ask helps sort new jobs", detail: "Only when the plain rules can't tell what a job opens or which folder it goes in. Sends the job's title and the names of your things and folders to the company Ask uses, with your key.",
                           on: $state.config.jobs.smart)
             }
             More(title: "His timing") {
@@ -768,20 +772,38 @@ private struct VoicePage: View {
 
 private struct AskPage: View {
     @ObservedObject var state: SettingsState
+    private var provider: AskProvider { state.config.ask.askProvider }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Card(title: "Ollama", footnote: "Answers come from Ollama's cloud; nothing runs on this Mac. The key stays in this Mac's Keychain.") {
-                Row(title: "API key", detail: "From ollama.com/settings/keys") {
-                    SecureField("", text: $state.apiKey).textFieldStyle(.roundedBorder).frame(width: 260)
+            Card(title: "Who answers", footnote: "Bring your own key: questions go straight from this Mac to the company you choose, and you pay them directly (both are paid; see their pricing). The key stays in this Mac's Keychain.") {
+                Row(title: "Provider") {
+                    Picker("", selection: $state.config.ask.provider) {
+                        ForEach(AskProvider.allCases, id: \.rawValue) { Text($0.displayName).tag($0.rawValue) }
+                    }
+                    .labelsHidden().pickerStyle(.segmented).frame(width: 220)
                 }
-                FieldRow(title: "Model", detail: "One from ollama.com/search?c=cloud", placeholder: "gpt-oss:120b", text: $state.config.ask.model)
+                if provider == .anthropic {
+                    Row(title: "API key", detail: "From console.anthropic.com/settings/keys") {
+                        SecureField("", text: $state.anthropicKey).textFieldStyle(.roundedBorder).frame(width: 260)
+                    }
+                    FieldRow(title: "Model", detail: "Empty: \(provider.defaultModel). Others: claude-sonnet-5-5, claude-haiku-5-5", placeholder: provider.defaultModel, text: $state.config.ask.model)
+                } else {
+                    Row(title: "API key", detail: "From ollama.com/settings/keys") {
+                        SecureField("", text: $state.apiKey).textFieldStyle(.roundedBorder).frame(width: 260)
+                    }
+                    FieldRow(title: "Model", detail: "Empty: \(provider.defaultModel). Others at ollama.com/search?c=cloud", placeholder: provider.defaultModel, text: $state.config.ask.model)
+                }
+                if !state.config.ask.model.isEmpty && !provider.owns(model: state.config.ask.model) {
+                    Text("\"\(state.config.ask.model)\" isn't one of \(provider.displayName)'s, so \(provider.defaultModel) answers.")
+                        .font(.system(size: 12)).foregroundStyle(NotchTheme.secondary)
+                }
             }
             More(title: "Effort, prices and budget") {
                 FieldRow(title: "Effort", detail: "For thinking models: low, medium or high. Empty leaves it out.", text: $state.config.ask.effort, width: 120)
                 NumberRow(title: "Price per million tokens read (USD)", value: $state.config.ask.inputUSDPerMillionTokens)
                 NumberRow(title: "Price per million tokens written (USD)", value: $state.config.ask.outputUSDPerMillionTokens)
-                NumberRow(title: "Monthly budget (USD)", detail: "Ollama's plans are monthly, so prices stay at 0 unless you want a count.", value: $state.config.ask.monthlyBudgetUSD)
+                NumberRow(title: "Monthly budget (USD)", detail: "0: no limit. Prices at 0 count Anthropic's list price; Ollama's monthly plans are not counted.", value: $state.config.ask.monthlyBudgetUSD)
                 Text(String(format: "Spent this month: $%.4f", AskClient.Spending.thisMonth())).font(.system(size: 12)).foregroundStyle(NotchTheme.secondary)
             }
         }

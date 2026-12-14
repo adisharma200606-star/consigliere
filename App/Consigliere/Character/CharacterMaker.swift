@@ -8,7 +8,7 @@ import Vision
 /// Turns one picture (a sticker, a drawing, a photo of a dog) into a character he can be: a folder of frames in
 /// `~/.consigliere/characters/<name>/` that `CharacterFrames.load` already knows how to read.
 ///
-/// Why (Adi, 15 Dec 2026): his own Gengar cannot ship, and nobody else should need to draw sprite frames. One
+/// Why (Adi, 14 Dec 2026): his own character art cannot ship, and nobody else should need to draw sprite frames. One
 /// picture is enough. What happens to it, in order:
 ///   1. An animated GIF is kept exactly as it is: it already moves.
 ///   2. A picture with no transparency (most JPEGs and photos) gets its background cut out. On macOS 14 and

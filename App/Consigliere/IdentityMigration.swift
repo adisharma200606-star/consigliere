@@ -32,7 +32,7 @@ enum AppIdentity {
 ///
 /// What it cannot carry: the permissions (Microphone, Speech Recognition, Accessibility, Automation,
 /// Reminders, System Audio Recording) and a Focus filter. macOS ties those to the app's name and signature and
-/// lets no app copy them, so they are asked for again once. docs/GUIDE.md section 17 lists them.
+/// lets no app copy them, so they are asked for again once. docs/DECISIONS.md ("The new identity") lists them.
 ///
 /// Reading the old Keychain items may make macOS ask once per item "Consigliere wants to use your confidential
 /// information stored in com.adi.brochacho": the items remember which app made them, and to the Mac the

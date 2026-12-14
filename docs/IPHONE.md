@@ -1,6 +1,6 @@
 # Consigliere on the iPhone
 
-**Status:** designed, never run. The Mac-side logic that reads these files is built and tested. The two shortcuts below have not been built on a real iPhone yet, and Apple renames Shortcuts actions between iOS versions, so expect one or two steps to be worded differently on your phone. Tell me which and I will fix this page.
+**Status:** designed, never run. The Mac-side logic that reads these files is built and tested. The two shortcuts below have not been built on a real iPhone yet, and Apple renames Shortcuts actions between iOS versions, so expect one or two steps to be worded differently on your phone. If one differs, please open an issue saying which, so this page can be fixed.
 
 ## What you get
 

@@ -12,7 +12,7 @@ Written so that someone (or a Claude session) who has never seen the code can fi
   typing ────────▶ InputScreen ──┼──▶  Brain  ──── "what did he mean?" ───────────────────▶  Matcher  ──▶ Decision
   voice ─────────▶ Ears ─────────┘      │   ◀─── "then do this" ──────────────────────────  ActionPlan
                                         │
-                                        ├──▶ Opener          opens it (web pages in Search, apps, folders)   ← always first
+                                        ├──▶ Opener          opens it (web pages in the chosen browser, apps, folders)   ← always first
                                         ├──▶ a tool          found in the ToolRegistry by the entry's target (Tools/)
                                         │                      └──▶ a feature: TimerFeature, CaptureFeature, JobsFeature,
                                         │                           MusicFeature, CharacterFeature, AskFeature (Features/)
@@ -49,6 +49,7 @@ Three ideas explain most of the design:
 | `Gnani.swift` | Talking through Gnani: the 16 kHz WAV, the form fields and key terms, reading every shape of answer, and `choose` (Gnani's words if it heard any, else Apple's). Swift only, tested in `GnaniTests`; it is a file format and a web API, not brain behaviour, so it has no JavaScript twin. |
 | `Smart.swift` | Smart jobs without the internet: which new jobs need the model's help, the words sent (the JSON shape asked for in words, since Ollama's cloud takes no schema), the request body, and checking the reply (read loosely, out of a fence or a sentence) so only real names come through. Port of `reference-js/smart.js`. The call itself is `AskClient.sortJobs`. |
 | `Ask.swift` | What is sent with a question, when the clipboard is included, and splitting the reply into text and a command. |
+| `AskProvider.swift` | Who answers Ask and smart jobs: Ollama or Anthropic. The address, how the key is sent, the Keychain slot, the default model, and Anthropic's list prices for the budget count. |
 | `Tools.swift` | `ToolCall` (a tool, the words typed with it, its entry) and `ToolRegistry`, which finds the tool for an entry's target: an exact name, or a prefix (`script:`). Swift only, tested in `ToolsTests`: it is how the app finds code, not behaviour the JavaScript defines. |
 | `Scripts.swift` | His own commands (`docs/COMMANDS.md`): the words that become a program's arguments, reading what it printed (Alfred-style JSON rows, a line, nothing, an error), the limits, and `checkPath`, the one safety check that only files really inside `~/.consigliere/commands` run. A script entry is `"kind": "script"` on disk but a `.tool` with the target `script:<file>` in memory, so no `switch` over entry kinds had to change (see the comment at the top of the file). Port of `reference-js/scripts.js`. |
 | `CommandManifest.swift` | A command folder's `manifest.json`: name, aliases, `takesWords`, `mode`, `run`, and preferences, which become `CONSIGLIERE_PREF_<KEY>` variables. Also `fields`, the rows a settings page can show. Port of the manifest half of `reference-js/scripts.js`. |
@@ -63,7 +64,10 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 
 | File | Job |
 |---|---|
-| `ConsigliereApp.swift` | Entry point. No main window. `AppDelegate` creates the `Brain`. |
+| `ConsigliereApp.swift` | Entry point. No main window. `AppDelegate` runs `IdentityMigration`, asks `FirstRunWindow.isNewInstall()` (before the config file exists), then creates the `Brain`. |
+| `IdentityMigration.swift` | `AppIdentity`, the name macOS knows the app by (`io.github.adisharma200606-star.consigliere`, `com.adi.brochacho` until 14 December 2026), and a once-only copy of the old name's Keychain items and small settings to the new one. The old ones are left in place. Permissions cannot be copied; macOS asks for them again once. |
+| `FirstRunWindow.swift` | The setup shown once on a genuinely new install: "Before we start." (browser, language for talking, the tap shortcuts and the Accessibility button), then "Teach him a name." (add one web page of your own), then the tutorial slides. Saves through `Brain.update`, like Settings. |
+| `Updater.swift` | Sparkle, for copies downloaded from GitHub Releases: a daily check of `appcast.xml` and **Check for Updates…** in the menu. Stays off until a real `SUPublicEDKey` is in `project.yml` (`docs/RELEASING.md`). |
 | `Brain.swift` | **Start here.** The router: creates every feature, wires hotkeys, gestures and the notch's buttons to them, runs the box (`openBox`, `textChanged`, `submit`, `run`) and hold-to-talk, and owns the right-click menu. `run` opens sites, apps and folders itself (rule 1), hands tools to the `ToolRegistry`, and questions to `AskFeature`. |
 | `Brain+Startup.swift` | Loading `config.json` at launch: the catalog migration and the one-time switch-off of flying out. |
 | `Stage.swift` | What every feature shares: `NotchModel`, `NotchController`, `SoundPlayer`, `Mouth`, the current settings, usage counts, and the lines (`showLine`, `speak`, `refuse` for the "nope" sound with a reason). Closing the notch (`close`, `closeAfter`), with `onClose` hooks so each feature can drop what was pending, and the "which one?" chooser (`choose`). |
@@ -72,7 +76,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Features/JobsFeature.swift`, `JobsFeature+Nudges.swift` | Today's jobs: the checklist, `jobs …`, `done …`, starting a job (starter first, then its timer), folders, smart jobs. `scheduleCheck` sets one timer for the next moment that matters (`Jobs.nextCheck`), redone after a wake, a clock change or a settings change. The second file: the check itself (the once-a-day list, whether he flies out), his card and menu while out, `quiet`, bedtime, and the diary note. |
 | `Features/CharacterFeature.swift` | The dragon: owns `Roamer`, `JobCard` and `MenuBarHead`. `pet`, `go home`, what he says when petted or thrown, his head in the menu bar and `notch.log`. Never decides anything about jobs; `JobsFeature` tells it what to do and hears back through closures. |
 | `Features/MusicFeature.swift` | `play …`, pause, next, volume, opening the player (or its wheel look), and the cover and bars beside the closed notch. |
-| `Features/AskFeature.swift` | Asking Ollama, and the copy button under an answer. |
+| `Features/AskFeature.swift` | Asking the chosen provider (Ollama or Anthropic), and the copy button under an answer. |
 | `Tools/Tool.swift` | The `Tool` protocol (`name`, `subtitle(searching:)`, `run(_:)`) and `Toolbox.registry`, the one list of built-in tools. **To add a tool:** write a small struct that conforms to `Tool`, add one line to that list, and add its entry to `defaults/catalog.json`. Brain does not change. |
 | `Tools/*Tools.swift` | One small struct per tool, grouped by feature (`AppTools`: timer, flip, help, settings; `CaptureTools`, `JobsTools`, `MusicTools`, `CharacterTools`). Each knows its grey subtitle and calls its feature. |
 | `Tools/ScriptTool.swift` | Runs his own commands: the path check, then `ScriptRunner`, then a line, the chooser, or a short reason why not. |
@@ -86,10 +90,10 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Views/` | One file per screen: `InputScreen`, `LineScreen` (also `PullScreen`, `ChooserScreen`), `AnswerScreen`, `TimerScreen`, `GlanceScreen`, and `NotchRootView`, which switches between them and holds the small timer shown beside the closed notch. |
 | `Theme.swift` | The Nocturne look: config values turned into the accent, ink colours, Helvetica and mono fonts, the spring, the grain texture; registers the bundled fonts at launch. |
 | `HotkeyCenter.swift` | "ctrl+opt+space" from the config into a registered hotkey, with key-down and key-up. Also the tap shortcuts (`KeyGestures`) and `AccessibilityPermission`, which opens the System Settings page they need. |
-| `Opener.swift` | Carries out an `ActionPlan`. Web pages go to the browser in `config.browser` (Search), asked for by bundle identifier. If that is Brave, it launches Brave's program file directly so the profile flag survives. |
+| `Opener.swift` | Carries out an `ActionPlan`. Web pages go to the browser in `config.browser`, asked for by bundle identifier; empty (the default for new installs) means the Mac's default browser. If that is Brave, it launches Brave's program file directly so the profile flag survives. |
 | `TabGrabber.swift` | Asks the front browser for its page, by AppleScript. |
 | `Mouth.swift` | The voice: an Italian system voice reading English, or a recorded clip if one exists for the line. |
-| `SoundPlayer.swift` | Plays the eight sounds and the trackpad taps. |
+| `SoundPlayer.swift` | Plays the seven sounds and the trackpad taps. |
 | `Ears.swift` | Hold-to-talk speech recognition. With Gnani on, also keeps the raw sound (`SoundTape`, memory only, 30 s at most) for `GnaniClient`. |
 | `GnaniClient.swift` | Sends one held-to-talk clip to Gnani's speech-to-text and logs only timing and success to `~/.consigliere/gnani.log`. The key is in the Keychain (`gnani-api-key`). |
 | `Microphone.swift` | `MicStream`: listens to one chosen microphone through `AVCaptureSession`, a fresh one per listen. Uses the default only when it is the Mac's own or a wired one; otherwise (Bluetooth, aggregate, virtual) the built-in microphone, so headphones never drop into muffled headset mode. Used by `Ears`. |
@@ -102,17 +106,17 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Music/LyricsFinder.swift` | Lyrics for the player (11 Dec 2026): asks LRCLIB (lrclib.net) with the song's title, artist, album and length, only while the lyrics view shows; exact lookup first, then a looser search on the cleaned title. Keeps every answer in `~/.consigliere/lyrics/` (a file per song, named by a hash of its Spotify address). The choosing and the reading of timed lines are `LyricsLogic` in ConsigliereCore (`reference-js/lyrics.js`). The view is `LyricsPanel` in `Views/MusicScreen.swift`. |
 | `Music/WheelMenu.swift`, `Views/WheelScreen.swift` | The same player as a click-wheel player (design E): the menu stack, the wheel (drag, trackpad via `NotchController`'s scroll monitor, arrow keys) and its drawing. `NotchModel.screen == .wheel`. |
 | `CaptureWriter.swift` | Makes the note (AppleScript, keeping its id) or the reminder (EventKit); reads upcoming reminders and ticks them off; reopens a note by id; appends to the day's diary note. |
-| `ScreenRotator.swift` | `one eighty`: picks the screen (laptop when the lid is open, else main), asks `RotationBridge` to rotate it one way at a time, checks with `CGDisplayRotation` that it really turned before trying the next way, handles mirroring, and writes `~/.consigliere/flip.log`. |
+| `ScreenRotator.swift` | `flip` (180°), `flip 90` and `flip 270`: picks the screen (laptop when the lid is open, else main), asks `RotationBridge` to rotate it one way at a time, checks with `CGDisplayRotation` that it really turned before trying the next way, handles mirroring, and writes `~/.consigliere/flip.log`. |
 | `AppIndex.swift` | Finds installed apps so any of them opens by name. |
 | `TutorialWindow.swift` | The three slides. |
-| `AskClient.swift` | HTTPS calls to Ollama's cloud, at its Claude-compatible `/v1/messages` (Claude itself until 24 Nov 2026): `ask` for Ask, `sortJobs` for smart jobs, both through one `send` that checks the key and the budget first and counts the cost after. Key in the Keychain (which also holds the Spotify keys). Monthly spending ledger, shared by both. |
+| `AskClient.swift` | HTTPS calls to the provider chosen in Settings → Ask (`AskProvider` in Core): Ollama's cloud or Anthropic, both at `/v1/messages`, the same request format. Bring your own key. `ask` for Ask, `sortJobs` for smart jobs, both through one `send` that checks the key and the budget first and counts the cost after. Also `AskClient.Keychain`, which every secret in the app goes through. Monthly spending ledger, shared by both. |
 | `Character/CharacterSprite.swift` | The character's frames (from `~/.consigliere/character/`, else the bundled dragon) and the animated view. Pixel art is drawn without smoothing; pictures of 128 pixels or more (uploads) are smoothed. |
 | `Character/CharacterMaker.swift` | Turns one uploaded picture into a character folder in `~/.consigliere/characters/`: cuts out the background (Vision on macOS 14+, a plain-colour flood fill on 13), trims, fits, and draws one frame per pose from `CharacterRecipe` (Core). Runs off the main thread. |
 | `Character/Roamer.swift` | The small window he flies around the screen in. The window *is* him, so every other click goes through. Paths per boldness level, flying out from and back into the notch. |
 | `Character/JobCard.swift` | The card beside him when he is clicked: the job, a line, two or three buttons. |
 | `Character/MenuBarHead.swift` | His head as a real menu bar item, always there: still when no job is active, short bursts of animation about once a minute when one is (constant image changes cost about 20% CPU in macOS's MenuBarAgent). Click for the jobs list and its "add a job" field. A menu bar item gets its own slot, so it never covers other apps' icons. |
-| `FocusFilter.swift` | A Focus filter (AppIntents) that keeps him in the notch during the Focus modes Adi picks. |
-| `MusicPlayer.swift` | "play beabadoobee": Spotify's search (with a free key) or Apple Music's library, then AppleScript to play. Pause, next, volume. |
+| `FocusFilter.swift` | A Focus filter (AppIntents) that keeps him in the notch during the Focus modes you pick. |
+| `MusicPlayer.swift` | "play beabadoobee": Spotify's search (with your own Spotify developer key) or Apple Music's library, then AppleScript to play. Pause, next, volume. |
 | `SettingsWindow.swift` | The settings window: a dark sidebar of pages (General, Things, Music, Jobs, Voice and sound, Ask, Advanced) built from small `Card`, `Row` and `More` pieces. `SettingsState` saves every change through the Brain half a second after it is made. |
 | `Resources/` | `lines.json` (copied from `defaults/` by `scripts/sync_app_resources.py`), `sounds/*.wav` (made by `scripts/make_sounds.py`), `fonts/` (IBM Plex Mono) and `textures/grain.png`. Xcode flattens all of these into the top of the app's Resources folder. |
 
@@ -150,8 +154,8 @@ at this got wrong, silently, with no compiler to catch it. See `RotationBridge.m
 1. The **open** hotkey fires. `HotkeyCenter` calls `Brain.toggleBox`, which calls `openBox`.
 2. `openBox` resets `NotchModel` to the input screen and calls `NotchController.open(takeKeyboard: true)`. The controller asks DynamicNotchKit to expand and, without waiting for the animation, makes the new window take the keyboard. `SoundPlayer` plays *open*.
 3. Each keystroke reaches `InputScreen`'s text field, which calls `model.onTextChange`, which is `Brain.textChanged`. That runs `Matcher.match` and publishes the rows.
-4. Enter calls `Brain.submit`. `ActionPlan.make` turns the decision into `.openURL(youtube, profile: personal)`.
-5. `Brain.run` calls **`Opener.run` first**. Search gets the address.
+4. Enter calls `Brain.submit`. `ActionPlan.make` turns the decision into `.openURL(youtube, profile: personal)` (the profile only matters in Brave).
+5. `Brain.run` calls **`Opener.run` first**. The browser gets the address.
 6. Then `Stage.count` bumps the usage counter, and `Stage.showLine` picks a line (`Lines.pick`), shows it, maybe says it (`Mouth`), and schedules the notch to close.
 
 `timer 10` goes the same way until step 5: the plan is `.openTool(tool: "timer", argument: "10")`, so `Brain.run` looks up "timer" in the `ToolRegistry` and calls `TimerTool.run`, which hands the words to `TimerFeature`. A script command's target is `script:<file>`, which the registry sends to `ScriptTool` by its prefix.
@@ -204,4 +208,4 @@ Everything in the app runs on the main thread (`@MainActor`) except the network 
 
 ## Files it reads and writes
 
-See "Where your files live" in `docs/GUIDE.md`. The only secret, the API key, is in the Keychain.
+See "Where your files live" in `docs/GUIDE.md`. No secret is ever in those files. The secrets are several Keychain items, all under the service `io.github.adisharma200606-star.consigliere` and all through `AskClient.Keychain`: `ollama-api-key` and `anthropic-api-key` (Ask and smart jobs), `gnani-api-key`, `spotify-client-id`, `spotify-client-secret`, `spotify-refresh-token`, and one item per password a script command asks for (`CommandManifest.keychainAccount`).

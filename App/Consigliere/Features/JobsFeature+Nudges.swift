@@ -17,7 +17,7 @@ extension JobsFeature {
         let held = FocusQuiet.isOn || !config.character.roam || (jobDay.quietUntil.map { now < $0 } ?? false)
 
         // Adi, 14 Dec 2026: "him make be there always, regardless of a job being active". This replaces his
-        // rule of 10 Nov ("if active jobs, keep gengar ON notch, else NO"): the head is always in the menu bar,
+        // rule of 10 Nov ("if active jobs, keep [him] ON notch, else NO"): the head is always in the menu bar,
         // and an active job is what makes him move. Active means not ticked off and not skipped: a job he started,
         // put off with "later", or that has a time later today still counts. The only time the head is not shown
         // is while he is out playing (`pet`), because then he is already on the screen.

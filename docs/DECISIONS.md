@@ -9,11 +9,28 @@ Organised by feature, in the guide's order. Dates are 2026.
 ## The app as a whole
 
 - **First run on a Mac: 25 September.** Version 1 has been in daily use since then; version 2 since 11 October. Before 25 September the app was written without a Mac, from a phone, with GitHub's cloud Mac as the only compiler.
-- **The name.** The app was called Brochacho until 26 October, when it was renamed Consigliere. Its old folders (`~/.brochacho`) move over by themselves, and its Keychain entries stayed filed under the old name `com.adi.brochacho` on purpose, so saved keys kept working. On 15 December 2026 the bundle ID and Keychain service became `io.github.adisharma200606-star.consigliere` (neutral, for the open-source release); `IdentityMigration` copies the old Keychain items and settings across once, and leaves the old ones in place.
+- **The name.** The app was called Brochacho until 26 October, when it was renamed Consigliere. Its old folders (`~/.brochacho`) move over by themselves, and its Keychain entries stayed filed under the old name `com.adi.brochacho` on purpose, so saved keys kept working. On 14 December 2026 the bundle ID and Keychain service became `io.github.adisharma200606-star.consigliere` (neutral, for the open-source release); `IdentityMigration` copies the old Keychain items and settings across once, and leaves the old ones in place. Details below, under "The new identity".
 - **No character, then one character.** Version 1's rules said "no face" as well as nothing that watches you. Adi reversed that on 11 October: one small sprite lives in the notch.
-- **Cutting to what would sell (13 December).** The guitar and ukulele tuner and text replacement in Brave were taken out, "to keep Consigliere to what other people would pay for". `flip` left the built-in list the same day. All three are in git history; the last commit with the tuner and text replacement is `47fbb3d`.
-- **Neutral defaults for strangers (14 December).** Until then the defaults were Adi's own: links opened in Search, the Mac listened for Indian English (`en-IN`), the jobs list had `work` and `general` folders and smart sorting, the list opened itself at 10:00, and the built-in catalog had Steam, Duolingo, LinkedIn, Claude, WhatsApp, VS Code, an `ipod` entry and a `dragonite` nickname for `pet`. New installs now start neutral (the Mac's default browser and language, no folders, smart jobs off, the list never opening by itself, a shorter catalog). `configVersion` pins the old values into any existing config that never set them, so his Mac behaves exactly as before. How it works: `docs/CONFIG_MIGRATION.md`.
+- **Cutting to what would impress (13 December).** The guitar and ukulele tuner and text replacement in Brave were taken out, to keep Consigliere to what would impress someone trying it for the first time. `flip` left the built-in list the same day (and came back the next day, see "Flipping the screen"). All of them are in git history; the last commit with the tuner and text replacement is `47fbb3d`.
+- **Neutral defaults for strangers (14 December).** Until then the defaults were Adi's own: links opened in Search, the Mac listened for Indian English (`en-IN`), the jobs list had `work` and `general` folders and smart sorting, the list opened itself at 10:00, and the built-in catalog had Steam, Duolingo, LinkedIn, Claude, WhatsApp, VS Code, an `ipod` entry and a character-specific nickname for `pet`. New installs now start neutral (the Mac's default browser and language, no folders, smart jobs off, the list never opening by itself, a shorter catalog). `configVersion` pins the old values into any existing config that never set them, so his Mac behaves exactly as before. How it works: `docs/CONFIG_MIGRATION.md`.
+- **Releases, and the Xcode project leaving git (14 December).** Until then the Xcode project was generated on GitHub's cloud Mac and committed back to `main`, so the app could be opened without XcodeGen. That commit-back kept colliding with Xcode's own edits and blocking updates, so the project is no longer in git: `install.sh`, CI and the release run each make it fresh with XcodeGen. The same day, releases became possible for other people: pushing a `v*` tag builds a zip and a disk image, and downloaded copies update themselves with Sparkle (`docs/RELEASING.md`). CI became strict at the same time: every JavaScript test file, a check that the committed fixtures match the JavaScript, `swift test`, a full build, and the install script in build-only mode, and any red step fails the run.
+- **First-run setup (14 December).** A stranger's catalog is small on purpose, so "what on earth opens?" is the first question. A setup page (browser, language, the tap shortcuts) and "Teach him a name" (what already works, and adding one page of your own) answer it. They show only when `config.json` did not exist at launch, so no Mac already using Consigliere sees them.
 - **Fewer wake-ups (14 December).** The app used to wake every 30 seconds all day to look at the jobs and check the timer beside the notch, and the settings window kept asking about Accessibility every 2 seconds once it had been opened. Now one timer waits for the next moment that matters (04:00, the list's opening time, every 30 seconds only while the list is waiting for him), the notch check runs only while something is beside the notch, and macOS announces the rest (wake, screens, Spaces, Spotify showing itself). About 2 wake-ups a minute at rest (32 once Settings had been opened) became about 0.3. Nothing he sees happens later than before. The list: "Timers and events" in `ARCHITECTURE.md`.
+
+## The new identity (14 December 2026)
+
+Until 14 December 2026 macOS knew the app as `com.adi.brochacho`, a name with someone's first name and the app's old name in it. It is now `io.github.adisharma200606-star.consigliere` (why that one: the comment at the top of `App/Consigliere/IdentityMigration.swift`). This only matters to a Mac that ran Consigliere before that date.
+
+The first time the renamed app starts, it copies the saved keys (Ollama, Spotify, Gnani, any other) and its small settings (tutorial seen, last timer length, where his head sits, and so on) across from the old name, and leaves the old ones where they were. The `~/.consigliere` folder and `config.json` are not affected at all. What cannot be copied, because macOS ties it to the app's name, has to be allowed again, once:
+
+- **Keychain:** macOS may ask "Consigliere wants to use your confidential information stored in com.adi.brochacho", once for each saved key. Click **Always Allow**. If you click Deny, it asks again at the next two starts; after that, paste the key again in Settings.
+- **Accessibility** (the tap shortcuts): System Settings → Privacy & Security → Accessibility. The old Consigliere entry may still be listed; remove it with **−** and switch on the new one, or Settings → General → Shortcuts → **Allow…**.
+- **Microphone** and **Speech Recognition** (hold-to-talk): asked the first time you talk.
+- **Automation** (saving the page in front, Notes and the diary, Spotify and Music): asked the first time each app is used.
+- **Reminders**: asked the first time you add one.
+- **System Audio Recording** (the bars that move with Spotify): asked the first time music plays with the bars on.
+- **The Focus filter**, if you had added one: add it again (`GUIDE.md` section 21).
+- **His head in the menu bar**: if macOS shows him under "Allow in the menu bar" (System Settings → Menu Bar) as a new app, switch him on there.
 
 ## Opening things
 
@@ -39,17 +56,19 @@ Organised by feature, in the guide's order. Dates are 2026.
 - **Built in round two (24 September)** on a private macOS framework. The first version, a hand-written Swift and Objective-C runtime hack, did not work on real hardware; it was replaced the same day by a small original Objective-C bridge, `RotationBridge`.
 - **"Flip does nothing" (26 September).** The real cause was upstream: `config.json` had been written on first launch, before `flip` existed, so the command was simply not in the list. The fix was `CatalogMigration`.
 - **HDMI (9 October).** Flip worked until an HDMI screen was plugged in, then silently did nothing. Each attempt is now checked against the screen's real rotation, and the next method is tried if it did not turn. Confirmed on Adi's Mac with an HDMI screen connected on 9 October.
-- **Out of the built-in list (13 December).** "Flip is Adi's own: useful to him, too niche for everyone." New installs never get it; his config keeps it.
+- **Out of the built-in list (13 December).** "Flip is Adi's own: useful to him, too niche for everyone." New installs stopped getting it; his config kept it.
+- **Back for everyone, at 90, 180 and 270 (14 December).** Adi: "it'll be a fun thing, not just 180". `flip` is a built-in again, with `flip 90` and `flip 270` to lay the screen on its side. The 90 and 270 turns are not yet tried on a Mac.
 
 ## Ask
 
 - **Claude first.** Ask was built on Claude (Claude Haiku), confirmed working on Adi's Mac on 15 November.
 - **Ollama's cloud (24 November).** Adi asked to switch, to stop paying per question and to learn something new. Nothing runs on the Mac: the Ollama app is not used, so it takes no memory. Ollama answers the same request format Claude's API did, at its `/v1/messages` address, so only the address, the key and the model changed. A config that still names a Claude model moves to the default by itself.
 - **Live web search** was considered and parked: Ollama's cloud has a web search API, but it takes several seconds.
+- **Bring your own key, Ollama or Anthropic (version 2.0.0, 15 December).** For an open-source release, nothing is hosted and nobody pays for anyone else: each person pastes their own key, and questions go straight from their Mac to the company they picked. Ollama's cloud API keys are paid, not free, so the docs no longer promise a free tier; they link each company's pricing page instead of quoting prices. Anthropic came back as a second provider (Settings → Ask → **Provider**), with its own Keychain slot (`anthropic-api-key`, the one Claude's key used before 24 November). A monthly budget of 0 now means no limit.
 
 ## The voice and the lines
 
-- **Line bank.** 233 lines on 19 September, 243 by version 1, 393 in 54 categories now.
+- **Line bank.** 233 lines on 19 September, 243 by version 1, 393 in 54 categories by early December, 401 in 56 categories now.
 
 ## Sounds
 
@@ -97,11 +116,13 @@ This one changed its mind the most. In order:
 - **24 October.** He was made to fly out for jobs again, because without it Adi forgot his jobs. Undone the same day: "i just wanted him in the notch, staring at me to indicate a task is due."
 - **29 October.** His head shows beside the notch whenever a job is waiting, whatever the fly-out switch says. Before that, a stray fly-out setting could hide the head completely. A change that removed fly-out entirely was reverted the same day: Adi wanted everything else exactly as it was.
 - **4 November.** The stray fly-out setting is switched off once, and every decision about the head is logged to `notch.log`. The head beside the notch confirmed working again.
-- **10 November.** The rule, exactly as Adi put it: "if active jobs, keep gengar ON notch, else NO." Active means not done and not skipped. Before this, he could vanish after a sleep or a screen change and stay gone; the closed notch is now rebuilt after sleep, wake and screen changes, and checked every 30 seconds.
+- **10 November.** The rule, exactly as Adi put it: "if active jobs, keep [him] ON notch, else NO." Active means not done and not skipped. Before this, he could vanish after a sleep or a screen change and stay gone; the closed notch is now rebuilt after sleep, wake and screen changes, and checked every 30 seconds.
 - **6 December.** The head moved from a black wing beside the notch, which floated over the menu bar and covered the icons under it (Adi keeps about 20 up there), to a real menu bar item with its own slot.
 - **14 December.** "him make be there always, regardless of a job being active, and in the case a job isn't active, clicking him opens that add a job tab." The head is always in the menu bar. With an active job he moves in short bursts, about 4 seconds about once a minute, because changing a menu bar picture constantly cost about 20% CPU in macOS's MenuBarAgent. With none he sits still.
 
-**The art on Adi's Mac.** His own character folder holds Gengar in a mafia fedora: Gengar's animated sprite from Pokémon Black and White, from Pokémon Showdown's sprite collection, with the fedora put on every frame by `scripts/hat.py`. Dragonite was the one before, kept in `~/.consigliere/characters-retired/`. Art that belongs to someone else stays in that folder and never goes into the repo; the repo ships only the original orange dragon drawn by `scripts/make_sprites.py`.
+- **14 December.** Any picture can be him: **Upload a picture…** in Settings cuts out the background on the Mac (Vision), trims it and makes it bob and wobble, so nobody has to draw sprite frames.
+
+**The art on Adi's Mac.** His own character folder holds his own character art, with a mafia fedora put on every frame by `scripts/hat.py`. Art that belongs to someone else stays in that folder and never goes into the repo; the repo ships only the original orange dragon drawn by `scripts/make_sprites.py`.
 
 ## Music
 

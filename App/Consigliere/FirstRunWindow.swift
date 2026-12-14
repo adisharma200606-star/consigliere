@@ -66,7 +66,7 @@ final class FirstRunWindow {
 
     /// The second page: teach him one name of your own, so the very first thing typed in the box is yours.
     ///
-    /// Why (Adi, 15 Dec 2026): a stranger's list is small on purpose, and "so what on earth opens?" is the first
+    /// Why (Adi, 14 Dec 2026): a stranger's list is small on purpose, and "so what on earth opens?" is the first
     /// question. This page answers it (what already works) and walks them through adding one link, with a live
     /// line showing exactly what to type afterwards. Skipping is fine: everything here is in Settings too.
     private func showFirstThing(brain: Brain, theme: NotchTheme) {

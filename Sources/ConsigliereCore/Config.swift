@@ -233,27 +233,35 @@ public struct Theme: Codable, Equatable {
 
 /// Settings for "Ask". The key itself is never stored here: it lives in the Mac's Keychain.
 public struct AskConfig: Codable, Equatable, Sendable {
-    /// Which model answers, on Ollama's cloud (ollama.com). Since 24 November 2026; Claude before that.
-    /// The names are the ones `curl https://ollama.com/api/tags` lists, without the ":cloud" ending the
-    /// Ollama app uses. Gemma 4 (31b) is the one Ollama's own examples use.
+    /// Who answers: "ollama" (Ollama's cloud, since 24 November 2026) or "anthropic" (since 15 December 2026).
+    /// Kept as text so a config with a name this version does not know still loads; `askProvider` reads it.
+    public var provider: String
+    /// Which model answers. For Ollama, a name `curl https://ollama.com/api/tags` lists, without the ":cloud"
+    /// ending the Ollama app uses (Gemma 4 31b is the one Ollama's own examples use). For Anthropic, a model id
+    /// such as "claude-opus-5-5". Empty, or a model from the other company, means the provider's default
+    /// (`resolvedModel`), so switching provider in Settings just works.
     public var model: String
-    /// The longest reply allowed, in tokens. Three sentences fit comfortably.
+    /// The longest reply allowed, in tokens. Three sentences fit comfortably. (Anthropic gets a higher floor:
+    /// see `AskProvider.prepare`.)
     public var maxTokens: Int
     /// A spending ceiling per calendar month, in US dollars. When it is reached he says so and stops asking.
-    /// Only counts anything while the two prices below are above zero.
+    /// 0 means no ceiling.
     public var monthlyBudgetUSD: Double
     /// What the chosen model costs, in US dollars per million tokens. Only used to keep count against the
-    /// budget. Zero for Ollama, whose plans are paid by the month, not by the token.
+    /// budget. Zero means: Anthropic's list price for the model if it is known (`AskProvider.listPrice`),
+    /// nothing for Ollama, whose plans are paid by the month, not by the token.
     public var inputUSDPerMillionTokens: Double
     public var outputUSDPerMillionTokens: Double
     /// How hard a thinking model thinks first ("low", "medium", "high"). Empty leaves it out, which suits
-    /// Gemma; a name a model does not know falls back to its own default.
+    /// Gemma and leaves Claude at its own default; a name a model does not know falls back to its default.
     public var effort: String
 
     public static let ollamaModel = "gemma4:31b"
 
-    public init(model: String = AskConfig.ollamaModel, maxTokens: Int = 1024, monthlyBudgetUSD: Double = 2,
-                inputUSDPerMillionTokens: Double = 0, outputUSDPerMillionTokens: Double = 0, effort: String = "") {
+    public init(provider: String = AskProvider.ollama.rawValue, model: String = AskConfig.ollamaModel, maxTokens: Int = 1024,
+                monthlyBudgetUSD: Double = 2, inputUSDPerMillionTokens: Double = 0, outputUSDPerMillionTokens: Double = 0,
+                effort: String = "") {
+        self.provider = provider
         self.model = model
         self.maxTokens = maxTokens
         self.monthlyBudgetUSD = monthlyBudgetUSD
@@ -263,17 +271,39 @@ public struct AskConfig: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case model, maxTokens, monthlyBudgetUSD, inputUSDPerMillionTokens, outputUSDPerMillionTokens, effort
+        case provider, model, maxTokens, monthlyBudgetUSD, inputUSDPerMillionTokens, outputUSDPerMillionTokens, effort
+    }
+
+    /// The provider, with anything unknown read as Ollama.
+    public var askProvider: AskProvider { AskProvider(rawValue: provider.lowercased()) ?? .ollama }
+
+    /// The model actually sent: the one in the config if it belongs to the chosen provider, else its default.
+    public var resolvedModel: String {
+        let name = model.trimmingCharacters(in: .whitespaces)
+        return !name.isEmpty && askProvider.owns(model: name) ? name : askProvider.defaultModel
+    }
+
+    /// Whether this month's spending has reached the ceiling. A ceiling of 0 (or less) is no ceiling.
+    public func isOverBudget(spent: Double) -> Bool {
+        return monthlyBudgetUSD > 0 && spent >= monthlyBudgetUSD
     }
 
     /// What one reply cost, from the token counts the API reports.
     public func cost(inputTokens: Int, outputTokens: Int) -> Double {
-        return Double(inputTokens) / 1_000_000 * inputUSDPerMillionTokens + Double(outputTokens) / 1_000_000 * outputUSDPerMillionTokens
+        var input = inputUSDPerMillionTokens
+        var output = outputUSDPerMillionTokens
+        if input == 0 && output == 0, askProvider == .anthropic, let list = AskProvider.listPrice(for: resolvedModel) {
+            input = list.input
+            output = list.output
+        }
+        return Double(inputTokens) / 1_000_000 * input + Double(outputTokens) / 1_000_000 * output
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = AskConfig()
+        let savedProvider = try c.decodeIfPresent(String.self, forKey: .provider)
+        provider = savedProvider ?? d.provider
         model = try c.decodeIfPresent(String.self, forKey: .model) ?? d.model
         maxTokens = try c.decodeIfPresent(Int.self, forKey: .maxTokens) ?? d.maxTokens
         monthlyBudgetUSD = try c.decodeIfPresent(Double.self, forKey: .monthlyBudgetUSD) ?? d.monthlyBudgetUSD
@@ -281,10 +311,11 @@ public struct AskConfig: Codable, Equatable, Sendable {
         outputUSDPerMillionTokens = try c.decodeIfPresent(Double.self, forKey: .outputUSDPerMillionTokens) ?? d.outputUSDPerMillionTokens
         effort = try c.decodeIfPresent(String.self, forKey: .effort) ?? d.effort
 
-        // Asking moved from Claude to Ollama on 24 November 2026 (Adi: free, and something new to learn). A Claude
-        // model would only be refused by Ollama, so a config that still names one moves to the Ollama defaults,
-        // prices and effort included. The budget and the reply length are his and stay.
-        if model.hasPrefix("claude") {
+        // Asking moved from Claude to Ollama on 24 November 2026 (Adi: free, and something new to learn). A config
+        // from before then (no provider written, a Claude model named) moves to the Ollama defaults, prices and
+        // effort included. The budget and the reply length are his and stay. A config that chose Anthropic
+        // since 15 December 2026 says so in `provider` and is left alone.
+        if savedProvider == nil && model.hasPrefix("claude") {
             model = d.model
             inputUSDPerMillionTokens = d.inputUSDPerMillionTokens
             outputUSDPerMillionTokens = d.outputUSDPerMillionTokens

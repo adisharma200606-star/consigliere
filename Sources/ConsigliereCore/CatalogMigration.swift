@@ -10,8 +10,8 @@ public enum CatalogMigration {
 
     /// Built-in tools whose code was deleted (13 December 2026: the tuner, for the launch). An old config
     /// that still has one, as a built-in tool pointing at that tool, loses it, so no name opens nothing.
-    /// His own entry that happens to share the name stays. "flip" is deliberately not here: it left the
-    /// defaults, so new installs never get it, but configs that already have it keep it and it still works.
+    /// His own entry that happens to share the name stays. "flip" is deliberately not here: it is a
+    /// built-in again (with "flip 90" and "flip 270") since 14 December 2026.
     public static let retiredTools: Set<String> = ["tuner"]
 
     public struct Result: Equatable {

@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The whole history: the build number is the number of commits.
           fetch-depth: 0
@@ -83,7 +83,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           cat > "$RUNNER_TEMP/notes.md" <<'EOF'
-          **Installing:** download the `.dmg`, open it, drag Consigliere to Applications. The first time, right-click the app and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Consigliere.app`). macOS warns because the app is not notarised: that needs a paid Apple developer account, which this project does not have. `SHA256SUMS.txt` lets you check the download.
+          **Installing:** download the `.dmg`, open it, drag Consigliere to Applications. The first time, macOS refuses to open it: try once, then System Settings → Privacy & Security → **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/Consigliere.app`). macOS warns because the app is not notarised: that needs a paid Apple developer account, which this project does not have. `SHA256SUMS.txt` lets you check the download.
 
           EOF
           # A tag with a dash (v1.3.0-beta) is a pre-release, so the "latest" link (and the appcast) stay on the last proper one.
@@ -97,7 +97,7 @@ jobs:
 
       - name: Keep the build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-build-log
           path: ${{ env.OUT }}/build.log

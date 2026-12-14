@@ -69,9 +69,10 @@ Press the **open** hotkey, or tap **Command** twice. The notch grows into a box.
 | `yt` | YouTube | `yt` is a nickname (an *alias*) for YouTube |
 | `you` | YouTube | the start of a name is enough |
 | `y` | YouTube | even one letter, if nothing you use more starts with it |
-| `music` · `ytm` | YouTube Music | a later word of the name works too, and so does a nickname |
+| `ytm` · `ym` | YouTube Music | a nickname, or the first letters of each word |
+| `song` | Next song | a later word of the name works too |
 | `ytb`, `gthb` | YouTube, GitHub | skipped or missing letters are forgiven |
-| `gmial`, `goggle` | Gmail, Google | small typos are forgiven |
+| `gnail`, `goggle` | Gmail, Google | small typos are forgiven (he shows a `?` and waits for Enter) |
 
 Up to four matches show under what you type. The top one is what Enter opens. Tap or click another row to open that one instead.
 
@@ -102,7 +103,7 @@ Web pages open in **your Mac's default browser**: `yt cats`, `gmail`, a saved li
 You can pick a browser instead in **Settings → General → Open web pages in**:
 
 - **Search**, an open-source browser by the same author (`"browser": "com.officecommun.search"`). Consigliere asks for it by its bundle identifier and hands it the address, so pages go there whatever your default browser is. Search cannot be told a profile, so a page opens in whichever Search window is in front.
-- **Brave** (`"browser": "com.brave.Browser"`). Then each site entry's Brave profile counts, `personal` or `work`, and Brave is launched with that profile directly.
+- **Brave** (`"browser": "com.brave.Browser"`). Then each site entry's Brave profile counts, `personal` or `work`, and Brave is launched with that profile directly. Tell Consigliere the folder name of each profile, or sites open in the wrong one: in Brave, in your personal profile, open `brave://version` and look at **Profile Path**; the last part is the folder name (`Default`, `Profile 1`, …). Do the same in your work profile. Put the two names in **Settings → Advanced → Mac → Brave personal profile folder** and **Brave work profile folder** (shown only while Brave is chosen).
 
 If the browser you picked is not installed, pages open in your default browser.
 
@@ -121,7 +122,7 @@ If it is a single word he does not know, he shows `?`, says something like "Neve
 - Speech is recognised by Apple's recogniser, on the Mac itself when your language supports it. When it does not, macOS sends the sound to Apple to be recognised. See [`PRIVACY.md`](../PRIVACY.md).
 - It listens for your Mac's own language and region (System Settings → General → Language & Region). To expect another accent, set **Settings → Advanced → Language for talking** (`speechLocale`): `en-IN` for English as spoken in India, `en-US`, `en-GB`.
 - You do not say "Consigliere". Just say the thing: "YouTube", "open Spotify", "timer ten minutes".
-- Mishearings are handled: "you to", "get hub", "what's app", "linked in" all land correctly.
+- Mishearings are handled: "you to" and "get hub" land on YouTube and GitHub.
 - **If he is not sure, he does not guess.** He shows his best guess with a `?` and waits for Enter. Opening the wrong thing is worse than opening nothing.
 
 Expect to type more than you talk. Typing `yt` is faster than speaking, and it works in class.
@@ -132,7 +133,7 @@ Expect to type more than you talk. Typing `yt` is faster than speaking, and it w
 
 **Status:** tested (the sound file, the form, every kind of answer) · the real service answers as the code expects (checked without a key) · not yet confirmed with a key
 
-Apple's recogniser is weakest with Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech service is called Vachana) is built for that. Turn it on in **Settings → General → Talking → Hear me with Gnani**, and paste a key from app.gnani.ai/voice. New accounts get ₹5,000 of free credit; after that it is ₹20 per hour of sound, and a command is a couple of seconds.
+Apple's recogniser is weakest with Indian English, Hindi, and the two mixed. [Gnani](https://gnani.ai) (their speech service is called Vachana) is built for that. Turn it on in **Settings → General → Talking → Hear me with Gnani**, and paste a key from app.gnani.ai/voice. Gnani is a paid service; what it costs, and any credit new accounts get, is on [their limits and billing page](https://docs.gnani.ai/resources/limits-and-billing). A command is a couple of seconds of sound.
 
 How it works: Apple still listens while you hold the key, so your words appear in the box as you speak. When you let go, the sound (at most 30 seconds, kept only in memory) goes to Gnani once, with the names of your things as hints. If Gnani answers within 3 seconds (`gnani.timeoutSeconds`), its words are used; if it has no key, fails or is slow, Apple's are. So turning it on can never make talking worse, only, at worst, a little slower.
 
@@ -336,7 +337,7 @@ While the screen is upside down the notch is at the bottom, so Consigliere appea
 
 ## 10. Ask
 
-**Status:** tested (recognising a question, what gets sent, splitting the answer) · not yet confirmed with a real Ollama key · needs an Ollama API key
+**Status:** tested (recognising a question, what gets sent, splitting the answer) · not yet confirmed with a real key, from either provider · needs your own Ollama or Anthropic API key (both paid)
 
 The box works like a browser's address bar. Type a name and it opens the thing. Type a question and it gets asked. There is nothing to switch and no command to learn.
 
@@ -358,17 +359,25 @@ Before you press Enter, the row under the box says **Ask: …**, so you always k
 
 **What it knows and does not know.** It answers from what the model already knows. It is very good at "how do I", "what is", "what does this error mean". It **cannot look things up**, so it does not know today's score, this week's news or current prices, and it is told to say so rather than guess. It can also simply be wrong, and a three-sentence answer has no sources. For anything that matters, check.
 
-**Who answers, and what it costs.** The answers come from **Ollama's cloud** (ollama.com). Nothing runs on your Mac; the Ollama app is not used, so it takes no memory. Ollama's cloud has a free tier with usage limits, and paid plans by the month; when the free use runs out, the notch shows Ollama's own message ("Ollama said no: …"). Settings, under `ask` in the config (or **Settings → Ask**):
+**Who answers, and what it costs.** Ask is bring-your-own-key: you pick a **provider** and paste your own API key, and questions go straight from your Mac to that company. Nothing is hosted by this project, and nobody else pays for your questions. Both providers are paid services; see their pricing pages:
 
-- `model` — which model answers, default `gemma4:31b`. Any name from `curl https://ollama.com/api/tags` works (for example `gpt-oss:120b`, `kimi-k3`, `deepseek-v4.1-flash`), written **without** the `:cloud` ending the Ollama app uses. A config that still names a Claude model moves to the default by itself.
-- `effort` — for models that think before answering (`gpt-oss`): `low`, `medium` or `high`. Empty by default, which leaves it out.
-- `maxTokens` — the longest reply allowed, thinking included.
-- `inputUSDPerMillionTokens`, `outputUSDPerMillionTokens` — 0, because Ollama is not paid per token. Only set them to keep a count.
-- `monthlyBudgetUSD` — a ceiling per month, shared with smart jobs (section 20). With the prices at 0 it never fills.
+- **Ollama** ([pricing](https://ollama.com/pricing)), Ollama's cloud. Nothing runs on your Mac; the Ollama app is not used, so it takes no memory. Default model `gemma4:31b`.
+- **Anthropic** ([pricing](https://www.anthropic.com/pricing)), the company that makes Claude. Default model `claude-opus-5-5`.
 
-The API key is stored in the Mac's Keychain, never in the config file. Questions are sent to Ollama and nowhere else, and only when you press Enter on an **Ask** row. The one other thing ever sent to Ollama is a new job for smart jobs (section 20), which you can turn off.
+If the provider refuses (a wrong key, no credit left), the notch shows its own message ("Ollama said no: …").
 
-**Connecting your key.** Sign in at ollama.com, then *Settings → Keys* (ollama.com/settings/keys) → *Add API key*. Click the gear (or type `settings`), open **Ask**, paste it into **API key**, and close the window. It goes into the Keychain. Ask `capital of italy` to check it works.
+Settings, in **Settings → Ask** or under `ask` in the config:
+
+- **Provider** (`provider`) — `ollama` (the default) or `anthropic`. Each has its own key; switching does not forget the other one.
+- **Model** (`model`) — which model answers. Empty, or a model that belongs to the other provider, means the provider's default. For Ollama, any name from `curl https://ollama.com/api/tags` (for example `gpt-oss:120b`), written **without** the `:cloud` ending the Ollama app uses. For Anthropic, a model id such as `claude-sonnet-5-5` or `claude-haiku-5-5`.
+- **Effort** (`effort`) — for models that think before answering: `low`, `medium` or `high`. Empty by default, which leaves it out.
+- `maxTokens` — the longest reply allowed, thinking included. (Anthropic's current models think before answering, so they are always given at least 16,000; a short answer still only costs what it uses.)
+- **Prices** (`inputUSDPerMillionTokens`, `outputUSDPerMillionTokens`) — only used to keep a count against the budget. At 0, Anthropic's list price for the model is used if Consigliere knows it; Ollama's plans are paid by the month, so nothing is counted for it.
+- **Monthly budget** (`monthlyBudgetUSD`) — a ceiling per month in US dollars, shared with smart jobs (section 20). When this month's count reaches it, he says so and stops asking. **A budget of 0 means no limit.** The count is kept on your Mac (`ask-spending.json`); it is an estimate from the token counts the provider reports, not your bill.
+
+The API key is stored in the Mac's Keychain, never in the config file. Questions are sent to the provider you chose and nowhere else, and only when you press Enter on an **Ask** row. The one other thing ever sent there is a new job for smart jobs (section 20), which is off unless you switch it on.
+
+**Connecting your key.** Make a key: for Ollama, sign in at ollama.com, then *Settings → Keys* (ollama.com/settings/keys) → *Add API key*; for Anthropic, at console.anthropic.com/settings/keys. Click the gear (or type `settings`), open **Ask**, choose the **Provider**, paste the key into **API key**, and close the window. It goes into the Keychain. Ask `capital of italy` to check it works.
 
 **In the phone prototype** the same feature runs through your Claude account instead of an API key, so the first question asks your permission.
 
@@ -524,9 +533,9 @@ In the config file they are written as modifiers joined by `+`, ending in a norm
 
 Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the highlight, **Escape** closes, and so does a click anywhere else.
 
-**The menu: Music, Settings, Mute him, Cancel the timer (when Consigliere's own timer is running), Quit.** Right-click his head in the menu bar, click the **gear icon in the menu bar**, or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while something shows beside it, because the notch's own window catches the click first; the menu bar has no such problem. Hide the gear icon in **Settings → Advanced → Icon in the menu bar**, or `menuBarIcon: false` in the config; his head stays.
+**The menu: Music, Settings…, Mute him, Cancel the timer (when Consigliere's own timer is running), Check for Updates… (once updates are set up for releases; see below), Quit Consigliere.** Right-click his head in the menu bar, click the **gear icon in the menu bar**, or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while something shows beside it, because the notch's own window catches the click first; the menu bar has no such problem. Hide the gear icon in **Settings → Advanced → Icon in the menu bar**, or `menuBarIcon: false` in the config; his head stays.
 
-**The tutorial.** Three slides that cover everything: they show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
+**The tutorial.** Three slides that cover the basics (opening things, keeping and getting back, the little tools); jobs, music and the character are only in this guide. They show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
 
 **The setup page (new installs only).** On a Mac that has never run Consigliere, one page comes before the slides: which browser web pages open in (the Mac's default, or Search or Brave if they are installed), the language for talking (empty means the Mac's own), and the tap shortcuts, with an **Allow…** button for Accessibility. **Next** saves the choices into `config.json`, exactly as Settings would. A second page, **Teach him a name**, says what already opens (YouTube, Gmail, Google, GitHub, Spotify, Downloads, and every app by its name) and helps you add one page of your own: a name and an address, with a live line showing exactly what to type afterwards (`⌘ ⌘ news ⏎ → https://bbc.com/news`). **Skip** is fine. Then the slides follow. It shows only when `~/.consigliere/config.json` did not exist when the app started, so a Mac that already uses Consigliere never sees it. Everything on it is also in Settings. (Status: builds; not yet seen on a fresh Mac.)
 
@@ -554,7 +563,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
     "look":   { "palette": "nocturne", "accent": "#A9BBD6", "glowColors": ["#7890C8", "#16233C", "#0B1222"], "glowStrength": 0.35, "grain": 0.06, "textSize": 19, "caretBlinkMs": 600 },
     "voice":  { "voiceName": "", "rate": 0.95, "pitch": 0.9, "frequency": 0.6 }
   },
-  "ask":   { "model": "gemma4:31b", "effort": "", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
+  "ask":   { "provider": "ollama", "model": "gemma4:31b", "effort": "", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
   "feedback": { "sounds": true, "volume": 0.5, "haptics": true },
   "includeInstalledApps": true,
   "jobs": { "dayStart": "09:00", "bedtime": "00:30", "cooldownMinutes": 45, "laterMinutes": 30, "maxLevel": 3, "roamMinutes": 3, "openListAt": "", "bindings": {}, "groups": [], "smart": false },
@@ -571,7 +580,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `configVersion` | which set of defaults the file was written against. Leave it alone: Consigliere uses it to keep an older config's settings when a default changes (`docs/CONFIG_MIGRATION.md`). |
 | `browser` | the bundle identifier of the browser web pages open in. Empty (the default) means your Mac's default browser. `com.officecommun.search` is Search, `com.brave.Browser` is Brave. |
 | `brave.binaryPath` | only used while `browser` is Brave. Where Brave lives. Only change it if you installed Brave somewhere unusual. |
-| `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles (`DAY_ONE.md` shows how to find them) |
+| `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles (section 2 shows how to find them) |
 | `speak` | master switch for the voice |
 | `speechLocale` | the accent the Mac should expect when you talk to it. Empty (the default) means your Mac's own language and region. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. |
 | `gnani.*` | hearing you with Gnani: on or off, the model (`prisma-v3.0` or `prisma-v2.5`), the language, and how many seconds to wait (section 3). The key is in the Keychain, not here. |
@@ -612,11 +621,13 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `~/.consigliere/line-state.json` | which lines he used recently, so he does not repeat |
 | `~/.consigliere/captures.json` | the last 50 notes and reminders made from the notch, for the glance |
 | `~/.consigliere/jobs.json` | today's jobs: what is done, skipped, still owed, and when he last came out |
-| `~/.consigliere/character/` | your own pictures for the character, if you have any (section 21) |
+| `~/.consigliere/character/` | your own drawn frames for the character, if you have any (section 21) |
+| `~/.consigliere/characters/` | the characters made from pictures you uploaded, one folder each (section 21) |
 | `~/.consigliere/images/` | images you dropped on the notch |
 | `~/.consigliere/commands/` | your own commands, and nothing else may run (`docs/COMMANDS.md`) |
 | `~/.consigliere/command-preferences.json` | the settings your commands ask for (passwords go to the Keychain) |
-
+| `~/.consigliere/catalog-migrations.json` | which built-in commands have already been offered to your config |
+| `~/.consigliere/ask-spending.json` | this month's count for the Ask budget (section 10) |
 | `~/.consigliere/spotify-library.json` | your Spotify library, for the player (section 23) |
 | `~/.consigliere/lyrics/` | the words of songs already looked up (section 23) |
 | `~/.consigliere/*.log` | step-by-step logs for when something goes wrong: `notch.log`, `music.log`, `flip.log`, `keys.log`, `gnani.log` |
@@ -625,7 +636,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 
 All plain text. You can open, read and back up any of them. If the stash file is ever damaged (a half-finished sync, say), the app moves it aside under a new name and starts a fresh one. **It never deletes it.**
 
-Keys (Ollama, Gnani, Spotify) are kept in the Mac's Keychain, never in these files.
+Keys (Ollama, Anthropic, Gnani, Spotify, and passwords your commands ask for) are kept in the Mac's Keychain, never in these files.
 
 ---
 
@@ -634,7 +645,7 @@ Keys (Ollama, Gnani, Spotify) are kept in the Mac's Keychain, never in these fil
 | Problem | Likely cause | Fix |
 |---|---|---|
 | A site opens in the wrong browser | `browser` in the config names another browser, or none (your Mac's default) | Settings → General → Open web pages in |
-| A site opens in the wrong Brave profile (Brave only) | the profile folder names in the config are wrong | find the real names (`DAY_ONE.md`) and set `brave.personalProfileDir` / `workProfileDir` |
+| A site opens in the wrong Brave profile (Brave only) | the profile folder names in the config are wrong | find the real names (section 2) and set them in Settings → Advanced → Mac |
 | Hold-to-talk does nothing | microphone or speech permission was refused | System Settings → Privacy & Security → Microphone, and Speech Recognition |
 | Music in Bluetooth headphones turns muffled while Consigliere listens | it is using the headphone microphone (it should pick the MacBook's) | see `BLIND_SPOTS.md` B17a; meanwhile set System Settings → Sound → Input to the MacBook's microphone |
 | The tap shortcuts do nothing | Accessibility is not allowed | Settings → General → Shortcuts → Allow…, then `cat ~/.consigliere/keys.log` |
@@ -651,10 +662,10 @@ Keys (Ollama, Gnani, Spotify) are kept in the Mac's Keychain, never in these fil
 | | |
 |---|---|
 | **Confirmed in daily use** | opening sites, apps and folders by name; the notch and the Nocturne look; the settings window and your own entries; the timer; flipping the screen, including with an HDMI screen; music by name on Spotify; jobs; the character, his head in the menu bar, and `pet`; the install script |
-| **Built and tested, not yet confirmed on a Mac** | hold-to-talk, with or without Gnani; Ask; notes, reminders and the diary; the stash; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music; opening pages in Search; smart jobs against the real Ollama service; lyrics |
+| **Built and tested, not yet confirmed on a Mac** | hold-to-talk, with or without Gnani; Ask, with Ollama or Anthropic; notes, reminders and the diary; the stash; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music; opening pages in Search; smart jobs against a real service; lyrics; the first-run setup; uploading a picture as the character; your own commands; `flip 90` and `flip 270`; keeping Spotify hidden when it starts by itself; updates through Sparkle |
 | **Not built** | calendar dates like "25 September" in reminders; live web search in Ask; a Mac App Store version (it uses a private framework and is not sandboxed) |
 
-The automated tests: 81 in JavaScript (`node --test reference-js/*.test.js`) and 94 in Swift (`swift test`), run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
+The automated tests: 92 in JavaScript (`node --test reference-js/*.test.js`) and 142 in Swift (`swift test`), 234 in all, run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
 
 ---
 
@@ -697,11 +708,11 @@ Shortcuts from the box, if you prefer them:
 - **⋯** (or right-click) → **Move to** changes a job's folder.
 - Jobs in no folder sit under **other** at the bottom.
 
-**Smart jobs (off until you switch them on).** When the plain rules cannot tell what opens a new job, or which folder it belongs in, he asks Ollama's cloud: `email the landlord` gets Gmail and *work*, `practice guitar` gets *general* and nothing to open. The job appears at once; the answer fills in about a second later, and only fills what is still empty. Anything you typed or picked yourself always wins. The model can only pick names that exist, so it can never invent an app. A reply wrapped in a sentence or a code fence is still read.
+**Smart jobs (off until you switch them on).** When the plain rules cannot tell what opens a new job, or which folder it belongs in, he asks the model you set up for Ask (section 10): `email the landlord` gets Gmail and *work*, `practice guitar` gets *general* and nothing to open. The job appears at once; the answer fills in about a second later, and only fills what is still empty. Anything you typed or picked yourself always wins. The model can only pick names that exist, so it can never invent an app. A reply wrapped in a sentence or a code fence is still read.
 
-- Switch it on in **Settings → Jobs → Ollama sorts new jobs**, or `jobs.smart: true`. It also needs the Ollama API key (Settings → Ask). Without both, nothing is sent and everything works as before.
+- Switch it on with **Settings → Jobs → Ask helps sort new jobs**, or `jobs.smart: true`. It also needs an Ask key (Settings → Ask). Without both, nothing is sent and everything works as before.
 - What is sent: the new job's title, the *names* of your apps and entries, and your folder names. Never addresses, notes or anything else. Jobs the plain rules already placed (`read` → Books) are never sent. Details in [`PRIVACY.md`](../PRIVACY.md).
-- It uses the same Ollama key and the same free allowance as Ask.
+- It uses the same provider, key and monthly budget as Ask, and is paid for the same way.
 - Switch it off the same way, or `jobs.smart: false`.
 
 **Owed.** A job you did not finish moves to tomorrow, owed one more day. Nothing is lost, and nothing counts a streak; it just says *owed 3 days*.
@@ -884,24 +895,17 @@ The first time, macOS asks whether Consigliere may control Spotify (or Music). S
 
 ## Updating to a new version
 
-When new code is ready, one command does everything: gets it, builds it, signs it, replaces the app in Applications and starts it.
+**If you built it from source**, one command does everything: gets the newest code, makes the Xcode project, builds it, signs it, replaces the app in Applications and starts it.
 
 ```
 ~/Code/consigliere/scripts/install.sh
 ```
 
-The first time takes a few minutes; after that about a minute. If you added your Apple ID in Xcode (Settings → Accounts), the app is signed the same way every time and macOS keeps its permissions between updates. Without it, macOS may ask for the microphone and the other permissions again after an update.
+The first time takes a few minutes; after that about a minute. If you added your Apple ID in Xcode (Settings → Accounts), the app is signed the same way every time and macOS keeps its permissions between updates. Without it, macOS may ask for the microphone and the other permissions again after an update. A copy built this way does not check for updates by itself; the script is how it updates.
 
-**The new name, once (December 2026).** Until 14 December 2026 macOS knew the app as `com.adi.brochacho`; now it is `io.github.adisharma200606-star.consigliere` (why that one: `IdentityMigration.swift`). The first time the renamed app starts, it copies your saved keys (Ollama, Spotify, Gnani, any other) and its small settings (tutorial seen, last timer length, where his head sits, and so on) across from the old name, and leaves the old ones where they were. Your `~/.consigliere` folder and `config.json` are not affected at all. What cannot be copied, because macOS ties it to the app's name, has to be allowed again, once:
+**If you downloaded it** from the Releases page, it checks once a day for a newer version and offers it in a small window (Sparkle), and **Check for Updates…** in the menu asks straight away. This only works once the project's update signing key is set up (`docs/RELEASING.md`); until then the menu item does not appear.
 
-- **Keychain:** macOS may ask "Consigliere wants to use your confidential information stored in com.adi.brochacho", once for each saved key (on Adi's Mac, five). Click **Always Allow**. If you click Deny, it asks again at the next two starts; after that, paste the key again in Settings.
-- **Accessibility** (the tap shortcuts): System Settings → Privacy & Security → Accessibility. The old Consigliere entry may still be listed; remove it with **−** and switch on the new one, or Settings → General → Shortcuts → **Allow…**.
-- **Microphone** and **Speech Recognition** (hold-to-talk): asked the first time you talk.
-- **Automation** (saving the page in front, Notes and the diary, Spotify and Music): asked the first time each app is used.
-- **Reminders**: asked the first time you add one.
-- **System Audio Recording** (the bars that move with Spotify): asked the first time music plays with the bars on.
-- **The Focus filter**, if you had added one: add it again (section 21).
-- **His head in the menu bar**: if macOS shows him under "Allow in the menu bar" (System Settings → Menu Bar) as a new app, switch him on there.
+**Used Consigliere before 14 December 2026?** The app's internal name changed that day; it copies your keys and small settings across by itself, but macOS asks for some permissions once more. The list is under "The new identity" in [`DECISIONS.md`](DECISIONS.md#the-new-identity-14-december-2026).
 
 New built-in commands are added to your config automatically the next time Consigliere starts after an update. If you deliberately deleted one in Settings, it stays deleted; only genuinely new commands get added. Built-in commands that have been retired are taken out of your config the same way.
 

@@ -1,134 +1,123 @@
 # Day one: from a fresh Mac to Consigliere running
 
-Set aside an afternoon. Most of it is waiting for Xcode to download. The code already **compiles and passes its tests on GitHub's cloud Mac**, so the build should go through; what has never happened is *running* it, and that is where today's surprises will be.
+This takes about an hour, and most of it is waiting for Xcode to download. You type a few commands in Terminal; nothing else needs programming.
 
-**The easy way to do all of this:** install Claude Code, open it in this folder, and say:
+**You need:** a Mac with macOS 13 or later. A MacBook with a notch shows the full thing; on any other screen Consigliere appears as a small floating pill at the top of the screen.
 
-> Read CLAUDE.md, then take me through DAY_ONE.md one step at a time. Run the commands yourself, fix what breaks, and explain what you are doing as you go. I am new to this.
-
-Claude Code can run the builds, read the errors and fix the files itself. A normal Claude chat can only advise, and you would be copying errors back and forth by hand.
+**If you use Claude Code**, you can open it in the cloned folder (step 2) and say: *"Read CLAUDE.md, then take me through DAY_ONE.md one step at a time. Run the commands yourself and explain what you are doing."* It can read build errors and fix them; a normal chat can only advise.
 
 ---
 
-## 1. Install Xcode (about an hour, mostly downloading)
+## 1. Install Xcode and Homebrew (about an hour, mostly downloading)
 
-**Xcode**, from the App Store. It is large. Open it once when it finishes and accept what it asks. That is the only tool you need to run the app.
+1. **Xcode**, from the App Store. It is large. When it finishes, open it once and accept what it asks (it installs its command-line tools, which include `git`).
+2. **Homebrew**, a tool that installs other tools. Follow the one-line instructions at [brew.sh](https://brew.sh) in Terminal.
+3. **Optional, but it saves you trouble later:** in Xcode → Settings → Accounts, click **+** and add your Apple ID. It is free. *Why:* macOS remembers permissions (microphone, Accessibility, controlling your browser) per signed app. With an Apple ID added, the install script signs every build the same way, so macOS keeps those permissions across updates. Without it, macOS may ask again after each update.
 
-(Homebrew, `xcodegen` and `node` are only needed if you want to run the JavaScript tests or change `App/project.yml`. Skip them for now.)
+## 2. Get the code
 
-## 2. Get the code, inside Xcode
+In Terminal:
 
-No Terminal needed.
-
-1. Open Xcode. On the welcome screen choose **Clone Git Repository…** (or Source Control → Clone… from the menu).
-2. Paste `https://github.com/adisharma200606-star/consigliere.git` and press Clone.
-3. It will ask you to sign in to GitHub. Choose **Sign in with your GitHub account** (or Xcode → Settings → Accounts → + → GitHub). A personal access token works as the password if it asks for one.
-4. Pick a folder to keep it in, such as `~/Code`.
-
-Xcode may open the folder as a Swift package (the brain). That is fine, but it is not the app. Close it and instead open **`App/Consigliere.xcodeproj`** from the cloned folder (File → Open…). The project file is generated on GitHub's cloud Mac and kept up to date there.
-
-## 3. Check the brain (optional, needs Terminal)
-
-```
-cd ~/Code/consigliere
-swift test        # 41 tests. These pass on the cloud Mac.
+```bash
+git clone https://github.com/adisharma200606-star/consigliere.git ~/Code/consigliere
 ```
 
-If it fails on your Mac, tell Claude. One rule: **never edit anything in `fixtures/` by hand.** Those files are the answer sheet, written by the JavaScript tests. If Swift disagrees with them, Swift is wrong.
+That makes a folder `~/Code/consigliere` with everything in it.
 
-## 4. Build the app
+## 3. Install XcodeGen
 
-With `App/Consigliere.xcodeproj` open in Xcode:
-
-1. Click the blue **Consigliere** project at the top of the left sidebar, then the **Consigliere** target, then **Signing & Capabilities**.
-2. Under **Team**, choose your name ("Personal Team"). If it is not there, add your Apple ID under Xcode → Settings → Accounts. It is free.
-   *Why this matters:* macOS remembers permissions (microphone, controlling Brave) per signed app. Without a team, every rebuild looks like a new app and macOS asks again, every time.
-3. Press **⌘R** to build and run. It builds cleanly on the cloud Mac, so it should here too. If not, give the errors to Claude.
-
-When it runs, nothing appears. That is correct: there is no Dock icon and no window. It is waiting in the notch.
-
-## 5. First run
-
-1. Press **⌥Space** (option and space). The notch should grow into a box. Type `yt` and press Enter.
-2. macOS will ask for permissions over the first few minutes. Say yes to each:
-
-| It asks for | When | If you said no by mistake |
-|---|---|---|
-| Microphone | at launch | System Settings → Privacy & Security → Microphone |
-| Speech Recognition | at launch | … → Speech Recognition |
-| Controlling "Search" | the first time you press the save hotkey | … → Automation |
-| Controlling "Notes" | the first `note …` | … → Automation |
-| Reminders | the first `remind …` | … → Reminders |
-
-## 6. Tell it about your Brave profiles (only if web pages open in Brave)
-
-Web pages open in Search unless you choose Brave in Settings. Skip this step for Search. For Brave, sites will open in the wrong profile until you do this.
-
-1. In Brave, in your **personal** profile, open `brave://version`. Find **Profile Path**. The last part is the folder name: `Default`, `Profile 1`, `Profile 2`…
-2. Do the same in your **work** profile.
-3. Type `settings` in the notch → **Hotkeys and files** → fill in the two folder names → **Save**.
-
-## 7. Choose his voice
-
-System Settings → Accessibility → Spoken Content → System Voice → **Manage Voices…** → Italian. Download one or two (the larger "Enhanced" or "Premium" ones sound far better). Then `settings` → **Voice and sound** → pick it → **Say a line**.
-
-## 8. Bring your tuned look over
-
-In the phone prototype open **Settings to copy** and copy. Then `settings` → **Hotkeys and files** → **Show the config file in Finder**, open `config.json` in a text editor, and paste the `theme` and `feedback` blocks over the ones there. Quit and reopen Consigliere.
-
-## 9. The API key, for Ask
-
-Sign in at ollama.com and make a key at ollama.com/settings/keys (the free tier is enough to start). Then `settings` → **Ask** → paste it into **Ollama API key** → **Save**. It goes into the Mac's Keychain.
-
-## 10. Walk through everything
-
-Tick these off. When one fails, look it up in `BLIND_SPOTS.md` before anything else.
-
-- [ ] ⌥Space opens the box, and **typing works straight away** without clicking
-- [ ] `yt` + Enter opens YouTube in **Search**, in well under 1.5 seconds
-- [ ] the line shows, he speaks (some of the time), the notch closes by itself
-- [ ] `yt berserk amv` opens YouTube's search results
-- [ ] the arrow keys move the highlight; Escape closes; clicking elsewhere closes
-- [ ] `steam` opens Steam; `dl` opens Downloads
-- [ ] dragging a link from Brave **onto the notch** saves it (sound, line)
-- [ ] ⌃⌥S saves the page in front
-- [ ] clicking the closed notch opens something you saved; **another** gives a different one
-- [ ] right-clicking the notch shows Settings, Mute, Quit
-- [ ] holding ⌃⌥Space, saying "YouTube", letting go: it opens
-- [ ] `timer 10s`: the time shows beside the notch, and he tells you when it ends
-- [ ] `remind me to stretch in 2 minutes`: it appears in Reminders, and your iPhone buzzes
-- [ ] `note testing` appears in Notes
-- [ ] `what is a closure` gets a short answer; `how do i undo a git commit?` gives a command with Copy
-- [ ] make an entry with "Remember where I left off", go to another page on that site, press ⌃⌥M, and the entry now opens the new page
-
-### Version 2 (after `install.sh`)
-
-- [ ] `jobs read 30 min, duolingo by 10pm`: he says back "on the books: read · duolingo by 22:00"
-- [ ] `jobs`: the list shows both; `read` says "opens books"
-- [ ] `jobs stretch in 1 minute`: a minute later he flies out of the notch without a sound (give it up to 30 seconds more)
-- [ ] click him: the card opens beside him; **start it**: the starter opens first, then he speaks
-- [ ] ignore him for three minutes: he flies home, and the next visit is bolder
-- [ ] add the Consigliere Focus filter to a Focus mode with "Stay in the notch" on, turn that Focus on: he stays home and only his head shows beside the notch
-- [ ] `play beabadoobee` (with the Spotify keys in settings) plays; `pause` and `next` work
-- [ ] `diary testing` makes today's diary note in Notes
-- [ ] `yt` still opens YouTube in under 1.5 seconds
-
-If something here misbehaves, `BLIND_SPOTS.md` section E is where the guesses are.
-
-## 11. Make it start by itself
-
-In Xcode: Product → Show Build Folder in Finder → `Products/Debug/Consigliere.app`. Drag it to Applications. Then System Settings → General → Login Items → **+** → Consigliere.
-
-## Afterwards
-
-- Update the **Status** lines in `docs/GUIDE.md` for everything that now works. Rewrite anything that turned out different.
-- Every `git push` to `main` builds and tests on a cloud Mac (`.github/workflows/ci.yml`); the logs land on the `ci-logs` branch.
-- Parked ideas are at the end of `docs/GUIDE.md`.
-
-## Updating, from now on
-
+```bash
+brew install xcodegen
 ```
+
+XcodeGen turns `App/project.yml` into the Xcode project. The project itself is not kept in git: it is made fresh on every build, so Xcode's own edits to it can never get in the way of an update. (The install script installs XcodeGen by itself if it is missing, as long as Homebrew is there.)
+
+## 4. Build and install
+
+```bash
 ~/Code/consigliere/scripts/install.sh
 ```
 
-It gets the newest code, builds it, signs it, replaces the app in Applications and starts it. No Xcode window needed. See "Updating to a new version" at the end of `docs/GUIDE.md`.
+It does four things and says each one as it goes:
+
+1. gets the newest code from GitHub (`git pull`),
+2. makes the Xcode project with XcodeGen and builds a Release copy (the first build takes a few minutes),
+3. signs it (with your Apple Development identity if you did step 1.3, otherwise "ad hoc"),
+4. puts it in `/Applications` and starts it.
+
+If the build fails, it prints the error lines and keeps the full log in `App/build.log`. Those lines are what to paste into an issue or to Claude.
+
+When it is running you will not see a window or a Dock icon. That is correct: it lives in the notch, and its head sits in the menu bar.
+
+## 5. The first-run setup
+
+The very first time Consigliere starts on a Mac, a small dark window appears. (It only appears when `~/.consigliere/config.json` did not exist yet, so a Mac that has run Consigliere before never sees it.)
+
+**Page one, "Before we start."** Three rows:
+
+- **web pages:** where links open. **the mac's default** is your usual browser. **search** and **brave** are offered only if those browsers are installed. Brave can open each site in a profile of its own (see "Which browser web pages open in", `docs/GUIDE.md` section 2).
+- **talking:** the language he listens for when you hold the talk key. Leave it empty for your Mac's own language, or type one such as `en-in`, `en-gb` or `hi-in`.
+- **⌘ ⌘:** the keyboard shortcuts. Tap Command twice to open the box, tap Control twice to save the page in front, hold the right Option key to talk. ⌥Space also opens the box, always. The taps need the Accessibility permission; if it is not allowed yet, an **allow…** button opens the right page of System Settings. Switch Consigliere on there, and the taps start working at once, with no restart.
+
+Press **next**. The choices are saved in `config.json`, exactly as Settings would save them.
+
+**Page two, "Teach him a name."** It lists what already opens (YouTube, Gmail, Google, GitHub, Spotify, Downloads, and every app on your Mac by its name) and offers to add one web page of your own: a **name** (say `news`) and what it **opens** (say `bbc.com/news`). The line underneath shows exactly what to type afterwards. Press **add it**, or **skip**.
+
+Then three short slides explain the basics. You can see them again any time by typing `help`.
+
+Everything on these pages is also in Settings, so nothing here is final.
+
+## 6. Permissions
+
+macOS asks for each permission the first time it is needed. Say yes to the ones for the features you want. If you said no by mistake, everything is in **System Settings → Privacy & Security**.
+
+| It asks for | When | Needed for | Where to change it |
+|---|---|---|---|
+| Accessibility | the **allow…** button in setup or in Settings → General | the tap shortcuts (⌘ ⌘, ⌃ ⌃, hold right ⌥) | … → Accessibility |
+| Microphone, Speech Recognition | when Consigliere starts | hold-to-talk | … → Microphone, … → Speech Recognition |
+| Controlling your browser | the first time you save the page in front | saving a page, "mark my place" | … → Automation |
+| Controlling Notes | the first `note …` or `diary …` | notes, the diary | … → Automation |
+| Reminders | the first `remind me …` | reminders | … → Reminders |
+| Controlling Spotify | a few seconds after Consigliere starts, if Spotify is installed | music | … → Automation |
+| System Audio Recording | the first time music plays with the bars beside the notch | the bars moving with the beat (optional) | … → Screen & System Audio Recording |
+
+## 7. A short smoke test
+
+Open the box with ⌘ ⌘ (or ⌥Space) each time. Tick these off:
+
+- [ ] `yt` + Enter opens YouTube in your browser, well under 1.5 seconds after Enter. A short line shows under the notch, sometimes spoken, and the notch closes by itself.
+- [ ] `gmail` opens Gmail. `dl` opens your Downloads folder.
+- [ ] `yt lofi` opens YouTube's search results for "lofi".
+- [ ] `timer 1`: the time counts down beside the notch, and after a minute he tells you it is done. (It is his own countdown. To have timers run in the Mac's Clock app instead, make the two shortcuts in `docs/GUIDE.md` section 7.)
+- [ ] `note testing` makes a note in Apple Notes.
+- [ ] `jobs read 30 min, call mom by 10pm`: he says back what he understood. Then `jobs` on its own shows the list; tick one off.
+- [ ] `flip`: the screen turns upside down. `flip` again puts it back. (`flip 90` and `flip 270` lay it on its side.)
+- [ ] Drag a link onto the notch: a sound and a line say it is saved. Click the notch: something you saved comes back.
+- [ ] Right-click his head in the menu bar: the menu shows Music, Settings…, Mute him and Quit.
+
+If something misbehaves, look in `docs/GUIDE.md` section 18 ("When something goes wrong") first, then `BLIND_SPOTS.md`, which lists every guess the code makes about macOS and what to try if it is wrong.
+
+## 8. Optional extras
+
+None of these is needed for the rest to work.
+
+- **A better Italian voice.** System Settings → Accessibility → Spoken Content → System Voice → **Manage Voices…** → Italian. The larger "Enhanced" or "Premium" ones sound far better. Then type `settings` → **Voice and sound** and pick it.
+- **Ask** (short answers to questions typed in the box) needs your own API key from **Ollama** or **Anthropic**. Both are paid services: see [Ollama's pricing](https://ollama.com/pricing) and [Anthropic's pricing](https://www.anthropic.com/pricing). Nothing is hosted or paid for by this project; questions go straight from your Mac to the company you pick. Type `settings` → **Ask**, choose the **Provider**, and paste the key. It is kept in the Mac's Keychain. Details: `docs/GUIDE.md` section 10.
+- **Spotify in the notch** needs a Spotify developer app of your own (free to make) and a login: `docs/GUIDE.md` section 23.
+- **Start at login.** System Settings → General → Login Items → **+** → Consigliere (in Applications).
+
+## Updating, from now on
+
+Run the same script again:
+
+```bash
+~/Code/consigliere/scripts/install.sh
+```
+
+It gets the newest code, makes the Xcode project, builds, signs, replaces the app in Applications and starts it. See "Updating to a new version" at the end of `docs/GUIDE.md`.
+
+## For people changing the code
+
+- `swift test` at the repo root runs the Swift tests, and `node --test reference-js/*.test.js` the JavaScript ones (needs Node.js: `brew install node`). How they fit together is in `CONTRIBUTING.md`. **Never edit anything in `fixtures/` by hand:** those files are written by the JavaScript tests.
+- To work in Xcode: `cd ~/Code/consigliere/App && xcodegen generate && open Consigliere.xcodeproj`, then build and run the **Consigliere** scheme.
+- Every push to `main` builds and tests on GitHub's cloud Mac (`.github/workflows/ci.yml`).

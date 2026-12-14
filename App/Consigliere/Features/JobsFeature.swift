@@ -146,7 +146,7 @@ final class JobsFeature {
         }
         let ids = jobDay.add(drafts, now: nowWall)
         save()
-        sortWithOllama(ids)
+        sortWithAsk(ids)
         stage.sounds.play(.captured)
         // Say back what was understood, so a misread never goes unnoticed: "read · duolingo by 22:00".
         let said = drafts.map { draft in draft.title + (draft.dueWall.map { " by \(Jobs.clockText($0))" } ?? "") }
@@ -208,7 +208,7 @@ final class JobsFeature {
         }
         let ids = jobDay.add(drafts, now: nowWall)
         save()
-        sortWithOllama(ids)
+        sortWithAsk(ids)
         stage.sounds.play(.captured)
         model.jobDraft = ""
         refreshRows()
@@ -217,15 +217,15 @@ final class JobsFeature {
 
     // MARK: - Smart jobs
 
-    /// Asks Ollama's cloud what opens each new job and which folder it goes in, for the ones the plain rules could
+    /// Asks Ollama or Anthropic (whichever Ask uses) what opens each new job and which folder it goes in, for the ones the plain rules could
     /// not place. The job is already on the list (rule 1: nothing waits for the internet); the answer fills
     /// in a second or so later, and only fills what is still empty. Silent either way: he never speaks first,
     /// and a failure (no key, no internet, budget used up) just leaves the job as it was.
-    private func sortWithOllama(_ ids: [String]) {
+    private func sortWithAsk(_ ids: [String]) {
         guard config.jobs.smart else { return }
         let groups = config.jobs.groups
         let asking = Smart.needingHelp(jobDay, ids: ids, groups: groups).filter { !sortingJobIDs.contains($0.id) }
-        guard !asking.isEmpty, let key = AskClient.Keychain.read(), !key.isEmpty else { return }
+        guard !asking.isEmpty, AskClient.hasKey(for: config.ask) else { return }
         asking.forEach { sortingJobIDs.insert($0.id) }
         let catalog = stage.searchable
         let askConfig = config.ask

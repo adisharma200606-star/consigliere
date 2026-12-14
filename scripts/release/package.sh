@@ -9,7 +9,7 @@
 # Everything it makes goes in $OUT (default: a folder in /tmp), never in the repo: dist/ holds the files to publish.
 #
 # Signing is "ad hoc" (a signature with no name behind it), because there is no paid Apple developer account.
-# That is why people must right-click > Open the first time: see docs/RELEASING.md.
+# That is why people need Open Anyway (System Settings → Privacy & Security) the first time: see docs/RELEASING.md.
 set -euo pipefail
 
 VERSION="${1:?Give the version, for example: scripts/release/package.sh 1.2.0}"

@@ -1,7 +1,7 @@
 import AppKit
 import ConsigliereCore
 
-/// Ask: anything that reads like a question goes to Ollama's cloud, and the short answer shows in the notch.
+/// Ask: anything that reads like a question goes to Ollama or Anthropic (the person's own key), and the short answer shows in the notch.
 /// The only feature that needs the internet to work at all.
 @MainActor
 final class AskFeature {
