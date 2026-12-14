@@ -170,6 +170,8 @@ final class Brain {
         stage.sounds.apply(config.feedback)
         ears.setLocale(config.resolvedSpeechLocale())
         character.apply()
+        // The list's opening time or the fly-out setting may have changed: work out the next look at the jobs again.
+        jobs.scheduleCheck()
         ClockTimer.refreshIfStale()
         menuBarIcon.show(config.menuBarIcon) { [weak self] in self?.contextMenu() }
 

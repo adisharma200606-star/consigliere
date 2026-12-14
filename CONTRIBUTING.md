@@ -41,6 +41,12 @@ The rules:
 - **To change behaviour,** change `reference-js/` first and update its hand-written expectations. Then run `node --test reference-js/*.test.js`, which rewrites the fixtures. Then bring the Swift into line until `swift test` passes. Commit the fixtures with the change.
 - CI fails if the committed fixtures differ from what the JavaScript writes, so a forgotten fixture shows up there.
 
+Which language a new piece of logic starts in:
+
+- **JavaScript first** for anything that decides **what opens** or **what is planned**. `reference-js/` is already the specification for the matcher, stash, lines, timer reading, reminder and note parsing, jobs, smart sorting, config and catalog migration, music words, lyrics, script commands and tap detection; keep it that way.
+- **Swift only** for platform glue that decides neither: Gnani's file format and web API (`GnaniTests`), the tool registry (`ToolsTests`), when to look at the jobs again (`JobsScheduleTests`, which checks it against the JavaScript-defined `shouldOpenList`). Test it in Swift directly; there is no fixture.
+- Code that only talks to macOS (windows, timers, AppleScript) stays in `App/` and is checked by hand on a Mac.
+
 Some files are generated. Edit the source, then run the generator:
 
 | Generated | Edit this | Then run |
@@ -57,6 +63,8 @@ Some files are generated. Edit the source, then run the generator:
 - **Views do no work.** They read `NotchModel` and call the closures on it. `Brain.swift` is the only class that knows about all the others.
 - **Secrets go in the Keychain** (`AskClient.Keychain`), never in a file or a log.
 - **Anything that sends data off the Mac** must be listed in `PRIVACY.md`, with what is sent, when, and how to switch it off.
+- **No polling when an event will do.** A timer that wakes the app all day costs battery for nothing. Prefer a notification (wake, screen change, an app hiding) or one timer set for the next moment that matters. Every timer that still repeats is listed, with its reason, in "Timers and events" in `docs/ARCHITECTURE.md`; add yours there.
+- **The notch library is vendored, not forked** (`App/Vendor/DynamicNotchKit`). Read `App/Vendor/DynamicNotchKit/PATCHES.md` before changing it, and add every change you make to that list.
 - `docs/GUIDE.md` is the user manual. If your change alters what the user sees, update the guide in the same change. Dated decisions and history go in `docs/DECISIONS.md`, not in the guide.
 
 ## Proposing a change

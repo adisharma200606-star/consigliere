@@ -1,14 +1,17 @@
 import AppKit
 import ConsigliereCore
 
-/// Jobs, part two: the check every 30 seconds (the once-a-day list, and whether he flies out about a job),
-/// his card and right-click menu while he is out, "quiet", bedtime, and the diary.
+/// Jobs, part two: the check (the once-a-day list, and whether he flies out about a job), his card and
+/// right-click menu while he is out, "quiet", bedtime, and the diary.
 extension JobsFeature {
 
-    // MARK: - Every 30 seconds
+    // MARK: - The check
 
-    /// Is there a job he should come out about?
+    /// Is there a job he should come out about, or is it time for the list to open by itself?
+    /// Runs when `scheduleCheck` says something may have changed (JobsFeature.swift), at most 5 minutes apart.
     func check() {
+        // Whatever happens below, set the timer for the next look.
+        defer { scheduleCheck() }
         roll()
         let now = nowWall
         let held = FocusQuiet.isOn || !config.character.roam || (jobDay.quietUntil.map { now < $0 } ?? false)
@@ -20,10 +23,11 @@ extension JobsFeature {
         // is while he is out playing (`pet`), because then he is already on the screen.
         // Since 6 Dec 2026 the head is a menu bar item, not a wing beside the notch: the wing floated over the
         // menu bar and covered other apps' icons. A menu bar item takes its own place among them.
+        // (The head is also refreshed whenever the jobs are saved and whenever he leaves or comes home; this is
+        // only a safety net.)
         refreshHead()
-        // Every 30 seconds, check that the timer beside the notch is really there. macOS can take the little window
-        // away (sleep, a screen plugged in or out) while the notch library still believes it is showing.
-        stage.controller.ensureClosedShowing()
+        // Checking that the timer beside the notch is really there used to happen here too. It now has its own
+        // 30-second watch in NotchController, which runs only while something is beside the notch.
 
         guard !character.isOut, !character.isCardOpen, !stage.controller.isOpen else { return }
         // Seconds since the last key press or mouse movement. Only how long, never what: no screen is read.

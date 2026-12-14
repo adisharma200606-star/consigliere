@@ -43,6 +43,9 @@ final class SpotifyLibrary: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
+        // A minute either way does not matter here, and letting macOS pick the moment lets it fold this wake-up
+        // into one it was doing anyway.
+        timer?.tolerance = 60
     }
 
     func refreshIfStale() {

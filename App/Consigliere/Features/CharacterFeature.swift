@@ -33,6 +33,8 @@ final class CharacterFeature {
     /// (false only while he is out playing).
     private var wroteHeadLog = false
     private var headShown = false
+    /// The active jobs the head was last told about, so it can be put back the moment he gets home.
+    private var lastActiveJobs: [String] = []
 
     init(stage: Stage) {
         self.stage = stage
@@ -42,6 +44,11 @@ final class CharacterFeature {
         roamer.onPetted = { [weak self] in self?.say("petted", always: false) }
         roamer.onThrown = { [weak self] in self?.say("thrown", always: true) }
         roamer.onFetched = { [weak self] in self?.say("fetched", always: true) }
+        // The head hides the moment he leaves the notch and comes back the moment he is home.
+        roamer.onOutChanged = { [weak self] in
+            guard let self = self else { return }
+            self.refreshHead(activeJobs: self.lastActiveJobs)
+        }
         jobCard.onButton = { [weak self] index in self?.onCardButton(index) }
         jobCard.onDismiss = { [weak self] in self?.onCardDismissed() }
     }
@@ -140,6 +147,7 @@ final class CharacterFeature {
     /// changed, so it is cheap to call whenever the jobs are saved. `activeJobs` are the titles of the jobs
     /// not ticked off and not skipped.
     func refreshHead(activeJobs: [String]) {
+        lastActiveJobs = activeJobs
         let showHead = !roamer.isOut
         let waiting = !activeJobs.isEmpty
         guard model.jobWaiting != waiting || headShown != showHead || !wroteHeadLog else { return }

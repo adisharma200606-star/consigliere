@@ -45,6 +45,7 @@ Three ideas explain most of the design:
 | `CatalogMigration.swift` | Keeps an existing `config.json` in step with new built-in commands added in later updates — see the note below. |
 | `Capture.swift` | Reading "call mom tomorrow at 5" into a title and a time. |
 | `Jobs.swift` | The day's jobs: reading "read 30 min, duolingo by 10pm", which of his things starts each job, carrying unfinished jobs to the next day, and `Jobs.nextNudge`, which decides when the character comes out, about what, and how boldly. Port of `reference-js/jobs.js`. Also folders: `work: …` when typing, `Jobs.sections` for the list, `fillIn` for suggestions that may only fill what is empty. |
+| `JobsSchedule.swift` | "When should the app look at the jobs again?" `Jobs.nextCheck`: the next 04:00, the list's opening time, every 30 seconds while the list is due or he may fly out, and never more than 5 minutes. Swift only, tested in `JobsScheduleTests` against `shouldOpenList`: it times the asking and decides nothing. |
 | `Gnani.swift` | Talking through Gnani: the 16 kHz WAV, the form fields and key terms, reading every shape of answer, and `choose` (Gnani's words if it heard any, else Apple's). Swift only, tested in `GnaniTests`; it is a file format and a web API, not brain behaviour, so it has no JavaScript twin. |
 | `Smart.swift` | Smart jobs without the internet: which new jobs need the model's help, the words sent (the JSON shape asked for in words, since Ollama's cloud takes no schema), the request body, and checking the reply (read loosely, out of a fence or a sentence) so only real names come through. Port of `reference-js/smart.js`. The call itself is `AskClient.sortJobs`. |
 | `Ask.swift` | What is sent with a question, when the clipboard is included, and splitting the reply into text and a command. |
@@ -68,7 +69,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Stage.swift` | What every feature shares: `NotchModel`, `NotchController`, `SoundPlayer`, `Mouth`, the current settings, usage counts, and the lines (`showLine`, `speak`, `refuse` for the "nope" sound with a reason). Closing the notch (`close`, `closeAfter`), with `onClose` hooks so each feature can drop what was pending, and the "which one?" chooser (`choose`). |
 | `Features/TimerFeature.swift` | The one timer: the Clock app's when its shortcut exists, else its own countdown beside the notch; the face for picking a length, pause, more time. Tells the jobs when a job's timer ends (`onJobTimeUp`). |
 | `Features/CaptureFeature.swift` | The stash (click, drop, save the page), living bookmarks, notes, reminders and the glance that lists them. |
-| `Features/JobsFeature.swift`, `JobsFeature+Nudges.swift` | Today's jobs: the checklist, `jobs …`, `done …`, starting a job (starter first, then its timer), folders, smart jobs. The second file: the check every 30 seconds (the once-a-day list, whether he flies out), his card and menu while out, `quiet`, bedtime, and the diary note. |
+| `Features/JobsFeature.swift`, `JobsFeature+Nudges.swift` | Today's jobs: the checklist, `jobs …`, `done …`, starting a job (starter first, then its timer), folders, smart jobs. `scheduleCheck` sets one timer for the next moment that matters (`Jobs.nextCheck`), redone after a wake, a clock change or a settings change. The second file: the check itself (the once-a-day list, whether he flies out), his card and menu while out, `quiet`, bedtime, and the diary note. |
 | `Features/CharacterFeature.swift` | The dragon: owns `Roamer`, `JobCard` and `MenuBarHead`. `pet`, `go home`, what he says when petted or thrown, his head in the menu bar and `notch.log`. Never decides anything about jobs; `JobsFeature` tells it what to do and hears back through closures. |
 | `Features/MusicFeature.swift` | `play …`, pause, next, volume, opening the player (or its wheel look), and the cover and bars beside the closed notch. |
 | `Features/AskFeature.swift` | Asking Ollama, and the copy button under an answer. |
@@ -80,7 +81,7 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 | `Menus.swift` | `MenuAction` (a menu item that runs a closure), the menu bar gear, and the menu it rebuilds each time it opens. |
 | `DebugHooks.swift` | Debug builds only (`#if DEBUG`): `-openMusic`, `-musicSnapshot`, `-settingsSnapshot` launch arguments that save pictures of the notch or the settings to check a build. The Release copy in /Applications never has them. |
 | `NotchModel.swift` | Everything the notch shows, as published properties, plus the closures the views call. |
-| `NotchController.swift` | Wraps DynamicNotchKit. Adds what a launcher needs: the keyboard from the first moment, Escape, arrow keys, click-away. |
+| `NotchController.swift` | Wraps DynamicNotchKit. Adds what a launcher needs: the keyboard from the first moment, Escape, arrow keys, click-away. Also keeps the timer or music beside the closed notch on screen: rebuilt after sleep, wake and screen changes, and `ensureClosedShowing` on every Space change and every 30 seconds while one of them shows. |
 | `NotchSensor.swift` | An invisible window over the physical notch that is always there, because DynamicNotchKit removes its own window when closed. Click = pull, right-click = menu, drop = save. |
 | `Views/` | One file per screen: `InputScreen`, `LineScreen` (also `PullScreen`, `ChooserScreen`), `AnswerScreen`, `TimerScreen`, `GlanceScreen`, and `NotchRootView`, which switches between them and holds the small timer shown beside the closed notch. |
 | `Theme.swift` | The Nocturne look: config values turned into the accent, ink colours, Helvetica and mono fonts, the spring, the grain texture; registers the bundled fonts at launch. |
@@ -158,10 +159,42 @@ Every other feature follows the same pattern: a trigger, a decision from the bra
 
 ## What happens when a job is due
 
-1. Every 30 seconds `JobsFeature.check` asks `Jobs.nextNudge` (pure, tested) whether he should come out. It knows only the clock, `jobs.json`, the settings, whether a Focus filter or `quiet` is holding him in, and how many seconds since the last key press or mouse move.
+1. `JobsFeature.check` runs when `Jobs.nextCheck` says something may have changed (every 30 seconds while he may fly out, which is off by default) and asks `Jobs.nextNudge` (pure, tested) whether he should come out. It knows only the clock, `jobs.json`, the settings, whether a Focus filter or `quiet` is holding him in, and how many seconds since the last key press or mouse move.
 2. If so, `CharacterFeature.flyOut` sends him out of the notch (`Roamer`) at the right boldness. No sound, no voice.
 3. A click opens `JobCard`. **start it** runs the job's starter through `Opener` first (rule 1), starts the timer for the job's length (`TimerFeature.begin`), then says a line. He flies home.
 4. If nobody clicks him, `Roamer` gives up after `jobs.roamMinutes`, and `JobDay.ignored` makes the next visit one level bolder.
+
+## Timers and events
+
+A timer that repeats wakes the Mac's processor each time, even when there is nothing to do. Until December 2026 several ran all day. Now the app waits for macOS to announce a change wherever it can, and the timers that remain run only while what they serve is there. Each one, and why it stays:
+
+| Timer | When it runs | Why it is still a timer |
+|---|---|---|
+| `JobsFeature.checkTimer` | One at a time, set for the next moment that matters (`Jobs.nextCheck`): 04:00, `jobs.openListAt`, then every 30 s only until the list has opened; otherwise every 5 min | The list opens only once he has touched the Mac in the last two minutes, and macOS does not announce that. The 5 minutes are a safety net for clock changes macOS does not announce either (summer time). A wake, a clock change, a time zone change and a settings change each work it out again at once. With `character.roam` on it is every 30 s all day, as before, because flying out depends on idle time all day. |
+| `NotchController.closedWatch` | Every 30 s, only while a timer or music is beside the closed notch | `ensureClosedShowing`. Sleep, wake, screen and Space changes are watched as events, but the notch library has lost its window in ways nothing announced. This net is what fixed his head vanishing in November; it has nothing to look for while nothing is beside the notch. |
+| `TimerFeature.ticker` | Every 0.5 s, only while his own countdown runs (stops on pause, stop and the end) | The time beside the notch changes every second, and the end must be noticed. |
+| `MenuBarHead` | Once a minute plus a 4-second burst, only while a job is active | His animation, by design (Adi, 14 December 2026). Nothing runs while no job is active. |
+| `Roamer.ticker` | 30 times a second, only while he is out of the notch | He is moving. Stops the moment he is home. |
+| `PlayingBars`, the music and wheel screens (`TimelineView`) | Only while they are on screen | Moving pictures. SwiftUI stops them when the view goes. |
+| `SpotifyLibrary.timer` | Every 15 min (a minute either way) | Spotify does not announce library changes. Does nothing unless logged in. |
+| `KeyGestures.permissionWatch` | Every 2 s, only until Accessibility is allowed | macOS does not announce the permission being granted, and the listeners must be set up again the moment it is. |
+| The Accessibility light in Settings and on the first-run page | Every 2 s, only while that window is open and the answer is still no | Same reason. Until December 2026 it ran for as long as the window had ever been opened, closed or not, yes or no. |
+
+Replaced by events in December 2026:
+
+- **The 30-second jobs check** (all day, every day) became the single timer above. It also ran `ensureClosedShowing` all day; that moved to `closedWatch`.
+- **Keeping Spotify hidden** (`SpotifyLocal.keepHidden`) asked Spotify every 0.25 s for 20 s after starting it. Now macOS reports each change to its hidden, active and finished-launching state (key-value observing), for the same 20 s.
+- **His head after `pet`** came back at the next jobs check, up to 30 s after he was home. Now `Roamer.onOutChanged` hides it the moment he leaves and puts it back the moment he lands.
+
+Wake-ups per minute with the Mac on and nobody at it (notch closed, no timer, no music, the list already opened today), counted from the code:
+
+| | Before | After |
+|---|---|---|
+| Jobs check | 2 | 0.2 |
+| Settings window opened once since launch, then closed | up to 30 | 0 |
+| Spotify library | 0.07 | 0.07 |
+| **Total** | **about 2 (up to 32 once Settings had been opened)** | **about 0.3** |
+| His head, while a job is active (unchanged, by design) | about 8 | about 8 |
 
 ## Threads
 

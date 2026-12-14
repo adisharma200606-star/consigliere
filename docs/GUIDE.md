@@ -730,7 +730,7 @@ A small pixel character lives in the notch. He sits beside his lines when the no
 - **Right-click him** for the menu (section 15).
 - **⌘-drag** him to wherever you want him in the menu bar; he remembers the spot. In the menu bar he faces the other way from the notch.
 
-He changes the moment a job is added, ticked or skipped, and is checked again every 30 seconds. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided.
+He changes the moment a job is added, ticked or skipped, and hides or comes back the moment he leaves the notch or gets home after `pet`. The jobs are looked at again at least every 5 minutes as well, just in case. If he is ever missing while a job is due, `cat ~/.consigliere/notch.log` shows which build is running and what it decided.
 
 **He does not come out about jobs.** A waiting job shows his moving head in the menu bar, and that is all. Only if you switch on **Settings → Jobs → He may fly out of the notch** (`character.roam`) does he also fly out silently when a job is due; a click then opens a card with **start it · later · skip today**, and while he is out the head is not shown. With that switch on:
 

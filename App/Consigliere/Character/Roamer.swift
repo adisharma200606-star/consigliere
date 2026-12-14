@@ -27,6 +27,9 @@ final class Roamer {
     var onFetched: () -> Void = {}
     /// He went home after being left alone while playing. Silent.
     var onPlayOver: () -> Void = {}
+    /// He just left the notch, or just got back into it. His head in the menu bar hides and comes back on this,
+    /// so he is never in two places (it used to wait for the jobs check, up to 30 seconds later).
+    var onOutChanged: () -> Void = {}
 
     private(set) var isOut = false
     /// Out because of "pet", not because of a job.
@@ -111,11 +114,13 @@ final class Roamer {
             center = Roamer.home
             scale = 0.3
         }
+        let wasOut = isOut
         motion = .path
         isOut = true
         makePanel()
         panel?.orderFrontRegardless()
         startTicking()
+        if !wasOut { onOutChanged() }
     }
 
     /// Stays where he is (while his job card is open).
@@ -282,12 +287,14 @@ final class Roamer {
     }
 
     private func stop() {
+        let wasOut = isOut
         ticker?.invalidate()
         ticker = nil
         stopFetchMonitors()
         panel?.orderOut(nil)
         isOut = false
         isPlaying = false
+        if wasOut { onOutChanged() }
     }
 
     // MARK: moving

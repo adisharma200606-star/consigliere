@@ -7,6 +7,10 @@ What changed, newest first, in the style of [Keep a Changelog](https://keepachan
 ### Added
 - `LICENSE` (GPL-3.0), `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, this changelog, and `docs/DECISIONS.md`. The guide is now a plain user manual, and its history moved to `DECISIONS.md`.
 
+### Changed
+- Fewer wake-ups at rest (about 0.3 a minute instead of 2, or 32 once Settings had been opened). The jobs are looked at when something can change instead of every 30 seconds; the check that the timer beside the notch is on screen runs only while something is there; the Accessibility light stops once allowed or when its window closes; keeping Spotify hidden listens for it showing itself instead of asking four times a second. Every remaining timer is listed in "Timers and events" in `docs/ARCHITECTURE.md`.
+- His head in the menu bar hides the moment he leaves the notch for `pet` and comes back the moment he is home, instead of at the next 30-second check.
+
 ## 2026-12-14
 
 ### Added

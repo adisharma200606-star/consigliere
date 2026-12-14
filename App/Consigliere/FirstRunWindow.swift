@@ -18,6 +18,7 @@ import SwiftUI
 @MainActor
 final class FirstRunWindow {
     private var window: NSWindow?
+    private var closeWatch: NSObjectProtocol?
     private let tutorial = TutorialWindow()
 
     /// True only when this launch is the very first on this Mac. Call it before the Brain is made.
@@ -51,6 +52,15 @@ final class FirstRunWindow {
         window.isReleasedWhenClosed = false
         window.center()
         self.window = window
+        // Closed with the red button, let the window go, so nothing in it (the Accessibility light) keeps running.
+        if let old = closeWatch { NotificationCenter.default.removeObserver(old) }
+        let closing = ObjectIdentifier(window)
+        closeWatch = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
+            // Only this window: `show` may already have put a new one in its place.
+            Task { @MainActor in
+                if let self = self, let current = self.window, ObjectIdentifier(current) == closing { self.window = nil }
+            }
+        }
         // No Dock icon, so the app has to step forward by itself for the window to take the keyboard.
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
@@ -83,7 +93,6 @@ private struct FirstRunView: View {
     @State private var trusted = AXIsProcessTrusted()
     private let choices = FirstRunWindow.browserChoices()
     private let macLanguage = Config.languageTag(Locale.current.identifier)
-    private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     init(theme: NotchTheme, hotkeys: Hotkeys, browser: String, language: String, done: @escaping (String, String) -> Void) {
         self.theme = theme
@@ -168,8 +177,8 @@ private struct FirstRunView: View {
             }
         )
         .foregroundStyle(NotchTheme.text)
-        // The Accessibility switch is flipped in System Settings, so look again every two seconds.
-        .onReceive(timer) { _ in trusted = AXIsProcessTrusted() }
+        // The Accessibility switch is flipped in System Settings, so look again every two seconds until it is on.
+        .watchingAccessibility($trusted, restartOn: 0)
     }
 
     private var keysLabel: String {

@@ -68,17 +68,38 @@ final class SpotifyLocal: ObservableObject {
     /// 9 December 2026: "I never want to open it again, I just want it running in the background"). For 20 seconds
     /// after Consigliere starts it, every time it shows up, it is hidden again. After that it is left alone, so
     /// clicking it in the Dock still opens it normally.
-    private var hideWatch: Timer?
+    ///
+    /// How it notices: macOS announces every change to an app's "hidden", "active" and "finished launching"
+    /// state (key-value observing on NSRunningApplication, which Apple documents for exactly these). Until
+    /// December 2026 this asked Spotify every quarter second instead, 80 times in those 20 seconds; now it is
+    /// told the moment Spotify shows itself, which is also sooner.
+    private var hideWatch: [NSKeyValueObservation] = []
+    private var hideWatchEnd: Timer?
     private func keepHidden(_ app: NSRunningApplication) {
-        hideWatch?.invalidate()
-        let until = Date().addingTimeInterval(20)
+        stopHideWatch()
         app.hide()
-        hideWatch = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] timer in
+        let hideAgain: @Sendable (NSRunningApplication) -> Void = { app in
             Task { @MainActor in
-                if Date() > until || app.isTerminated { timer.invalidate(); self?.hideWatch = nil; return }
-                if !app.isHidden || app.isActive { app.hide() }
+                guard !app.isTerminated, !app.isHidden || app.isActive else { return }
+                app.hide()
             }
         }
+        hideWatch = [
+            app.observe(\.isHidden, options: [.new]) { app, _ in hideAgain(app) },
+            app.observe(\.isActive, options: [.new]) { app, _ in hideAgain(app) },
+            // Asked to hide before it had finished starting, it may not have listened: ask again once it is up.
+            app.observe(\.isFinishedLaunching, options: [.new]) { app, _ in hideAgain(app) }
+        ]
+        hideWatchEnd = Timer.scheduledTimer(withTimeInterval: 20, repeats: false) { [weak self] _ in
+            Task { @MainActor in self?.stopHideWatch() }
+        }
+    }
+
+    private func stopHideWatch() {
+        hideWatch.forEach { $0.invalidate() }
+        hideWatch = []
+        hideWatchEnd?.invalidate()
+        hideWatchEnd = nil
     }
 
     /// Makes sure Spotify is running before a script talks to it, waiting up to six seconds for it to start.

@@ -36,7 +36,13 @@ final class SettingsWindow {
             window.isReleasedWhenClosed = false
             window.center()
             self.window = window
+            // Closed, the window is kept (it reopens where it was), but nothing in it should keep working.
+            NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.state?.isShowing = false }
+            }
         }
+        state?.isShowing = true
+        state?.openings += 1
         // The app has no Dock icon, so it has to step forward by itself for the window to take the keyboard.
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
@@ -59,6 +65,10 @@ final class SettingsState: ObservableObject {
     @Published var gnaniKey: String = ""
     @Published var note: String = ""
     @Published var page: SettingsPage = .general
+    /// The window is open. Anything that keeps looking (the Accessibility light) stops while it is closed.
+    var isShowing = true
+    /// Goes up each time the window is opened, so what stopped while it was closed starts again.
+    @Published var openings = 0
 
     init(brain: Brain) {
         self.brain = brain
@@ -375,7 +385,6 @@ private struct IntRow: View {
 private struct GeneralPage: View {
     @ObservedObject var state: SettingsState
     @State private var trusted = AXIsProcessTrusted()
-    private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -421,7 +430,7 @@ private struct GeneralPage: View {
                 }
             }
         }
-        .onReceive(timer) { _ in trusted = AXIsProcessTrusted() }
+        .watchingAccessibility($trusted, restartOn: state.openings) { [weak state] in state?.isShowing ?? false }
     }
 
     private func shortcut(_ keys: String, _ what: String) -> some View {
@@ -826,5 +835,41 @@ private struct SpotifyLoginRow: View {
             Text("Once, on developer.spotify.com → your app → Settings → Redirect URIs, add \(SpotifyAuth.redirectURI)")
                 .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
         }
+    }
+}
+
+// MARK: - The Accessibility light
+
+/// Keeps a "may the tap shortcuts hear the keys?" light up to date, here and on the first-run page.
+///
+/// Why not a timer every two seconds, as until December 2026: that one ran for as long as the window existed,
+/// closed or not, and kept asking long after the answer was yes (and once allowed, it stays allowed). Now it asks
+/// every two seconds only while the answer is still no and `keepLooking` says the window is open, once more each
+/// time the window opens (`restartOn` changes), and whenever Consigliere comes to the front, in case
+/// Accessibility was switched off in System Settings meanwhile.
+private struct AccessibilityWatch<Token: Equatable>: ViewModifier {
+    @Binding var trusted: Bool
+    let restartOn: Token
+    let keepLooking: @MainActor () -> Bool
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: restartOn) {
+                trusted = AXIsProcessTrusted()
+                while !trusted, keepLooking(), !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    trusted = AXIsProcessTrusted()
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                trusted = AXIsProcessTrusted()
+            }
+    }
+}
+
+extension View {
+    func watchingAccessibility<Token: Equatable>(_ trusted: Binding<Bool>, restartOn token: Token,
+                                                 keepLooking: @escaping @MainActor () -> Bool = { true }) -> some View {
+        modifier(AccessibilityWatch(trusted: trusted, restartOn: token, keepLooking: keepLooking))
     }
 }

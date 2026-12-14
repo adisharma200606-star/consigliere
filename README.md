@@ -225,7 +225,7 @@ Every push to `main` and every pull request runs on a GitHub `macos-15` runner, 
 
 1. the 81 JavaScript tests,
 2. a check that the committed fixtures are exactly what the JavaScript produces,
-3. `swift test` (115 tests),
+3. `swift test` (124 tests),
 4. `xcodegen` + a full `xcodebuild` of the app,
 5. the real install script in build-only mode.
 

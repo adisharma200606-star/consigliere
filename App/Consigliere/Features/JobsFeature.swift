@@ -18,7 +18,12 @@ final class JobsFeature {
     var jobDay: JobDay
     /// What he is out of the notch about, while he is.
     var outNudge: Nudge?
-    private var ticker: Timer?
+    /// The next look at the jobs (`check`). One timer, set for the next moment something can change; see
+    /// `scheduleCheck`.
+    private var checkTimer: Timer?
+    /// False until `start`, so a config change during launch does not set the timer before the jobs are wired up.
+    private var started = false
+    private var observers: [NSObjectProtocol] = []
     /// A job that has nothing to open yet. Whatever he opens next from the box becomes its starter.
     private var pendingBindJobID: String?
     /// Jobs being asked about right now, so a quick second Enter does not ask (and pay) twice.
@@ -39,7 +44,7 @@ final class JobsFeature {
         return ReminderParser.wall(from: Date())
     }
 
-    /// Wires up the character and the timer, starts the 30-second check, and puts his head in the menu bar.
+    /// Wires up the character and the timer, sets the first look at the jobs, and puts his head in the menu bar.
     func start() {
         stage.onClose { [weak self] in self?.pendingBindJobID = nil }
         timer.onJobTimeUp = { [weak self] id in
@@ -53,17 +58,61 @@ final class JobsFeature {
         character.onCardDismissed = { [weak self] in self?.cardDismissed() }
         character.onSentHomeFromJob = { [weak self] in self?.outNudge = nil }
         character.workMenu = { [weak self] in self?.characterMenu() ?? NSMenu() }
-        ticker = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.check() }
-        }
-        // He is in the menu bar from launch, not only after the first 30-second check.
+        started = true
+        watchTheClock()
+        scheduleCheck()
+        // He is in the menu bar from launch, not only after the first check.
         refreshHead()
     }
 
     func save() {
         JobsStore.save(jobDay)
-        // The head starts or stops moving the moment the list changes, not at the next 30-second check.
+        // The head starts or stops moving the moment the list changes, not at the next check.
         refreshHead()
+        // A change to the day (a new day, the list opened, "quiet") can move the next moment worth looking.
+        scheduleCheck()
+    }
+
+    // MARK: - When to look
+
+    /// Sets the one timer for the next look at the jobs.
+    ///
+    /// Why not every 30 seconds, as until December 2026: on most days nothing can change except at a few known
+    /// moments (04:00, when the list is due, the first time he is at the Mac after that). Waking the app 2,880
+    /// times a day to find nothing new costs battery for no gain. `Jobs.nextCheck` (in ConsigliereCore, tested)
+    /// works out the next moment that matters; it still answers "30 seconds" whenever the answer depends on
+    /// whether he is at the Mac, so nothing happens later than it used to. It never waits more than 5 minutes.
+    ///
+    /// `settle`: wait at least this long (after a wake, so the screens settle first).
+    func scheduleCheck(settle: TimeInterval = 0) {
+        guard started else { return }
+        let now = nowWall
+        let next = Jobs.nextCheck(jobDay, now: now, settings: config.jobs.settings,
+                                  listOpens: !config.jobs.openListAt.isEmpty, fliesOut: config.character.roam)
+        // At least a second, so a moment that has only just passed can never set off a fast loop.
+        let seconds = max(Double(next - now) / 1000, settle, 1)
+        checkTimer?.invalidate()
+        checkTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            Task { @MainActor in self?.check() }
+        }
+    }
+
+    /// The things that move the clock without the timer knowing.
+    ///
+    /// A timer's countdown stops while the Mac sleeps, so after a night asleep it would go off hours late: on
+    /// waking, work the next moment out again (a few seconds in, once the screens have settled; the notch
+    /// rebuilds itself 1.5 seconds after a wake). Setting the clock or travelling to another time zone moves the
+    /// wall clock, which every job time is measured on.
+    private func watchTheClock() {
+        let workspace = NSWorkspace.shared.notificationCenter
+        observers.append(workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.scheduleCheck(settle: 3) }
+        })
+        for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.scheduleCheck() }
+            })
+        }
     }
 
     /// Past 04:00, a new job day starts and whatever was not finished comes along, owed one more day.

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import ConsigliereCore
 import DynamicNotchKit
 import SwiftUI
@@ -13,6 +14,9 @@ final class NotchController {
     private var keyMonitor: Any?
     private var scrollMonitor: Any?
     private var clickMonitor: Any?
+    /// Every 30 seconds, `ensureClosedShowing`, but only while something should be beside the closed notch.
+    private var closedWatch: Timer?
+    private var closedContent: AnyCancellable?
 
     private(set) var isOpen = false
     /// Called when the person dismisses the notch themselves (Escape, or a click somewhere else).
@@ -39,6 +43,7 @@ final class NotchController {
         apply(model.theme)
         installMonitors()
         watchScreens()
+        watchClosedContent()
     }
 
     /// Pushes the look into the notch: the spring from the config, and the glow.
@@ -156,6 +161,40 @@ final class NotchController {
         }
         workspace.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.rebuildSoon() }
+        }
+        // Moving to another Space (or a full-screen app) is one more moment the little window could go missing.
+        // Only a look, not a rebuild: when it is there, nothing happens.
+        workspace.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.ensureClosedShowing() }
+        }
+    }
+
+    /// Runs `ensureClosedShowing` every 30 seconds while a timer or music is beside the notch, and not at all
+    /// otherwise.
+    ///
+    /// Why: the events above catch the usual ways the little window goes missing, but not every one is
+    /// announced, so the 30-second look stays as a safety net (it is what fixed his head vanishing for good in
+    /// November). Until December 2026 it ran from the jobs check, all day. With nothing beside the notch it
+    /// had nothing to look for, so now it only runs while there is something to keep on screen.
+    private func watchClosedContent() {
+        closedContent = model.$timerText.map { $0 != nil }
+            .combineLatest(model.$musicBesideNotch)
+            .map { timer, music in timer || music }
+            .removeDuplicates()
+            .sink { [weak self] showing in
+                DispatchQueue.main.async { self?.watchClosed(showing) }
+            }
+    }
+
+    private func watchClosed(_ showing: Bool) {
+        guard showing else {
+            closedWatch?.invalidate()
+            closedWatch = nil
+            return
+        }
+        guard closedWatch == nil else { return }
+        closedWatch = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.ensureClosedShowing() }
         }
     }
 
