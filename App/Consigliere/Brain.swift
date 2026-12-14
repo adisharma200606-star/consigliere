@@ -14,6 +14,7 @@ import SwiftUI
 final class Brain {
     /// The notch, sounds, voice, lines and settings every feature shares.
     private let stage: Stage
+    private let timer: TimerFeature
     var config: Config { stage.config }
 
     // State that lives in files (see docs/GUIDE.md, "Where your files live").
@@ -46,17 +47,7 @@ final class Brain {
     private var decision: Decision?
     /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
     private var talkSerial = 0
-    private var countdown: CountdownTimer?
-    private var countdownTicker: Timer?
-    /// The whole length asked for (plus any time added), which the ring is measured against.
-    private var countdownTotalMs = 0
-    /// Time left when the timer was paused; nil while it runs.
-    private var pausedLeftMs: Int?
-    private static let clockFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }()
+
     private var pendingBookmarkURL: String?
     private var pendingBookmarkChoices: [CatalogEntry] = []
     private var askTask: Task<Void, Never>?
@@ -66,8 +57,7 @@ final class Brain {
     /// What he is out of the notch about, while he is.
     private var outNudge: Nudge?
     private var jobTicker: Timer?
-    /// The job the running timer belongs to, so its end can ask "done?".
-    private var countdownJobID: String?
+
     /// A job that has nothing to open yet. Whatever he opens next from the box becomes its starter.
     private var pendingBindJobID: String?
 
@@ -115,6 +105,7 @@ final class Brain {
         }
 
         stage = Stage(config: config)
+        timer = TimerFeature(stage: stage)
     }
 
     // MARK: - Starting and stopping
@@ -147,7 +138,7 @@ final class Brain {
             if self.model.screen == .jobs {
                 self.addDraftJobs()
             } else if self.model.screen == .timer {
-                self.startTimerFromSetup()
+                self.timer.startFromSetup()
             } else {
                 self.submit(choosing: nil)
             }
@@ -240,13 +231,18 @@ final class Brain {
         model.onAnother = { [weak self] in self?.pull(another: true) }
         model.onChoose = { [weak self] index in self?.stage.chosen(index) }
         model.onCopyCommand = { [weak self] in self?.copyCommand() }
-        model.onTimerTap = { [weak self] in self?.showTimer() }
+        model.onTimerTap = { [weak self] in self?.timer.show() }
         model.onMusicTap = { [weak self] in self?.openMusic() }
-        model.onStopTimer = { [weak self] in self?.stopTimer() }
-        model.onAddTime = { [weak self] seconds in self?.addTime(seconds) }
-        model.onTimerSet = { [weak self] seconds in self?.setTimerSetup(seconds) }
-        model.onTimerStart = { [weak self] in self?.startTimerFromSetup() }
-        model.onTimerPause = { [weak self] in self?.pauseOrResumeTimer() }
+        model.onStopTimer = { [weak self] in self?.timer.stop() }
+        model.onAddTime = { [weak self] seconds in self?.timer.addTime(seconds) }
+        model.onTimerSet = { [weak self] seconds in self?.timer.setSetup(seconds) }
+        model.onTimerStart = { [weak self] in self?.timer.startFromSetup() }
+        model.onTimerPause = { [weak self] in self?.timer.pauseOrResume() }
+        timer.onJobTimeUp = { [weak self] id in
+            guard let self = self, let job = self.jobDay.job(id), job.status == .started else { return false }
+            self.askIfDone(job)
+            return true
+        }
         model.onGlanceOpen = { [weak self] index in self?.openGlanceItem(index) }
         model.onGlanceTick = { [weak self] index in self?.tickGlanceItem(index) }
         model.onGlanceButton = { [weak self] index in self?.glanceButton(index) }
@@ -367,7 +363,7 @@ final class Brain {
         case .openTool(let tool, let argument, let entry):
             count(entry)
             switch tool {
-            case "timer": startTimer(argument, entry: entry)
+            case "timer": timer.command(argument, entry: entry)
             case "note": capture(note: argument, entry: entry)
             case "reminder": capture(reminder: argument, entry: entry)
             case "pull": pull(fromBox: true)
@@ -607,185 +603,6 @@ final class Brain {
         if decision?.confident == true {
             submit(choosing: nil)
         }
-    }
-
-    // MARK: - The timer
-
-    private func startTimer(_ argument: String?, entry: String) {
-        let words = (argument ?? "").trimmingCharacters(in: .whitespaces)
-
-        if words.isEmpty {
-            // Just "timer": the running one if there is one, otherwise the face where a length is picked.
-            if countdown != nil { showTimer() } else { showTimerSetup() }
-            return
-        }
-        if CountdownTimer.isStopWord(words) {
-            if countdown != nil {
-                stopTimer()
-            } else if ClockTimer.canStop {
-                // The timer is the Clock app's; Consigliere cannot see whether one is running, so it just asks.
-                ClockTimer.stop { _ in }
-                sounds.play(.close)
-                showLine(category: "timer_stopped", target: nil, hold: 1.8)
-            } else if ClockTimer.canStart {
-                // Timers go to the Clock app, but there is no stop shortcut (the Mac's Shortcuts may have no
-                // Cancel Timer action). Say where to stop it rather than wrongly saying none is running.
-                showLine(category: "open_tool", target: nil, text: "Stop it from the clock in the menu bar.", hold: 2.4)
-            } else {
-                showLine(category: "open_tool", target: nil, text: "No timer running.", hold: 2)
-            }
-            return
-        }
-        guard let seconds = DurationParser.parse(words) else {
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "I could not read “\(words)” as a time.", hold: 2.6)
-            return
-        }
-
-        startAnyTimer(seconds: seconds)
-        showLine(category: "open_tool", target: entry)
-    }
-
-    /// The Clock app's timer when its shortcut exists (it shows in the menu bar and rings by itself); otherwise,
-    /// or if the shortcut fails, Consigliere's own timer beside the notch. See ClockTimer.swift.
-    private func startAnyTimer(seconds: Int) {
-        guard ClockTimer.canStart else {
-            beginCountdown(seconds: seconds)
-            return
-        }
-        // One timer at a time: a fallback timer still running gives way to the Clock one.
-        cancelTimer()
-        ClockTimer.start(seconds: seconds) { [weak self] ok in
-            if !ok { self?.beginCountdown(seconds: seconds) }
-        }
-    }
-
-    /// Starts the one timer. `job` is the job it belongs to, if any: its end then asks whether the job is done.
-    private func beginCountdown(seconds: Int, job: String? = nil) {
-        cancelTimer()
-        countdown = CountdownTimer(seconds: seconds, nowMs: SystemClock.nowMs())
-        countdownJobID = job
-        countdownTotalMs = seconds * 1000
-        refreshTimer()
-        startTicker()
-    }
-
-    private func startTicker() {
-        countdownTicker?.invalidate()
-        countdownTicker = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.refreshTimer() }
-        }
-    }
-
-    // The face where a length is picked, like the Mac's own Clock: no typing "timer 20".
-
-    private func showTimerSetup() {
-        cancelAutoClose()
-        let last = UserDefaults.standard.integer(forKey: "consigliere.lastTimerSeconds")
-        model.timerSetupSeconds = last > 0 ? last : 600
-        model.screen = .timer
-        // It takes the keyboard so Enter starts it and the arrows change it.
-        controller.open(takeKeyboard: true)
-    }
-
-    private func setTimerSetup(_ seconds: Int) {
-        model.timerSetupSeconds = max(60, min(24 * 3600, seconds))
-    }
-
-    private func startTimerFromSetup() {
-        guard countdown == nil, model.screen == .timer else { return }
-        let seconds = model.timerSetupSeconds
-        UserDefaults.standard.set(seconds, forKey: "consigliere.lastTimerSeconds")
-        startAnyTimer(seconds: seconds)
-        showLine(category: "open_tool", target: "timer")
-    }
-
-    /// Pause keeps the time left and stops the clock; resume starts a fresh countdown of exactly that much.
-    private func pauseOrResumeTimer() {
-        guard let running = countdown else { return }
-        let now = SystemClock.nowMs()
-        if let left = pausedLeftMs {
-            countdown = CountdownTimer(seconds: (left + 999) / 1000, nowMs: now)
-            pausedLeftMs = nil
-            model.timerPaused = false
-            refreshTimer()
-            startTicker()
-        } else {
-            pausedLeftMs = running.status(nowMs: now).remainingMs
-            countdownTicker?.invalidate()
-            countdownTicker = nil
-            model.timerPaused = true
-            model.timerEnds = "paused"
-        }
-        closeAfter(8)
-    }
-
-    private func refreshTimer() {
-        guard let countdown = countdown else { return }
-        // While paused nothing moves; the screen keeps showing what was left.
-        guard pausedLeftMs == nil else { return }
-        let status = countdown.status(nowMs: SystemClock.nowMs())
-        model.timerText = status.text
-        // The ring is measured against the whole length asked for, so pausing or adding time never makes it jump back to full.
-        model.timerFraction = countdownTotalMs > 0 ? min(1, Double(status.remainingMs) / Double(countdownTotalMs)) : status.fraction
-        let ends = Date().addingTimeInterval(Double(status.remainingMs) / 1000)
-        model.timerEnds = "ends " + Brain.clockFormatter.string(from: ends)
-        if status.done {
-            let jobID = countdownJobID
-            cancelTimer()
-            sounds.play(.timerDone)
-            if let id = jobID, let job = jobDay.job(id), job.status == .started {
-                askIfDone(job)
-            } else {
-                showLine(category: "timer_done", target: nil, alwaysSpeak: true, hold: 3)
-            }
-        }
-    }
-
-    /// The timer's own screen, with Stop and more time.
-    private func showTimer() {
-        guard countdown != nil else { return }
-        cancelAutoClose()
-        refreshTimer()
-        model.screen = .timer
-        controller.open(takeKeyboard: false)
-        closeAfter(8)
-    }
-
-    private func stopTimer() {
-        guard countdown != nil else { return }
-        cancelTimer()
-        sounds.play(.close)
-        showLine(category: "timer_stopped", target: nil, hold: 1.8)
-    }
-
-    private func addTime(_ seconds: Int) {
-        guard let timer = countdown else { return }
-        countdownTotalMs += seconds * 1000
-        if let left = pausedLeftMs {
-            // Paused: the extra time goes onto what was left, and the clock stays stopped.
-            pausedLeftMs = left + seconds * 1000
-            model.timerText = CountdownTimer.format(remainingMs: left + seconds * 1000)
-            model.timerFraction = min(1, Double(left + seconds * 1000) / Double(max(1, countdownTotalMs)))
-        } else {
-            countdown = timer.adding(seconds: seconds, nowMs: SystemClock.nowMs())
-            refreshTimer()
-        }
-        closeAfter(8)
-        stage.speak("timer_extended")
-    }
-
-    private func cancelTimer() {
-        countdownTicker?.invalidate()
-        countdownTicker = nil
-        countdown = nil
-        countdownJobID = nil
-        countdownTotalMs = 0
-        pausedLeftMs = nil
-        model.timerPaused = false
-        model.timerEnds = ""
-        model.timerText = nil
-        model.timerFraction = 0
     }
 
     // MARK: - Notes and reminders
@@ -1185,7 +1002,7 @@ final class Brain {
             jobDay.reopen(id)
         } else {
             jobDay.finish(id, now: nowWall)
-            if countdownJobID == id { cancelTimer() }
+            timer.cancel(ifJob: id)
             model.boom = NotchModel.Boom(rowID: id, serial: (model.boom?.serial ?? 0) + 1)
             sounds.play(.jobDone)
             // He answers the tick, but the list stays where it is: no line screen in the way.
@@ -1197,7 +1014,7 @@ final class Brain {
 
     private func deleteJob(_ id: String) {
         cancelAutoClose()
-        if countdownJobID == id { cancelTimer() }
+        timer.cancel(ifJob: id)
         jobDay.remove(id)
         saveJobs()
         refreshJobRows()
@@ -1246,7 +1063,7 @@ final class Brain {
         }
         jobDay.start(id, now: nowWall)
         saveJobs()
-        if let minutes = job.minutes { beginCountdown(seconds: minutes * 60, job: id) }
+        if let minutes = job.minutes { timer.begin(seconds: minutes * 60, job: id) }
 
         if plan == nil {
             // Nothing opens this job yet. Open the box and ask: whatever he opens next becomes its starter,
@@ -1279,7 +1096,7 @@ final class Brain {
     private func finishJob(_ id: String) {
         jobDay.finish(id, now: nowWall)
         saveJobs()
-        if countdownJobID == id { cancelTimer() }
+        timer.cancel(ifJob: id)
         sounds.play(.jobDone)
         showLine(category: "job_done", target: nil, hold: 2.4)
     }
@@ -1293,7 +1110,7 @@ final class Brain {
     private func skipJob(_ id: String) {
         jobDay.skip(id)
         saveJobs()
-        if countdownJobID == id { cancelTimer() }
+        timer.cancel(ifJob: id)
         showLine(category: "job_skipped", target: nil, hold: 2.2)
     }
 
@@ -1808,8 +1625,9 @@ final class Brain {
             if self.mouth.isMuted { self.mouth.stop() }
             self.showLine(category: self.mouth.isMuted ? "muted_on" : "muted_off", target: nil, alwaysSpeak: !self.mouth.isMuted)
         })
-        if countdown != nil {
-            menu.addItem(MenuAction("Cancel the timer") { [weak self] in self?.cancelTimer() })
+        if timer.isRunning {
+            menu.addItem(MenuAction("Cancel the timer") { [weak self] in self?.timer.cancel() })
+
         }
         // Only in copies with a real update key (downloaded releases); see Updater.swift.
         if updater.isAvailable {
