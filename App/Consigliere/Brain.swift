@@ -12,12 +12,12 @@ import SwiftUI
 ///   2. He never speaks first. Everything below starts from something the person did.
 @MainActor
 final class Brain {
+    /// The notch, sounds, voice, lines and settings every feature shares.
+    private let stage: Stage
+    var config: Config { stage.config }
+
     // State that lives in files (see docs/GUIDE.md, "Where your files live").
-    private(set) var config: Config
-    private var usage: [String: Int]
     private var stash: Stash
-    private var lineState: LineState
-    private var lineBank: LineBank
     private var captureLog: CaptureLog
     /// Today's jobs (~/.consigliere/jobs.json). Rolled over to a new day at 04:00, unfinished jobs carried along.
     private var jobDay: JobDay
@@ -25,12 +25,12 @@ final class Brain {
     private var installedApps: [CatalogEntry] = []
 
     // The parts.
-    private let model: NotchModel
-    private let controller: NotchController
+    private var model: NotchModel { stage.model }
+    private var controller: NotchController { stage.controller }
+    private var sounds: SoundPlayer { stage.sounds }
+    private var mouth: Mouth { stage.mouth }
     private let sensor = NotchSensor()
     private let hotkeys = HotkeyCenter()
-    private let mouth = Mouth()
-    private let sounds = SoundPlayer()
     private let ears = Ears()
     private let settingsWindow = SettingsWindow()
     private let tutorialWindow = TutorialWindow()
@@ -44,7 +44,6 @@ final class Brain {
 
     // What is going on right now.
     private var decision: Decision?
-    private var closeTask: Task<Void, Never>?
     /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
     private var talkSerial = 0
     private var countdown: CountdownTimer?
@@ -71,19 +70,14 @@ final class Brain {
     private var countdownJobID: String?
     /// A job that has nothing to open yet. Whatever he opens next from the box becomes its starter.
     private var pendingBindJobID: String?
-    /// When set, a row picked on the chooser screen goes here instead of to the living bookmarks.
-    private var chooserAction: ((Int) -> Void)?
 
     init() {
         let loaded = ConfigStore.load()
-        config = loaded.config
+        var config = loaded.config
         if let problem = loaded.problem { NSLog("Consigliere: config problem, using defaults for now: \(problem)") }
-        usage = UsageStore.load()
-        lineState = LineStateStore.load()
         let stashLoaded = StashStore.load()
         stash = stashLoaded.stash
         if let problem = stashLoaded.problem { NSLog("Consigliere: stash problem: \(problem)") }
-        lineBank = LineBankStore.load(from: Bundle.main.url(forResource: "lines", withExtension: "json"))
         captureLog = CaptureLogStore.load()
         jobDay = Jobs.rollover(JobsStore.load(), to: Jobs.dayKey(ReminderParser.wall(from: Date())))
         JobsStore.save(jobDay)
@@ -120,13 +114,21 @@ final class Brain {
             }
         }
 
-        model = NotchModel(theme: NotchTheme(config.theme))
-        controller = NotchController(model: model)
+        stage = Stage(config: config)
     }
 
     // MARK: - Starting and stopping
 
     func start() {
+        stage.saveConfig = { [weak self] config in self?.update(config) }
+        stage.searchableProvider = { [weak self] in self?.searchable ?? [] }
+        stage.onClose { [weak self] in
+            guard let self = self else { return }
+            self.askTask?.cancel()
+            self.askTask = nil
+            if self.ears.isListening { self.ears.stop { _ in } }
+            self.pendingBindJobID = nil
+        }
         wireModel()
         applyConfig()
         sounds.preload()
@@ -190,7 +192,7 @@ final class Brain {
 
     /// Called by the settings window. Saves, then re-applies everything that depends on the config.
     func update(_ newConfig: Config) {
-        config = newConfig
+        stage.config = newConfig
         do {
             try ConfigStore.save(config)
         } catch {
@@ -236,7 +238,7 @@ final class Brain {
         model.onTextChange = { [weak self] text in self?.textChanged(text) }
         model.onSubmit = { [weak self] index in self?.submit(choosing: index) }
         model.onAnother = { [weak self] in self?.pull(another: true) }
-        model.onChoose = { [weak self] index in self?.choose(index) }
+        model.onChoose = { [weak self] index in self?.stage.chosen(index) }
         model.onCopyCommand = { [weak self] in self?.copyCommand() }
         model.onTimerTap = { [weak self] in self?.showTimer() }
         model.onMusicTap = { [weak self] in self?.openMusic() }
@@ -283,7 +285,7 @@ final class Brain {
     }
 
     private func textChanged(_ text: String) {
-        let decision = Matcher.match(text, catalog: searchable, usage: usage)
+        let decision = Matcher.match(text, catalog: searchable, usage: stage.usage)
         self.decision = decision
         model.selected = 0
         model.isUnknown = decision.mode == .nothing
@@ -332,7 +334,7 @@ final class Brain {
 
     /// Enter, or a click on a row. `index` nil means "whichever row is highlighted".
     private func submit(choosing index: Int?) {
-        let decision = self.decision ?? Matcher.match(model.text, catalog: searchable, usage: usage)
+        let decision = self.decision ?? Matcher.match(model.text, catalog: searchable, usage: stage.usage)
         let chosen = index ?? model.selected
 
         switch decision.mode {
@@ -403,55 +405,25 @@ final class Brain {
     }
 
     private func count(_ entryName: String) {
-        guard !entryName.isEmpty else { return }
-        usage[entryName, default: 0] += 1
-        UsageStore.save(usage)
+        stage.count(entryName)
     }
 
     // MARK: - Lines
 
-    /// Shows a line in the notch and, some of the time, says it. `text` replaces what is shown (used for
-    /// confirmations like "call mom · Tomorrow 17:00") while the voice still says a proper line.
     private func showLine(category: String, target: String?, text: String? = nil, alwaysSpeak: Bool = false, hold: Double? = nil) {
-        let frequency = alwaysSpeak ? 1.0 : config.theme.voice.frequency
-        let pick = Lines.pick(bank: lineBank, state: &lineState, category: category, target: target,
-                              frequency: frequency, rng: { Double.random(in: 0..<1) })
-        LineStateStore.save(lineState)
-
-        model.isListening = false
-        model.lineText = text ?? pick?.text ?? ""
-        model.screen = .line
-        if !controller.isOpen { controller.open(takeKeyboard: false) }
-        if let pick = pick, config.speak { mouth.say(pick) }
-
-        let shown = model.lineText
-        closeAfter(hold ?? (1.3 + Double(shown.count) * 0.045))
+        stage.showLine(category: category, target: target, text: text, alwaysSpeak: alwaysSpeak, hold: hold)
     }
 
     private func closeAfter(_ seconds: Double) {
-        cancelAutoClose()
-        closeTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            self?.close()
-        }
+        stage.closeAfter(seconds)
     }
 
     private func cancelAutoClose() {
-        closeTask?.cancel()
-        closeTask = nil
+        stage.cancelAutoClose()
     }
 
     private func close() {
-        cancelAutoClose()
-        askTask?.cancel()
-        askTask = nil
-        if ears.isListening { ears.stop { _ in } }
-        model.isListening = false
-        model.inputHint = nil
-        pendingBindJobID = nil
-        chooserAction = nil
-        controller.close()
+        stage.close()
     }
 
     // MARK: - The stash
@@ -489,9 +461,7 @@ final class Brain {
         model.screen = .pull
         if !controller.isOpen { controller.open(takeKeyboard: false) }
 
-        let pick = Lines.pick(bank: lineBank, state: &lineState, category: another ? "another" : "pulled", target: nil,
-                              frequency: config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-        if let pick = pick, config.speak { mouth.say(pick) }
+        stage.speak(another ? "another" : "pulled")
         closeAfter(6)
     }
 
@@ -560,24 +530,14 @@ final class Brain {
         case .ambiguous(let entries):
             pendingBookmarkURL = tab.url
             pendingBookmarkChoices = entries
-            model.chooserTitle = "Which one are you reading?"
-            model.chooserOptions = entries.map { $0.shownName }
-            model.screen = .chooser
+            stage.choose(title: "Which one are you reading?", options: entries.map { $0.shownName }) { [weak self] index in
+                self?.chooseBookmark(index)
+            }
             cancelAutoClose()
             controller.open(takeKeyboard: false)
         case .noMatch:
             sounds.play(.unknown)
             showLine(category: "unknown", target: nil, text: "Nothing here remembers its place yet.", hold: 2.6)
-        }
-    }
-
-    /// A row on the chooser screen. Jobs use it to ask "done?"; otherwise it is the living bookmarks.
-    private func choose(_ index: Int) {
-        if let action = chooserAction {
-            chooserAction = nil
-            action(index)
-        } else {
-            chooseBookmark(index)
         }
     }
 
@@ -812,9 +772,7 @@ final class Brain {
             refreshTimer()
         }
         closeAfter(8)
-        let pick = Lines.pick(bank: lineBank, state: &lineState, category: "timer_extended", target: nil,
-                              frequency: config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-        if let pick = pick, config.speak { mouth.say(pick) }
+        stage.speak("timer_extended")
     }
 
     private func cancelTimer() {
@@ -949,9 +907,7 @@ final class Brain {
             self.model.glanceItems[index].done = done
             if done {
                 self.sounds.play(.saved)
-                let pick = Lines.pick(bank: self.lineBank, state: &self.lineState, category: "ticked", target: nil,
-                                      frequency: self.config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-                if let pick = pick, self.config.speak { self.mouth.say(pick) }
+                self.stage.speak("ticked")
             }
         }
     }
@@ -978,9 +934,7 @@ final class Brain {
             guard let self = self else { return }
             switch outcome {
             case .rotated:
-                let pick = Lines.pick(bank: self.lineBank, state: &self.lineState, category: "open_tool", target: entry,
-                                      frequency: self.config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-                if let pick = pick, self.config.speak { self.mouth.say(pick) }
+                self.stage.speak("open_tool", target: entry)
             case .busy:
                 break
             case .failed(let problem):
@@ -1022,9 +976,7 @@ final class Brain {
             self.model.answerText = text
             self.model.answerCommand = command
             self.sounds.play(.answer)
-            let pick = Lines.pick(bank: self.lineBank, state: &self.lineState, category: "explained", target: nil,
-                                  frequency: self.config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-            if let pick = pick, self.config.speak { self.mouth.say(pick) }
+            self.stage.speak("explained")
         }
     }
 
@@ -1237,10 +1189,7 @@ final class Brain {
             model.boom = NotchModel.Boom(rowID: id, serial: (model.boom?.serial ?? 0) + 1)
             sounds.play(.jobDone)
             // He answers the tick, but the list stays where it is: no line screen in the way.
-            let pick = Lines.pick(bank: lineBank, state: &lineState, category: "job_done", target: nil,
-                                  frequency: config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-            LineStateStore.save(lineState)
-            if let pick = pick, config.speak { mouth.say(pick) }
+            stage.speak("job_done")
         }
         saveJobs()
         refreshJobRows()
@@ -1351,20 +1300,15 @@ final class Brain {
     /// The timer for a job ran out. He asked to be told, so this one is spoken.
     private func askIfDone(_ job: Job) {
         cancelAutoClose()
-        let pick = Lines.pick(bank: lineBank, state: &lineState, category: "timer_done", target: nil,
-                              frequency: 1, rng: { Double.random(in: 0..<1) })
-        if let pick = pick, config.speak { mouth.say(pick) }
+        stage.speak("timer_done", always: true)
         let id = job.id
-        model.chooserTitle = "\(job.title): time's up. done?"
-        model.chooserOptions = ["done", "not yet", "skip it"]
-        chooserAction = { [weak self] index in
+        stage.choose(title: "\(job.title): time's up. done?", options: ["done", "not yet", "skip it"]) { [weak self] index in
             switch index {
             case 0: self?.finishJob(id)
             case 1: self?.laterJob(id)
             default: self?.skipJob(id)
             }
         }
-        model.screen = .chooser
         controller.open(takeKeyboard: false)
         closeAfter(30)
     }
@@ -1481,8 +1425,7 @@ final class Brain {
         roamer.hold()
         let shown: (String) -> String = { [weak self] category in
             guard let self = self else { return "" }
-            return Lines.pick(bank: self.lineBank, state: &self.lineState, category: category, target: nil,
-                              frequency: 0, rng: { Double.random(in: 0..<1) })?.text ?? ""
+            return self.stage.pickLine(category, frequency: 0)?.text ?? ""
         }
         switch nudge.kind {
         case .sleep:
@@ -1499,7 +1442,6 @@ final class Brain {
             jobCard.show(line: shown(category), title: job.title, detail: describe(job), buttons: buttons,
                          theme: model.theme, beside: roamer.frame)
         }
-        LineStateStore.save(lineState)
     }
 
     private func cardButton(_ index: Int) {
@@ -1614,10 +1556,7 @@ final class Brain {
     /// A line from him while he is out: always in his speech bubble, spoken like any other line.
     /// `always` for answers to something you just did to him; petting uses the usual frequency dial.
     private func dragonSays(_ category: String, always: Bool) {
-        let pick = Lines.pick(bank: lineBank, state: &lineState, category: category, target: nil,
-                              frequency: always ? 1 : config.theme.voice.frequency, rng: { Double.random(in: 0..<1) })
-        LineStateStore.save(lineState)
-        guard let pick = pick else { return }
+        guard let pick = stage.pickLine(category, frequency: always ? 1 : nil) else { return }
         roamer.say(pick.text)
         if config.speak { mouth.say(pick) }
     }
