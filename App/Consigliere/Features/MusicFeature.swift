@@ -28,6 +28,8 @@ final class MusicFeature {
         SpotifyLocal.shared.observe()
         watch()
         if config.music.startSpotifyHidden {
+            // From now on Spotify is hidden whenever it starts, whoever starts it (see SpotifyLocal.keepOutOfSight).
+            SpotifyLocal.shared.keepOutOfSight()
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                 SpotifyLocal.shared.startHidden()
                 SpotifyLocal.shared.askPermission()

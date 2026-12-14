@@ -13,7 +13,7 @@ import Foundation
 @MainActor
 final class SpotifyLocal: ObservableObject {
     static let shared = SpotifyLocal()
-    static let bundleID = "com.spotify.client"
+    nonisolated static let bundleID = "com.spotify.client"
 
     struct NowPlaying: Equatable {
         var title = ""
@@ -75,7 +75,7 @@ final class SpotifyLocal: ObservableObject {
     /// told the moment Spotify shows itself, which is also sooner.
     private var hideWatch: [NSKeyValueObservation] = []
     private var hideWatchEnd: Timer?
-    private func keepHidden(_ app: NSRunningApplication) {
+    private func keepHidden(_ app: NSRunningApplication, seconds: Double = 20) {
         stopHideWatch()
         app.hide()
         let hideAgain: @Sendable (NSRunningApplication) -> Void = { app in
@@ -90,7 +90,7 @@ final class SpotifyLocal: ObservableObject {
             // Asked to hide before it had finished starting, it may not have listened: ask again once it is up.
             app.observe(\.isFinishedLaunching, options: [.new]) { app, _ in hideAgain(app) }
         ]
-        hideWatchEnd = Timer.scheduledTimer(withTimeInterval: 20, repeats: false) { [weak self] _ in
+        hideWatchEnd = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.stopHideWatch() }
         }
     }
@@ -100,6 +100,57 @@ final class SpotifyLocal: ObservableObject {
         hideWatch = []
         hideWatchEnd?.invalidate()
         hideWatchEnd = nil
+    }
+
+    // MARK: Out of sight, always (Adi, 15 Dec 2026)
+
+    // "spotify should be running on the background and shouldn't ever open unless its really required."
+    // Starting it hidden was not enough: Spotify also starts by itself (its own "open at login" setting, or
+    // relaunching after it updates itself), and shows its window when a song starts from a script while it
+    // is hidden. So, while `music.startSpotifyHidden` is on:
+    //   - every time Spotify starts, for whatever reason, it gets the same 20 seconds of being hidden again;
+    //   - every time Consigliere plays something while Spotify is hidden, it is kept hidden for 5 seconds;
+    //   - but when he asks for Spotify itself ("spotify" in the box), it opens normally and is left alone.
+    //     That is the "really required". Clicking its Dock icon works too, once its 20 seconds have passed.
+    // A hidden app still has its icon in the Dock: macOS gives no way for one app to take another's icon away.
+
+    private var launchWatch: NSObjectProtocol?
+    /// When he last asked to see Spotify. A Spotify that starts or shows itself soon after is meant to be seen.
+    private var askedToSeeAt = Date.distantPast
+    private var wantsToBeSeen: Bool { Date().timeIntervalSince(askedToSeeAt) < 15 }
+
+    /// Keeps Spotify out of sight from now on, whoever starts it. Called at launch while `startSpotifyHidden` is on.
+    func keepOutOfSight() {
+        guard launchWatch == nil else { return }
+        launchWatch = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
+        ) { note in
+            guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  app.bundleIdentifier == SpotifyLocal.bundleID else { return }
+            Task { @MainActor in
+                let local = SpotifyLocal.shared
+                if !local.wantsToBeSeen { local.keepHidden(app) }
+            }
+        }
+    }
+
+    /// He asked for Spotify itself: stop hiding it, and bring it forward if it is already running.
+    func show() {
+        askedToSeeAt = Date()
+        stopHideWatch()
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: SpotifyLocal.bundleID).first {
+            app.unhide()
+            app.activate()
+        }
+    }
+
+    /// Before a script that may wake Spotify's window: if it is hidden now (and he has not just asked to see it),
+    /// keep it hidden through what follows. A Spotify he has open on screen is left exactly as it is.
+    private func stayHiddenThrough(seconds: Double) {
+        guard launchWatch != nil, !wantsToBeSeen,
+              let app = NSRunningApplication.runningApplications(withBundleIdentifier: SpotifyLocal.bundleID).first,
+              app.isHidden, hideWatch.isEmpty else { return }
+        keepHidden(app, seconds: seconds)
     }
 
     /// Makes sure Spotify is running before a script talks to it, waiting up to six seconds for it to start.
@@ -230,6 +281,7 @@ final class SpotifyLocal: ObservableObject {
     /// `track` may itself be a playlist, album or artist address: the app then plays it from the top.
     /// Measured on Adi's Mac (9 Dec 2026): about 0.3 seconds, with no internet involved. False if it refused.
     func play(track: String, in context: String?) async -> Bool {
+        stayHiddenThrough(seconds: 5)
         var line = "play track \"\(SpotifyLocal.escaped(track))\""
         if let context = context { line += " in context \"\(SpotifyLocal.escaped(context))\"" }
         let ok = await run(line)

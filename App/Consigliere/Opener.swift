@@ -83,6 +83,10 @@ enum Opener {
             NSLog("Consigliere: could not find an app for \(target)")
             return false
         }
+        // Spotify is kept hidden while it plays; asking for it by name is the one time it should show.
+        if Bundle(url: appURL)?.bundleIdentifier == SpotifyLocal.bundleID {
+            Task { @MainActor in SpotifyLocal.shared.show() }
+        }
         NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
         return true
     }
