@@ -5,6 +5,8 @@ App/Consigliere.xcodeproj/
 # Also written by xcodegen, from the info: properties in App/project.yml.
 App/Consigliere/Info.plist
 xcuserdata/
+# Worktrees made by Claude Code's parallel agents.
+.claude/worktrees/
 DerivedData/
 .DS_Store
 node_modules/
