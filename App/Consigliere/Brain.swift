@@ -16,6 +16,7 @@ final class Brain {
     private let stage: Stage
     private let timer: TimerFeature
     private let capture: CaptureFeature
+    private let music: MusicFeature
     var config: Config { stage.config }
 
     // State that lives in files (see docs/GUIDE.md, "Where your files live").
@@ -100,6 +101,7 @@ final class Brain {
         stage = Stage(config: config)
         timer = TimerFeature(stage: stage)
         capture = CaptureFeature(stage: stage)
+        music = MusicFeature(stage: stage)
     }
 
     // MARK: - Starting and stopping
@@ -139,7 +141,11 @@ final class Brain {
         }
         startJobs()
         refreshInstalledApps()
-        startMusic()
+        if music.start() {
+            #if DEBUG
+            DebugHooks.start(model: model, music: music, settingsWindow: settingsWindow) { [weak self] in self?.openSettings() }
+            #endif
+        }
         if !TutorialWindow.hasBeenSeen {
             // A moment after launch, so it does not fight the permission prompts.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.showTutorial() }
@@ -188,8 +194,7 @@ final class Brain {
     }
 
     private func applyConfig() {
-        refreshMusicBesideNotch()
-        model.music.lyricsAllowed = config.music.lyrics
+        music.apply()
         model.theme = NotchTheme(config.theme)
         controller.apply(model.theme)
         mouth.apply(config.theme.voice)
@@ -213,7 +218,7 @@ final class Brain {
         // (Not double-tap Option: the Claude app owns that one.)
         gestures.onDoubleCommand = { [weak self] in self?.toggleBox() }
         gestures.onDoubleControl = { [weak self] in self?.capture.saveFrontTab() }
-        gestures.onDoubleShift = { [weak self] in self?.toggleMusic() }
+        gestures.onDoubleShift = { [weak self] in self?.music.toggle() }
         gestures.onHoldStart = { [weak self] in self?.startTalking() }
         gestures.onHoldEnd = { [weak self] in self?.stopTalking() }
         gestures.apply(on: config.hotkeys.gestures)
@@ -226,7 +231,7 @@ final class Brain {
         model.onChoose = { [weak self] index in self?.stage.chosen(index) }
         model.onCopyCommand = { [weak self] in self?.copyCommand() }
         model.onTimerTap = { [weak self] in self?.timer.show() }
-        model.onMusicTap = { [weak self] in self?.openMusic() }
+        model.onMusicTap = { [weak self] in self?.music.open() }
         model.onStopTimer = { [weak self] in self?.timer.stop() }
         model.onAddTime = { [weak self] seconds in self?.timer.addTime(seconds) }
         model.onTimerSet = { [weak self] seconds in self?.timer.setSetup(seconds) }
@@ -372,16 +377,9 @@ final class Brain {
             case "done": doneCommand(argument)
             case "diary": diary(argument)
             case "quiet": quietForToday()
-            case "music":
-                // "music" alone opens the player; "music slipknot" (or "play slipknot") plays.
-                if (argument ?? "").trimmingCharacters(in: .whitespaces).isEmpty && config.music.player == "spotify" {
-                    openMusic()
-                } else {
-                    playMusic(argument)
-                }
-            case "ipod":
-                openMusic(wheel: true)
-            case "playpause", "next", "louder", "quieter", "volume": musicControl(tool, argument)
+            case "music": music.command(argument)
+            case "ipod": music.open(wheel: true)
+            case "playpause", "next", "louder", "quieter", "volume": music.control(tool, argument)
             case "pet": pet()
             case "home": sendHome()
             default:
@@ -1143,180 +1141,6 @@ final class Brain {
         showLine(category: "diary_saved", target: nil, hold: 2.2)
     }
 
-    // MARK: - Music
-
-    /// "play beabadoobee". Spotify's search takes a moment over the internet; the line waits for it.
-    private func playMusic(_ argument: String?) {
-        let words = argument ?? ""
-        let player = config.music.player
-        Task { @MainActor [weak self] in
-            let outcome = await MusicPlayer.play(words, player: player)
-            guard let self = self else { return }
-            switch outcome {
-            case .playing(let name):
-                self.showLine(category: "music_play", target: nil, text: name.isEmpty ? nil : "playing \(name)", hold: 2.4)
-            case .searching(let query):
-                self.showLine(category: "music_play", target: nil, text: "searching spotify for \(query)", hold: 2.4)
-            case .failed(let problem):
-                self.sounds.play(.unknown)
-                self.showLine(category: "unknown", target: nil, text: problem, hold: 3)
-            }
-        }
-    }
-
-    // MARK: The music player in the notch
-
-    /// At launch: listen for what Spotify plays, start it hidden if asked (a few seconds in, so Consigliere itself
-    /// starts quickly), ask once for permission to control it, and refresh his library in the background.
-    private func startMusic() {
-        guard config.music.player == "spotify" else { return }
-        SpotifyLocal.shared.observe()
-        watchMusic()
-        if config.music.startSpotifyHidden {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                SpotifyLocal.shared.startHidden()
-                SpotifyLocal.shared.askPermission()
-            }
-        }
-        SpotifyLibrary.shared.start()
-        // For testing a build: `-openMusic YES` opens the player; `-musicSnapshot /path/name` also saves a
-        // picture of it (name-main.png, then name-inside.png with the first playlist opened). It plays nothing.
-        // For checking a build: `-settingsSnapshot /path/name` opens Settings and saves a picture of three pages.
-        if let path = UserDefaults.standard.string(forKey: "settingsSnapshot") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.openSettings() }
-            for (delay, page) in [(2.5, SettingsPage.general), (3.5, .music), (4.5, .jobs), (5.5, .things)] {
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                    self?.settingsWindow.state?.page = page
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self?.settingsWindow.snapshot(to: "\(path)-\(page).png") }
-                }
-            }
-        }
-        if UserDefaults.standard.bool(forKey: "openMusic") {
-            let wheel = UserDefaults.standard.bool(forKey: "wheel")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.openMusic(wheel: wheel) }
-            if let path = UserDefaults.standard.string(forKey: "musicSnapshot") {
-                let steps: [(Double, String, () -> Void)] = [
-                    (3, "-main.png", {}),
-                    (5, "-playlists.png", { [weak self] in
-                        if wheel { self?.model.wheel.turn(2); self?.model.wheel.centre() } else { self?.model.music.show(.playlists) }
-                    }),
-                    (7, "-inside.png", { [weak self] in if wheel { self?.model.wheel.centre() } else { self?.model.music.choose(0) } }),
-                    (11, "-later.png", { [weak self] in
-                        // `-musicPlayTest YES`: also press the first song, to check playing end to end.
-                        if UserDefaults.standard.bool(forKey: "musicPlayTest") && !wheel { self?.model.music.choose(1) }
-                    })
-                ]
-                for (delay, suffix, action) in steps {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        action()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { Brain.snapshotNotch(to: path + suffix) }
-                    }
-                }
-            }
-        }
-    }
-
-    /// Whenever Spotify starts or stops playing: show or take away the small form beside the closed notch.
-    private var musicWatch: AnyCancellable?
-
-    private func watchMusic() {
-        musicWatch = SpotifyLocal.shared.$now
-            .map(\.playing)
-            .removeDuplicates()
-            .sink { [weak self] _ in
-                DispatchQueue.main.async { self?.refreshMusicBesideNotch() }
-            }
-    }
-
-    private var musicLeaveWork: DispatchWorkItem?
-
-    private func refreshMusicBesideNotch() {
-        let wanted = config.music.player == "spotify" && config.music.showBesideNotch && SpotifyLocal.shared.now.playing
-        if wanted {
-            // Playing again before the fade finished: just bring them back.
-            musicLeaveWork?.cancel()
-            musicLeaveWork = nil
-            if model.musicLeaving { withAnimation(.easeOut(duration: 0.35)) { model.musicLeaving = false } }
-        }
-        guard wanted != model.musicBesideNotch else { return }
-        if wanted {
-            model.musicBesideNotch = true
-            SpotifyBeat.shared.start()   // The bars listen to Spotify only while they are on screen.
-            controller.refreshClosed()
-            return
-        }
-        // Paused: first let the cover and bars fade and sink (0.9 s), then take them away so the black shrinks
-        // back to the notch. A quick pause-and-play in between keeps everything where it is.
-        guard musicLeaveWork == nil else { return }
-        withAnimation(.easeInOut(duration: 0.9)) { model.musicLeaving = true }
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.musicLeaveWork = nil
-            self.model.musicBesideNotch = false
-            self.model.musicLeaving = false
-            SpotifyBeat.shared.stop()
-            self.controller.refreshClosed()
-        }
-        musicLeaveWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9, execute: work)
-    }
-
-    private func toggleMusic() {
-        if controller.isOpen && (model.screen == .music || model.screen == .wheel) {
-            close()
-        } else {
-            openMusic()
-        }
-    }
-
-    /// Opens the player in the look chosen in Settings, or the click-wheel one when `wheel` is true ("ipod").
-    private func openMusic(wheel: Bool? = nil) {
-        cancelAutoClose()
-        if config.music.player == "spotify" && !config.music.startSpotifyHidden { SpotifyLocal.shared.askPermission() }
-        if wheel ?? (config.music.look == "wheel") {
-            model.wheel.onHide = { [weak self] in
-                self?.sounds.play(.close)
-                self?.close()
-            }
-            model.wheel.opened()
-            model.screen = .wheel
-        } else {
-            model.music.opened()
-            model.screen = .music
-        }
-        // A test launch (`-openMusic`) shows the player without taking the keyboard from whatever he is typing in.
-        controller.open(takeKeyboard: !UserDefaults.standard.bool(forKey: "openMusic"))
-    }
-
-    /// Saves a picture of the open notch, for checking a build without a screenshot permission.
-    private static func snapshotNotch(to path: String) {
-        guard let window = NSApp.windows.first(where: { $0.isVisible && String(describing: type(of: $0)).contains("DynamicNotchPanel") }),
-              let view = window.contentView,
-              let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
-        view.cacheDisplay(in: view.bounds, to: rep)
-        try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
-    }
-
-    /// Pause, next, louder, quieter, volume 30. No line: the music answering is the feedback.
-    private func musicControl(_ tool: String, _ argument: String?) {
-        let player = config.music.player
-        var ok = true
-        switch tool {
-        case "playpause": ok = MusicPlayer.playPause(player: player)
-        case "next": ok = MusicPlayer.next(player: player)
-        case "louder": ok = MusicPlayer.nudgeVolume(by: 10)
-        case "quieter": ok = MusicPlayer.nudgeVolume(by: -10)
-        default: ok = MusicPlayer.setVolume(argument ?? "") != nil
-        }
-        if ok {
-            close()
-        } else {
-            sounds.play(.unknown)
-            let problem = tool == "volume" ? "Volume from 0 to 100: volume 30." : "Nothing is playing."
-            showLine(category: "unknown", target: nil, text: problem, hold: 2.4)
-        }
-    }
-
     // MARK: - The right-click menu, and a test line for the settings window
 
     /// The settings window, from the gear, Command-comma, the menu bar icon or the right-click menu.
@@ -1348,7 +1172,8 @@ final class Brain {
 
     private func contextMenu() -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(MenuAction("Music") { [weak self] in self?.openMusic() })
+        menu.addItem(MenuAction("Music") { [weak self] in self?.music.open() })
+
         menu.addItem(MenuAction("Settings…") { [weak self] in self?.openSettings() })
         menu.addItem(MenuAction(mouth.isMuted ? "Let him talk" : "Mute him") { [weak self] in
             guard let self = self else { return }
