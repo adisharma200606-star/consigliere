@@ -15,11 +15,10 @@ final class Brain {
     /// The notch, sounds, voice, lines and settings every feature shares.
     private let stage: Stage
     private let timer: TimerFeature
+    private let capture: CaptureFeature
     var config: Config { stage.config }
 
     // State that lives in files (see docs/GUIDE.md, "Where your files live").
-    private var stash: Stash
-    private var captureLog: CaptureLog
     /// Today's jobs (~/.consigliere/jobs.json). Rolled over to a new day at 04:00, unfinished jobs carried along.
     private var jobDay: JobDay
     /// Every installed app, as catalog entries. Filled in shortly after launch.
@@ -48,12 +47,9 @@ final class Brain {
     /// Counts each hold-to-talk, so a late answer from Gnani for an earlier one is ignored.
     private var talkSerial = 0
 
-    private var pendingBookmarkURL: String?
-    private var pendingBookmarkChoices: [CatalogEntry] = []
+
     private var askTask: Task<Void, Never>?
-    private var glanceKind = ""
-    private var glanceNotes: [CaptureEntry] = []
-    private var glanceReminders: [CaptureWriter.Upcoming] = []
+
     /// What he is out of the notch about, while he is.
     private var outNudge: Nudge?
     private var jobTicker: Timer?
@@ -65,10 +61,7 @@ final class Brain {
         let loaded = ConfigStore.load()
         var config = loaded.config
         if let problem = loaded.problem { NSLog("Consigliere: config problem, using defaults for now: \(problem)") }
-        let stashLoaded = StashStore.load()
-        stash = stashLoaded.stash
-        if let problem = stashLoaded.problem { NSLog("Consigliere: stash problem: \(problem)") }
-        captureLog = CaptureLogStore.load()
+
         jobDay = Jobs.rollover(JobsStore.load(), to: Jobs.dayKey(ReminderParser.wall(from: Date())))
         JobsStore.save(jobDay)
 
@@ -106,6 +99,7 @@ final class Brain {
 
         stage = Stage(config: config)
         timer = TimerFeature(stage: stage)
+        capture = CaptureFeature(stage: stage)
     }
 
     // MARK: - Starting and stopping
@@ -124,8 +118,8 @@ final class Brain {
         applyConfig()
         sounds.preload()
         ears.requestPermissions()
-        sensor.onClick = { [weak self] in self?.pull() }
-        sensor.onDrop = { [weak self] things in self?.handleDrop(things) }
+        sensor.onClick = { [weak self] in self?.capture.pull() }
+        sensor.onDrop = { [weak self] things in self?.capture.handleDrop(things) }
         sensor.menuProvider = { [weak self] in self?.contextMenu() }
         sensor.start()
         controller.onSettings = { [weak self] in self?.openSettings() }
@@ -177,7 +171,7 @@ final class Brain {
 
     func shutDown() {
         mouth.stop()
-        persistStash()
+        capture.persistStash()
         JobsStore.save(jobDay)
     }
 
@@ -210,15 +204,15 @@ final class Brain {
         let ok = [
             hotkeys.register(config.hotkeys.openBox, onDown: { [weak self] in self?.toggleBox() }),
             hotkeys.register(config.hotkeys.talk, onDown: { [weak self] in self?.startTalking() }, onUp: { [weak self] in self?.stopTalking() }),
-            hotkeys.register(config.hotkeys.saveTab, onDown: { [weak self] in self?.saveFrontTab() }),
-            hotkeys.register(config.hotkeys.markPlace, onDown: { [weak self] in self?.markMyPlace() })
+            hotkeys.register(config.hotkeys.saveTab, onDown: { [weak self] in self?.capture.saveFrontTab() }),
+            hotkeys.register(config.hotkeys.markPlace, onDown: { [weak self] in self?.capture.markMyPlace() })
         ]
         if ok.contains(false) { NSLog("Consigliere: a hotkey in the config could not be understood: \(config.hotkeys)") }
 
         // Gestures that need nothing typed: double-tap Command, double-tap Control, hold right Option.
         // (Not double-tap Option: the Claude app owns that one.)
         gestures.onDoubleCommand = { [weak self] in self?.toggleBox() }
-        gestures.onDoubleControl = { [weak self] in self?.saveFrontTab() }
+        gestures.onDoubleControl = { [weak self] in self?.capture.saveFrontTab() }
         gestures.onDoubleShift = { [weak self] in self?.toggleMusic() }
         gestures.onHoldStart = { [weak self] in self?.startTalking() }
         gestures.onHoldEnd = { [weak self] in self?.stopTalking() }
@@ -228,7 +222,7 @@ final class Brain {
     private func wireModel() {
         model.onTextChange = { [weak self] text in self?.textChanged(text) }
         model.onSubmit = { [weak self] index in self?.submit(choosing: index) }
-        model.onAnother = { [weak self] in self?.pull(another: true) }
+        model.onAnother = { [weak self] in self?.capture.pull(another: true) }
         model.onChoose = { [weak self] index in self?.stage.chosen(index) }
         model.onCopyCommand = { [weak self] in self?.copyCommand() }
         model.onTimerTap = { [weak self] in self?.timer.show() }
@@ -243,9 +237,9 @@ final class Brain {
             self.askIfDone(job)
             return true
         }
-        model.onGlanceOpen = { [weak self] index in self?.openGlanceItem(index) }
-        model.onGlanceTick = { [weak self] index in self?.tickGlanceItem(index) }
-        model.onGlanceButton = { [weak self] index in self?.glanceButton(index) }
+        model.onGlanceOpen = { [weak self] index in self?.capture.openGlanceItem(index) }
+        model.onGlanceTick = { [weak self] index in self?.capture.tickGlanceItem(index) }
+        model.onGlanceButton = { [weak self] index in self?.capture.glanceButton(index) }
         model.onJobWaitingTap = { [weak self] in self?.showJobs() }
         menuBarHead.onClick = { [weak self] in self?.showJobs() }
         menuBarHead.rightClickMenu = { [weak self] in self?.contextMenu() }
@@ -364,9 +358,9 @@ final class Brain {
             count(entry)
             switch tool {
             case "timer": timer.command(argument, entry: entry)
-            case "note": capture(note: argument, entry: entry)
-            case "reminder": capture(reminder: argument, entry: entry)
-            case "pull": pull(fromBox: true)
+            case "note": capture.note(argument, entry: entry)
+            case "reminder": capture.reminder(argument, entry: entry)
+            case "pull": capture.pull(fromBox: true)
             case "flip": flipScreen(entry: entry)
             case "help":
                 close()
@@ -422,136 +416,6 @@ final class Brain {
         stage.close()
     }
 
-    // MARK: - The stash
-
-    private func persistStash() {
-        do {
-            try StashStore.save(stash)
-        } catch {
-            NSLog("Consigliere: could not save the stash: \(error)")
-        }
-        PhoneStore.push(stash)
-    }
-
-    /// A click on the notch, or "another".
-    private func pull(another: Bool = false, fromBox: Bool = false) {
-        if controller.isOpen && !another && !fromBox { return }   // a click while something is showing does nothing
-        cancelAutoClose()
-        PhoneStore.pull(into: &stash)
-        let now = SystemClock.nowMs()
-        let rng: () -> Double = { Double.random(in: 0..<1) }
-        let item = another ? stash.another(now: now, rng: rng) : stash.serve(now: now, rng: rng)
-        persistStash()
-
-        guard let item = item else {
-            showLine(category: "empty_stash", target: nil)
-            return
-        }
-
-        Opener.open(item, config: config)                // first
-        sounds.play(another ? .another : .pulled)
-
-        let days = max(0, (now - item.savedAt) / Stash.dayMs)
-        model.pullTitle = item.title?.isEmpty == false ? (item.title ?? item.payload) : item.payload
-        model.pullDetail = days == 0 ? "saved today" : (days == 1 ? "saved yesterday" : "saved \(days) days ago")
-        model.screen = .pull
-        if !controller.isOpen { controller.open(takeKeyboard: false) }
-
-        stage.speak(another ? "another" : "pulled")
-        closeAfter(6)
-    }
-
-    private func save(payload: String, kind: String, title: String?, source: String) {
-        stash.add(payload: payload, kind: kind, title: title, source: source, now: SystemClock.nowMs())
-        persistStash()
-        sounds.play(.saved)
-        showLine(category: "saved", target: nil)
-    }
-
-    private func saveFrontTab() {
-        guard let tab = TabGrabber.frontTab() else {
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "No page in front to save.")
-            return
-        }
-        save(payload: tab.url, kind: "url", title: tab.title, source: "hotkey")
-    }
-
-    private func handleDrop(_ things: [DroppedThing]) {
-        for thing in things {
-            switch thing {
-            case .link(let url):
-                stash.add(payload: url.absoluteString, kind: "url", source: "drop", now: SystemClock.nowMs())
-            case .text(let text):
-                stash.add(payload: text, kind: "text", source: "drop", now: SystemClock.nowMs())
-            case .file(let url):
-                stash.add(payload: url.path, kind: "file", title: url.lastPathComponent, source: "drop", now: SystemClock.nowMs())
-            case .image(let image):
-                if let path = Brain.keep(image) {
-                    stash.add(payload: path, kind: "image", title: "An image you saved", source: "drop", now: SystemClock.nowMs())
-                }
-            }
-        }
-        persistStash()
-        sounds.play(.saved)
-        showLine(category: "saved", target: nil)
-    }
-
-    /// A dropped image has no file of its own, so it is written into ~/.consigliere/images.
-    private static func keep(_ image: NSImage) -> String? {
-        guard let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
-              let png = rep.representation(using: .png, properties: [:]) else { return nil }
-        let folder = ConsiglierePaths.configDirectory.appendingPathComponent("images", isDirectory: true)
-        let file = folder.appendingPathComponent("\(UUID().uuidString).png")
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try png.write(to: file)
-            return file.path
-        } catch {
-            return nil
-        }
-    }
-
-    // MARK: - Bookmarks that remember where he stopped
-
-    private func markMyPlace() {
-        guard let tab = TabGrabber.frontTab() else {
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "No page in front to mark.")
-            return
-        }
-        switch LivingBookmarks.find(for: tab.url, in: config.catalog) {
-        case .update(let entry):
-            moveBookmark(entry.name, to: tab.url)
-        case .ambiguous(let entries):
-            pendingBookmarkURL = tab.url
-            pendingBookmarkChoices = entries
-            stage.choose(title: "Which one are you reading?", options: entries.map { $0.shownName }) { [weak self] index in
-                self?.chooseBookmark(index)
-            }
-            cancelAutoClose()
-            controller.open(takeKeyboard: false)
-        case .noMatch:
-            sounds.play(.unknown)
-            showLine(category: "unknown", target: nil, text: "Nothing here remembers its place yet.", hold: 2.6)
-        }
-    }
-
-    private func chooseBookmark(_ index: Int) {
-        guard pendingBookmarkChoices.indices.contains(index), let url = pendingBookmarkURL else { return }
-        moveBookmark(pendingBookmarkChoices[index].name, to: url)
-        pendingBookmarkURL = nil
-        pendingBookmarkChoices = []
-    }
-
-    private func moveBookmark(_ name: String, to url: String) {
-        var updated = config
-        updated.catalog = LivingBookmarks.move(name, to: url, in: config.catalog)
-        update(updated)
-        sounds.play(.bookmarkMoved)
-        showLine(category: "bookmark_moved", target: nil)
-    }
-
     // MARK: - Talking
 
     private func startTalking() {
@@ -602,139 +466,6 @@ final class Brain {
         // Opening the wrong thing is worse than opening nothing: only act by itself when sure.
         if decision?.confident == true {
             submit(choosing: nil)
-        }
-    }
-
-    // MARK: - Notes and reminders
-
-    private func capture(note argument: String?, entry: String) {
-        let text = (argument ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.isEmpty {
-            showNotesGlance()
-            return
-        }
-        let noteID = CaptureWriter.makeNote(text)
-        let ok = noteID != nil
-        if ok {
-            captureLog.add(kind: "note", text: text, now: SystemClock.nowMs(), externalID: noteID)
-            CaptureLogStore.save(captureLog)
-        }
-        sounds.play(ok ? .captured : .unknown)
-        showLine(category: "open_tool", target: entry, text: ok ? "Note: \(text)" : "Notes would not take it. Check Privacy, Automation.", hold: 3)
-    }
-
-    private func capture(reminder argument: String?, entry: String) {
-        let text = (argument ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.isEmpty {
-            showRemindersGlance()
-            return
-        }
-        let nowWall = ReminderParser.wall(from: Date())
-        let parsed = ReminderParser.parse(text, nowWall: nowWall)
-        let due = parsed.dueWall.map { ReminderParser.date(fromWall: $0) }
-        let said = ReminderParser.describe(dueWall: parsed.dueWall, nowWall: nowWall)
-
-        // Show what was understood straight away; the save itself takes a moment.
-        sounds.play(.captured)
-        showLine(category: "open_tool", target: entry, text: "\(parsed.title)  ·  \(said)", hold: 3.2)
-        let logID = captureLog.add(kind: "reminder", text: parsed.title,
-                                   dueMs: due.map { Int(($0.timeIntervalSince1970 * 1000).rounded()) }, now: SystemClock.nowMs())
-        CaptureLogStore.save(captureLog)
-        CaptureWriter.makeReminder(title: parsed.title, due: due) { [weak self] identifier in
-            guard let self = self else { return }
-            guard let identifier = identifier else {
-                self.sounds.play(.unknown)
-                self.showLine(category: "unknown", target: nil, text: "Reminders would not take it. Check Privacy, Reminders.", hold: 3.5)
-                return
-            }
-            self.captureLog.setExternalID(identifier, for: logID)
-            CaptureLogStore.save(self.captureLog)
-        }
-    }
-
-    // MARK: - The glance: recent notes and upcoming reminders
-
-    private static let shortDate: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.doesRelativeDateFormatting = true
-        formatter.dateStyle = .short
-        formatter.timeStyle = .short
-        return formatter
-    }()
-
-    private func openGlance(title: String, empty: String, buttons: [String]) {
-        cancelAutoClose()
-        model.glanceTitle = title
-        model.glanceEmpty = empty
-        model.glanceButtons = buttons
-        model.glanceItems = []
-        model.screen = .glance
-        if !controller.isOpen { controller.open(takeKeyboard: false) }
-        closeAfter(10)
-    }
-
-    private func showNotesGlance() {
-        glanceKind = "note"
-        glanceNotes = captureLog.recent("note", limit: 6)
-        openGlance(title: "Notes you made here", empty: "Nothing yet. Type note, then what to remember.", buttons: ["New note", "Open Notes"])
-        let now = Date()
-        model.glanceItems = glanceNotes.enumerated().map { index, note in
-            let made = Date(timeIntervalSince1970: Double(note.createdAt) / 1000)
-            let detail = Calendar.current.isDate(made, inSameDayAs: now) ? "today" : Brain.shortDate.string(from: made)
-            return NotchModel.GlanceItem(id: index, title: note.text, detail: detail, done: nil)
-        }
-    }
-
-    private func showRemindersGlance() {
-        glanceKind = "reminder"
-        glanceReminders = []
-        openGlance(title: "Coming up", empty: "Looking…", buttons: ["Open Reminders"])
-        CaptureWriter.upcomingReminders(limit: 6) { [weak self] items in
-            guard let self = self, self.model.screen == .glance, self.glanceKind == "reminder" else { return }
-            guard let items = items else {
-                self.model.glanceEmpty = "I am not allowed to read Reminders. System Settings, Privacy, Reminders."
-                return
-            }
-            self.glanceReminders = items
-            self.model.glanceEmpty = "Nothing coming up. Type remind me to…"
-            self.model.glanceItems = items.enumerated().map { index, item in
-                let detail = item.due.map { Brain.shortDate.string(from: $0) } ?? "no time"
-                return NotchModel.GlanceItem(id: index, title: item.title, detail: detail, done: false)
-            }
-        }
-    }
-
-    private func openGlanceItem(_ index: Int) {
-        if glanceKind == "note", glanceNotes.indices.contains(index) {
-            close()
-            CaptureWriter.showNote(id: glanceNotes[index].externalID)
-        } else if glanceKind == "reminder" {
-            close()
-            CaptureWriter.openReminders()
-        }
-    }
-
-    private func tickGlanceItem(_ index: Int) {
-        guard glanceKind == "reminder", glanceReminders.indices.contains(index),
-              model.glanceItems.indices.contains(index) else { return }
-        let done = !(model.glanceItems[index].done ?? false)
-        closeAfter(10)
-        CaptureWriter.setDone(glanceReminders[index].identifier, done: done) { [weak self] ok in
-            guard let self = self, ok, self.model.glanceItems.indices.contains(index) else { return }
-            self.model.glanceItems[index].done = done
-            if done {
-                self.sounds.play(.saved)
-                self.stage.speak("ticked")
-            }
-        }
-    }
-
-    private func glanceButton(_ index: Int) {
-        close()
-        if glanceKind == "note" {
-            if index == 0 { _ = CaptureWriter.openFreshNote() } else { CaptureWriter.showNote(id: nil) }
-        } else {
-            CaptureWriter.openReminders()
         }
     }
 

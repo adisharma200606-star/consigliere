@@ -81,8 +81,8 @@ final class Stage {
         closeAfter(hold ?? (1.3 + Double(shown.count) * 0.045))
     }
 
-    /// The "nope" sound and a line saying what went wrong.
-    func refuse(_ text: String, hold: Double) {
+    /// The "nope" sound and a line saying what went wrong. `hold` nil: long enough to read it.
+    func refuse(_ text: String, hold: Double? = nil) {
         sounds.play(.unknown)
         showLine(category: "unknown", target: nil, text: text, hold: hold)
     }
