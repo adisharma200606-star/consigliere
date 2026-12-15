@@ -1,21 +1,26 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<!-- Cold open for the Consigliere launch film (beat O). 14.0 s, 1920x1080, drawn on one canvas from scratch for every
-     frame: window.seek(t) depends on nothing but t. Runs on the walkthrough pipeline: plan-O.json ("page":
-     "coldopen.html", one clip, no dissolves) with render.js and assemble.sh.
-     Story: evening; he comes home tired with a briefcase, puts it down, a voice from the window asks for
-     "YouTube… cute cats", he rolls his eyes ("Ahh… not again"), shuffles under the window, and the camera pushes into
-     the window, which turns out to be the MacBook notch. The last 0.2 s is the notch alone on the white plate.
-     The mascot follows logo.svg: faceless navy-black head, two amber eyes, top hat with a red band, black suit,
-     white collar, red tie. All acting is in the eyes and the posture. -->
+<!-- Cold open for the Consigliere launch film (beat O), cut 2. 18.0 s, 1920x1080. window.seek(t) depends on nothing
+     but t: the room is drawn on a canvas from scratch, and he is rebuilt as SVG from his rig on every frame.
+     Runs on the walkthrough pipeline: plan-O.json ("page": "coldopen.html", one clip, no dissolves) with render.js,
+     audit.js and assemble.sh. window.CUES() writes cues-O.json from the same numbers (node coldopen-preview.js, CUES=1).
+     Story: evening. The door opens on him standing in the doorway with his briefcase; he walks in, slowly, and puts it
+     down (thud); a sigh. A voice from the window says "YouTube… cute cats."; he jumps, stares up at it, turns to us,
+     rolls his eyes and says "Ahh… not again." The camera pushes into the window, which turns out to be the MacBook
+     notch, and the page opens under it. The last frames are the notch alone on the white plate (the walkthrough's
+     first frame).
+     He is mascot option B, the noir gangster, from mascot-options.html: the same rig parts (legOf, torso, armOf,
+     handOf, shoeOf, headOf, eyesOf, hatOf) copied here unchanged, posed per frame by keyframed joint angles, a walk
+     cycle whose planted foot never slides, and keyframed eyes. -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 #stage{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
 #cv{position:absolute;left:0;top:0;width:1920px;height:1080px}
-/* burned-in captions: bottom third, white on a soft dark band, only while the line is spoken */
-.cap{position:absolute;left:0;width:1920px;top:898px;text-align:center;opacity:0;z-index:40}
-.cap span{display:inline-block;padding:15px 42px 19px;border-radius:20px;background:rgba(8,10,14,.70);box-shadow:0 10px 46px rgba(0,0,0,.38);
-  color:#fff;font-size:58px;font-weight:600;letter-spacing:-.012em;line-height:1.1;white-space:nowrap}
+#him{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:5}
+/* burned-in captions: bottom band, white on a soft dark band, only while the line is spoken (and a little after) */
+.cap{position:absolute;left:0;width:1920px;top:906px;text-align:center;opacity:0;z-index:40}
+.cap span{display:inline-block;padding:14px 42px 18px;border-radius:20px;background:rgba(8,10,14,.74);box-shadow:0 10px 46px rgba(0,0,0,.38);
+  color:#fff;font-size:56px;font-weight:600;letter-spacing:-.012em;line-height:1.1;white-space:nowrap}
 .cap.off span{font-style:italic;font-weight:500}   /* the voice from outside: italic, as subtitles mark an off-screen voice */
 /* the page that opens under the notch: generic video site, no real logo */
 #card{position:absolute;overflow:hidden;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.10);z-index:20;opacity:0}
@@ -37,6 +42,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 </style></head><body>
 <div id="stage">
   <canvas id="cv"></canvas>
+  <svg id="him" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
   <div id="card"><div id="cardIn">
     <div class="bbar"><i></i><i></i><i></i><div class="url">youtube.com/results?search_query=cute+cats</div></div>
     <div class="yrow"><svg width="52" height="36" viewBox="0 0 52 36"><rect width="52" height="36" rx="10" fill="#E0302A"/><path d="M21 10.5 L34 18 L21 25.5 Z" fill="#fff"/></svg>
@@ -57,20 +63,31 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 <script>
 // ================= the timeline in one place =================
 // Every time below is film seconds. cues-O.json is written from the same numbers (window.CUES()).
+// The two spoken lines are the recorded clips audio/recorded/window-1 (2.11 s of speech) and him-1 (1.52 s).
 const T = {
-  doorOpen: [0.30, 0.85], doorClose: [2.00, 2.42],
-  walk: [1.10, 4.05], putDown: [4.10, 4.50], slump: [4.62, 5.10], blink: [5.20, 6.35],
-  voice1: [6.60, 8.20], snap: 6.74,
-  turn: [8.50, 8.85], roll: [8.95, 9.70], sigh: [9.05, 9.50], voice2: [9.50, 10.60],
-  shuffle: [10.20, 11.05], lookUp: [11.00, 11.25],
-  push: [11.20, 12.00], dark: [11.72, 12.08], shrink: [12.10, 12.66],
-  page: [12.70, 13.08], pageOut: [13.55, 13.80], end: 14.0,
+  doorOpen: [0.40, 1.10],                 // the door swings open on him, standing in the doorway
+  turnIn: [1.45, 1.80],                   // he turns towards the room
+  walk: [1.75, 5.35], steps: 7,           // seven tired steps, from the doorway to under the window
+  doorClose: [3.35, 3.80],                // it swings shut behind him
+  turnOut: [5.30, 5.70],                  // he stops and turns three-quarters to us
+  bend: [5.70, 6.20], release: 6.24,      // he bends and lets the briefcase go a hand's width above the floor
+  rise: [6.40, 6.85], sigh1: 6.90,        // up again, and the long exhale
+  blink: [7.62, 8.12],                    // a slow, tired blink
+  voice1: [8.45, 10.56], cap1: [8.45, 11.15], snap: 8.55,   // the window speaks; he jumps a beat after the first syllable
+  lookWin: [8.70, 9.00],                  // he stares up at the window through "cute cats"
+  camIn: [10.60, 11.70],                  // the camera comes in on him
+  turnCam: [10.85, 11.30],                // he turns to us: deadpan
+  roll: [11.70, 12.35], sigh2: 11.80,     // the eye-roll and the shrug
+  voice2: [12.45, 13.97], cap2: [12.45, 14.60],
+  lookUp: [14.45, 14.85], camOut: [14.50, 15.20],
+  push: [15.20, 16.00], dark: [15.72, 16.08], shrink: [16.10, 16.66],
+  page: [16.70, 17.08], pageOut: [17.55, 17.80], end: 18.0,
 };
 const DUR = T.end;
 window.clipDur = () => DUR;
 
 // ================= helpers =================
-const W = 1920, H = 1080, FLOOR = 880, S = 0.82;
+const W = 1920, H = 1080, FLOOR = 880, S = 0.62;   // S: his scale in the room (rig units to room pixels): about 490 px tall
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 let DPR = 1;
@@ -93,43 +110,63 @@ function kf(t, k) {
   for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i]; return lerp(a[1], b[1], E[b[2] || 'io']((t - a[0]) / (b[0] - a[0]))); }
   return k[k.length - 1][1];
 }
+// the same for whole objects (poses, eyes): numbers and arrays of numbers blend; words (hand shapes) switch halfway
+function mixObj(a, b, u) {
+  const o = {};
+  for (const k in a) {
+    const x = a[k], y = b[k] === undefined ? x : b[k];
+    if (Array.isArray(x)) o[k] = x.map((v, i) => typeof v === 'number' ? lerp(v, y[i], u) : (u < .5 ? v : y[i]));
+    else if (typeof x === 'number') o[k] = lerp(x, y, u);
+    else o[k] = u < .5 ? x : y;
+  }
+  return o;
+}
+function kfObj(t, k) {
+  if (t <= k[0][0]) return mixObj(k[0][1], k[0][1], 0);
+  for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i]; return mixObj(a[1], b[1], E[b[2] || 'io']((t - a[0]) / (b[0] - a[0]))); }
+  return mixObj(k[k.length - 1][1], k[k.length - 1][1], 0);
+}
 // a fixed pseudo-random sequence, so the stars are the same in every frame and every render
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const STARS = (() => { const r = rng(7), a = []; for (let i = 0; i < 46; i++) a.push({ x: (r() * 2 - 1) * 280, y: 6 + r() * 300, r: .9 + r() * 1.5, ph: r() * 6.28, sp: 1.5 + r() * 2.5 }); return a; })();
 
 // The notch shape (and the window's): flat top along y = 0, small outward flares where it meets the top edge,
 // rounded bottom corners. One path for the room's window and for the Mac's notch, so one can become the other.
-function notchPath(c, cx, w, h, r, f) {
-  const L = cx - w / 2, R = cx + w / 2;
-  r = Math.min(r, h * .9, w / 2); f = Math.min(f, h * .4);
+function notchPath(c, cx, w, h, r, fl) {
+  const L = cx - w / 2, Rx = cx + w / 2;
+  r = Math.min(r, h * .9, w / 2); fl = Math.min(fl, h * .4);
   c.beginPath();
-  c.moveTo(L - f, -60); c.lineTo(L - f, 0); c.quadraticCurveTo(L, 0, L, f);
-  c.lineTo(L, h - r); c.arcTo(L, h, L + r, h, r); c.lineTo(R - r, h); c.arcTo(R, h, R, h - r, r);
-  c.lineTo(R, f); c.quadraticCurveTo(R, 0, R + f, 0); c.lineTo(R + f, -60); c.closePath();
+  c.moveTo(L - fl, -60); c.lineTo(L - fl, 0); c.quadraticCurveTo(L, 0, L, fl);
+  c.lineTo(L, h - r); c.arcTo(L, h, L + r, h, r); c.lineTo(Rx - r, h); c.arcTo(Rx, h, Rx, h - r, r);
+  c.lineTo(Rx, fl); c.quadraticCurveTo(Rx, 0, Rx + fl, 0); c.lineTo(Rx + fl, -60); c.closePath();
 }
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
 function ell(c, x, y, rx, ry) { c.beginPath(); c.ellipse(x, y, Math.max(.01, rx), Math.max(.01, ry), 0, 0, Math.PI * 2); }
 
 // ================= the camera =================
-// Wide on the room; a small push toward him for "not again"; then a push anchored on the window's top centre
-// (world (960, 0) stays at the top of the frame for the whole push, because cy = 540 / z).
+// Wide on the room until the window has spoken. Then in on him (z 1.5), with the floor held at screen y 880 so the
+// captions sit on the floor under his feet, never across him. Then back out with the top of the room held at the top
+// of the frame (the window), and the push into the window, anchored on its top centre (world (960, 0) stays at the
+// top of the frame, because cy = 540 / z). At z = 1 both anchors agree, so the camera never jumps.
 const WIN = { cx: 960, w: 520, h: 110, r: 34, f: 12 };   // the window, in room pixels
-const ZEND = 13, ZMID = 1.3, INSIDE = 1.1;                                          // the push ends with the window wider and taller than the frame
+const ZIN = 1.5, ZOUT = 1.08, ZEND = 13, INSIDE = T.walk[0];
 function camZ(t) {
-  if (t < T.push[0]) return kf(t, [[4.0, 1], [10.6, ZMID]]);   // a slow push towards him while he settles
+  if (t < T.push[0]) return kf(t, [[T.camIn[0], 1], [T.camIn[1], ZIN], [T.camOut[0], ZIN], [T.camOut[1], ZOUT]]);
   const u = seg(t, T.push[0], T.push[1]); const e = 1 - Math.pow(1 - u * u, 2);   // slow start, fast middle, soft landing
-  return loglerp(ZMID, ZEND, e);
+  return loglerp(ZOUT, ZEND, e);
 }
 function camera(t) {
   const z = camZ(t);
-  const cx = kf(t, [[4.0, 960], [8.0, 1000], [10.2, 1000], [11.15, 960]]);
-  let shake = 0; if (t > 4.5 && t < 5.0) shake = 3.2 * Math.sin((t - 4.5) * 70) * Math.exp(-(t - 4.5) * 11);   // the bag lands
-  return { z, cx, cy: 540 / z, shake };
+  const top = t < T.push[0] ? kf(t, [[T.camOut[0], 0], [T.camOut[1], 1]]) : 1;   // 0: floor anchored, 1: top anchored
+  const cy = lerp(FLOOR - 340 / z, 540 / z, top);
+  const cx = kf(t, [[T.camIn[0], 960], [T.camIn[1], 1030], [T.camOut[0], 1030], [T.camOut[1], 960]]);
+  let shake = 0; const tl = LAND.t; if (t > tl && t < tl + .5) shake = 3 * Math.sin((t - tl) * 70) * Math.exp(-(t - tl) * 11);   // the briefcase lands
+  return { z, cx, cy, shake };
 }
 // zoom blur: half of one frame's zoom ratio (about a 180-degree shutter)
 function zoomK(t) { const a = Math.log(camZ(t - 1 / 120)), b = Math.log(camZ(t + 1 / 120)); return Math.min(.09, .5 * (Math.exp(Math.abs(b - a)) - 1)); }
 
-// ================= the room =================
+// ================= the room (canvas) =================
 function drawRoom(c, t) {
   // wall
   let g = c.createLinearGradient(0, 0, 0, FLOOR); g.addColorStop(0, '#3a4151'); g.addColorStop(1, '#272b35');
@@ -149,9 +186,7 @@ function drawRoom(c, t) {
   // rug
   c.fillStyle = '#362a30'; c.beginPath(); c.moveTo(660, 896); c.lineTo(1460, 896); c.lineTo(1570, 1004); c.lineTo(550, 1004); c.closePath(); c.fill();
   c.strokeStyle = 'rgba(179,53,44,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(684, 906); c.lineTo(1436, 906); c.lineTo(1532, 994); c.lineTo(588, 994); c.closePath(); c.stroke();
-
-  drawPicture(c); drawClock(c); drawDoor(c, t); drawWindow(c, t); drawChair(c); drawLamp(c);
-  if (t >= INSIDE) drawChar(c, t);
+  drawPicture(c); drawClock(c); drawDoor(c, t); drawWindow(c, t); drawChair(c); drawLamp(c); drawDust(c, t);
 }
 function drawPicture(c) {   // a small framed orange, for the family
   c.fillStyle = '#1b1e25'; rrect(c, 104, 420, 128, 160, 4); c.fill();
@@ -172,7 +207,8 @@ function drawClock(c) {     // it is twenty to ten
   c.fillStyle = '#b3352c'; ell(c, x, y, 3, 3); c.fill();
 }
 const DOOR = { x: 280, y: 352, w: 300, h: FLOOR - 352 };
-function doorOpen(t) { return t < T.doorClose[0] ? E.io(seg(t, ...T.doorOpen)) : 1 - E.i(seg(t, ...T.doorClose)) * 1; }
+function doorOpen(t) { return t < T.doorClose[0] ? E.io(seg(t, ...T.doorOpen)) : 1 - E.i(seg(t, ...T.doorClose)); }
+function doorEdge(t) { return DOOR.x + DOOR.w * Math.cos(doorOpen(t) * 1.46); }   // the free edge of the panel, in room x
 function drawDoor(c, t) {
   const d = DOOR, o = doorOpen(t);
   c.fillStyle = '#1b1e25'; c.fillRect(d.x - 16, d.y - 16, d.w + 32, d.h + 16);   // the frame
@@ -187,8 +223,8 @@ function drawDoor(c, t) {
     c.fillStyle = `rgba(255,200,130,${.16 * o})`;
     c.beginPath(); c.moveTo(d.x, FLOOR); c.lineTo(d.x + d.w, FLOOR); c.lineTo(d.x + d.w + 160, H + 40); c.lineTo(d.x - 120, H + 40); c.closePath(); c.fill();
   }
-  // the door panel, hinged on the left, swinging into the room (towards us)
-  if (t < INSIDE) { c.save(); c.beginPath(); c.rect(d.x, 0, d.w, FLOOR + 1); c.clip(); drawChar(c, t); c.restore(); }   // still in the hallway: behind the door until it opens
+  // the door panel, hinged on the left, swinging into the room (towards us). While he stands in the doorway the SVG
+  // layer clips him to the part of the opening right of the panel's edge, so the panel reads as in front of him.
   const a = o * 1.46, pw = d.w * Math.cos(a), grow = Math.sin(a);
   const fx = d.x + pw, ty = d.y - 26 * grow, by = FLOOR + 22 * grow;
   const shade = Math.round(lerp(0, 1, o) * 10);
@@ -196,7 +232,7 @@ function drawDoor(c, t) {
   c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(fx, ty); c.lineTo(fx, by); c.lineTo(d.x, FLOOR); c.closePath(); c.fill();
   if (pw > 40) {   // inset panels and the knob, foreshortened with the panel
     const P = (u, v) => [d.x + (fx - d.x) * u, lerp(d.y, ty, u) + (lerp(FLOOR, by, u) - lerp(d.y, ty, u)) * v];
-    c.fillStyle = `rgba(66,74,90,${.55})`;
+    c.fillStyle = 'rgba(66,74,90,.55)';
     for (const [u0, u1, v0, v1] of [[.12, .88, .06, .42], [.12, .88, .5, .94]]) { c.beginPath(); c.moveTo(...P(u0, v0)); c.lineTo(...P(u1, v0)); c.lineTo(...P(u1, v1)); c.lineTo(...P(u0, v1)); c.closePath(); c.fill(); }
     const [kx, ky] = P(.9, .53); c.fillStyle = '#c9a04a'; ell(c, kx, ky, 9 * Math.max(.3, pw / d.w), 9); c.fill();
   }
@@ -206,7 +242,6 @@ function windowGlow(t) { return E.o(seg(t, T.voice1[0], T.voice1[0] + .18)) * (1
 function drawSky(c, t, z, dark) {
   const g0 = windowGlow(t);
   const zs = Math.sqrt(z);
-  // sky gradient in window pixels: night blue, a little brighter while the voice speaks
   const top = mixC([7, 11, 26], [30, 44, 86], g0 * .7), bot = mixC([27, 38, 70], [86, 108, 160], g0 * .7);
   let g = c.createLinearGradient(0, 0, 0, WIN.h); g.addColorStop(0, rgbs(mixC(top, [0, 0, 0], dark))); g.addColorStop(1, rgbs(mixC(bot, [0, 0, 0], dark)));
   c.fillStyle = g; c.fillRect(WIN.cx - 4000, -100, 8000, 4000);
@@ -214,8 +249,7 @@ function drawSky(c, t, z, dark) {
   c.save(); c.translate(WIN.cx, 0); const k = zs / z; c.scale(k, k);   // sky space: 1 unit = zs screen px
   const sr = 1 / Math.sqrt(zs);
   for (const s of STARS) { const a = (.55 + .45 * Math.sin(t * s.sp + s.ph)) * (1 - dark); c.fillStyle = `rgba(235,240,255,${a})`; ell(c, s.x, s.y, s.r * sr * 1.4, s.r * sr * 1.4); c.fill(); }
-  // a crescent moon
-  c.save(); ell(c, 176, 50, 15, 15); c.clip();   // a true crescent: the disc minus an offset disc, so nothing shows when the sky darkens
+  c.save(); ell(c, 176, 50, 15, 15); c.clip();   // a true crescent: the disc minus an offset disc
   c.fillStyle = `rgba(244,236,210,${1 - dark})`; c.beginPath(); c.rect(100, -30, 160, 160); c.ellipse(183, 45, 13, 13, 0, 0, Math.PI * 2); c.fill("evenodd"); c.restore();
   c.restore();
 }
@@ -224,7 +258,6 @@ const rgbs = a => `rgb(${a.map(v => Math.round(v)).join(',')})`;
 function drawWindow(c, t) {
   const z = camZ(t), dark = E.io(seg(t, ...T.dark));
   const glow = windowGlow(t);
-  // a halo of light around it while the voice speaks
   if (glow > 0) { const g = c.createRadialGradient(WIN.cx, 60, 20, WIN.cx, 60, 420); g.addColorStop(0, `rgba(205,220,255,${.30 * glow})`); g.addColorStop(1, 'rgba(205,220,255,0)'); c.fillStyle = g; c.fillRect(WIN.cx - 460, -40, 920, 520); }
   // the trim and the sill, in the shape of the notch
   c.fillStyle = '#4a5265'; notchPath(c, WIN.cx, WIN.w + 26, WIN.h + 13, WIN.r + 10, WIN.f); c.fill();
@@ -233,11 +266,10 @@ function drawWindow(c, t) {
   // the glass: the sky, clipped to the notch shape
   c.save(); notchPath(c, WIN.cx, WIN.w, WIN.h, WIN.r, WIN.f); c.clip();
   drawSky(c, t, z, dark);
-  // a mullion and a faint reflection, which fade as the camera goes through
-  const m = 1 - seg(t, T.push[0], T.push[0] + .35);
+  const m = 1 - seg(t, T.push[0], T.push[0] + .35);   // a mullion and a faint reflection, which fade as the camera goes through
   if (m > 0) { c.fillStyle = `rgba(74,82,101,${m})`; c.fillRect(WIN.cx - 4, 0, 8, WIN.h); c.fillStyle = `rgba(255,255,255,${.05 * m})`; c.beginPath(); c.moveTo(WIN.cx - 200, 0); c.lineTo(WIN.cx - 150, 0); c.lineTo(WIN.cx - 210, WIN.h); c.lineTo(WIN.cx - 260, WIN.h); c.closePath(); c.fill(); }
   c.restore();
-  // the voice: sound waves coming down through the window
+  // the voice: sound waves coming down through the window, while it speaks
   if (t > T.voice1[0] && t < T.voice1[1] + .3) {
     const env = E.o(seg(t, T.voice1[0], T.voice1[0] + .15)) * (1 - seg(t, T.voice1[1] - .1, T.voice1[1] + .3));
     c.lineCap = 'round';
@@ -262,192 +294,413 @@ function drawLamp(c) {
   c.fillStyle = 'rgba(0,0,0,.3)'; ell(c, 1660, FLOOR + 4, 60, 9); c.fill();
   c.fillStyle = '#15171c'; ell(c, 1660, FLOOR - 4, 44, 9); c.fill();
   c.fillStyle = '#1a1d23'; c.fillRect(1656, 470, 8, FLOOR - 474);
-  // light under the shade
   let g = c.createRadialGradient(1660, 470, 4, 1660, 470, 160); g.addColorStop(0, 'rgba(255,220,150,.55)'); g.addColorStop(1, 'rgba(255,220,150,0)');
   c.fillStyle = g; c.fillRect(1480, 300, 360, 340);
   c.fillStyle = 'rgba(255,205,130,.06)'; c.beginPath(); c.moveTo(1604, 472); c.lineTo(1716, 472); c.lineTo(1830, FLOOR); c.lineTo(1490, FLOOR); c.closePath(); c.fill();
   c.fillStyle = '#d9b26c'; c.beginPath(); c.moveTo(1622, 398); c.lineTo(1698, 398); c.lineTo(1722, 472); c.lineTo(1598, 472); c.closePath(); c.fill();
   c.fillStyle = '#f0d39a'; c.fillRect(1598, 468, 124, 4);
 }
+function drawDust(c, t) {   // two puffs when the briefcase lands
+  if (t < LAND.t || t > LAND.t + .55) return;
+  const u = seg(t, LAND.t, LAND.t + .55);
+  c.fillStyle = `rgba(150,150,160,${.3 * (1 - u)})`;
+  for (const s of [-1, 1]) { ell(c, LAND.x + s * (56 + 44 * E.o(u)), FLOOR - 6 - 12 * u, 14 + 11 * u, 6 + 4 * u); c.fill(); }
+}
 
-// ================= him =================
-// Local units: feet at (0, 0), y up is negative, hat top at about -600. Drawn at S = 0.82 in the room.
-const WALKS = [
-  { t0: T.walk[0], t1: T.walk[1], x0: 430, x1: 1080, stride: 128, A: .34, B: 8 },
-  { t0: T.shuffle[0], t1: T.shuffle[1], x0: 1080, x1: 960, stride: 44, A: .16, B: 3 },
+// ================= his rig (from mascot-options.html, unchanged) =================
+const C = {
+  suit: '#16181e', suitFar: '#0d0e12', lapel: '#22252d', seam: '#2e323c',
+  shirt: '#ebe6dc', shirtShade: '#c9c3b6', tie: '#b3352c', tieDark: '#8e2a23', tieHi: '#d2483d',
+  hat: '#0b0b0e', hatTop: '#25272e', band: '#b3352c', bandHi: '#d2483d',
+  pupil: '#1a1209', shoe: '#0a0a0c', spat: '#c4beb2', spatShade: '#948e82',
+  rimBody: '#4b3d32', rimFar: '#302822', rimHead: '#554a5c', rimHat: '#524030'
+};
+const R = d => d * Math.PI / 180;
+// (0, L) rotated by a degrees, the way SVG rotate() turns it: positive swings a hanging limb toward -x.
+const dirv = (L, a) => [-L * Math.sin(R(a)), L * Math.cos(R(a))];
+const add = (p, v) => [p[0] + v[0], p[1] + v[1]];
+const f = n => Math.round(n * 10) / 10;
+let uid = 0;
+function lit(d, fill, rim, dx = -5, dy = 3, extra = '') {
+  const id = 'lc' + (uid++);
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})" ${extra}><path d="${d}" fill="${rim}"/><path d="${d}" fill="${fill}" transform="translate(${dx} ${dy})"/></g>`;
+}
+function capD(p, q, w0, w1) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, n = [-dy / L, dx / L];
+  const r0 = w0 / 2, r1 = w1 / 2, P = (o, r, s) => `${f(o[0] + n[0] * r * s)} ${f(o[1] + n[1] * r * s)}`;
+  return `M${P(p, r0, 1)} L${P(q, r1, 1)} A${r1} ${r1} 0 0 0 ${P(q, r1, -1)} L${P(p, r0, -1)} A${r0} ${r0} 0 0 0 ${P(p, r0, 1)}Z`;
+}
+const DEFS = `<defs>
+  <linearGradient id="gSuit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e0f13"/><stop offset=".4" stop-color="#1b1d24"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+  <linearGradient id="gCrown" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#060607"/><stop offset=".38" stop-color="#1c1e24"/><stop offset=".75" stop-color="#0e0f12"/><stop offset="1" stop-color="#060607"/></linearGradient>
+  <radialGradient id="gHead" cx=".4" cy=".7" r=".8"><stop offset="0" stop-color="#283046"/><stop offset="1" stop-color="#141824"/></radialGradient>
+  <linearGradient id="gBrimShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060a" stop-opacity=".85"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/></linearGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc45e" stop-opacity=".6"/><stop offset=".45" stop-color="#f5b642" stop-opacity=".22"/><stop offset="1" stop-color="#f5b642" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gEye" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#fff4d6"/><stop offset=".55" stop-color="#ffd27a"/><stop offset="1" stop-color="#eea33a"/></radialGradient>
+  <radialGradient id="gHand" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#2c3347"/><stop offset="1" stop-color="#161a27"/></radialGradient>
+  <radialGradient id="gShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gCase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4430"/><stop offset="1" stop-color="#4a2f20"/></linearGradient>
+</defs>`;
+function eye(x, y, e, m, sx) {
+  const s = e.scale || 1, w = e.w * s, h = e.h * s / 2;
+  const yL = m > 0 ? e.yOut : e.yIn, yR = m > 0 ? e.yIn : e.yOut;
+  const uL = m > 0 ? e.uOut : e.uIn, uR = m > 0 ? e.uIn : e.uOut, dL = m > 0 ? e.dOut : e.dIn, dR = m > 0 ? e.dIn : e.dOut;
+  const k = (e.cx || .25) * w;
+  const up = `M${f(-w / 2)} ${f(yL)} C${f(-k)} ${f(-2 * h * uL + yL)} ${f(k)} ${f(-2 * h * uR + yR)} ${f(w / 2)} ${f(yR)}`;
+  const d = `${up} C${f(k)} ${f(2 * h * dR + yR)} ${f(-k)} ${f(2 * h * dL + yL)} ${f(-w / 2)} ${f(yL)}Z`;
+  const id = 'ec' + (uid++), [px, py] = e.look;
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(sx)} 1)">
+    <ellipse cx="0" cy="${f(h * .2)}" rx="${f(w * .98)}" ry="${f(h * 2.6 + 8)}" fill="url(#gGlow)"/>
+    <clipPath id="${id}"><path d="${d}"/></clipPath>
+    <path d="${d}" fill="url(#gEye)"/>
+    <g clip-path="url(#${id})">
+      <circle cx="${f(px)}" cy="${f(py)}" r="${f(e.pr * s)}" fill="${C.pupil}"/>
+      <circle cx="${f(px + e.pr * .4)}" cy="${f(py - e.pr * .42)}" r="${f(e.pr * .32)}" fill="#fff6e0" opacity=".9"/>
+      <path d="${up}" fill="none" stroke="#b86d12" stroke-width="6" opacity=".45"/>
+    </g>
+  </g>`;
+}
+function eyesOf(turn, e, y) {
+  const near = lerp(-38, 54, turn), far = lerp(38, 104, turn);
+  let s = eye(near, y, e, 1, lerp(1, .8, turn));
+  if (turn < .85) s = eye(far, y + turn * 2, e, -1, lerp(1, .52, turn / .85)) + s;
+  return s;
+}
+function headOf(turn, shade = 0) {
+  const cx = lerp(0, 14, turn), rt = 76, rj = 92, top = -176, jx = lerp(0, 8, turn);
+  const d = `M${f(cx - rt)} -104 C${f(cx - rt)} -150 ${f(cx - 46)} ${top} ${f(cx)} ${top} C${f(cx + 46)} ${top} ${f(cx + rt)} -150 ${f(cx + rt)} -104
+    C${f(cx + rt + 2)} -82 ${f(cx + rj + jx)} -66 ${f(cx + rj + jx)} -42 C${f(cx + rj + jx)} -10 ${f(cx + 58)} 4 ${f(cx)} 4
+    C${f(cx - 58)} 4 ${f(cx - rj)} -10 ${f(cx - rj)} -42 C${f(cx - rj)} -66 ${f(cx - rt - 2)} -82 ${f(cx - rt)} -104Z`;
+  const id = 'hc' + (uid++);
+  return `${lit(d, 'url(#gHead)', C.rimHead, -6, 2)}
+    <clipPath id="${id}"><path d="${d}"/></clipPath>
+    <rect x="-120" y="-190" width="260" height="${f(84 + shade)}" fill="url(#gBrimShade)" clip-path="url(#${id})"/>`;
+}
+function hatOf(turn) {
+  const bw = lerp(170, 172, turn), ry = lerp(24, 8, turn), dip = lerp(0, 78, turn);
+  const cw0 = lerp(88, 100, turn), cw1 = lerp(64, 78, turn), ch = 98, dent = lerp(0, -10, turn);
+  const brim = `M${-bw} 2 C${f(-bw + 6)} ${f(-ry * 1.25)} ${f(bw - 6)} ${f(-ry * 1.25)} ${bw} 2
+    C${f(bw + 4)} ${f(ry * .5)} ${f(dip + bw * .5)} ${f(ry * 1.25)} ${f(dip)} ${f(ry * 1.3 + 7)}
+    C${f(dip - bw * .5)} ${f(ry * 1.25)} ${f(-bw - 4)} ${f(ry * .5)} ${-bw} 2Z`;
+  const crown = `M${f(-cw0)} 2 C${f(-cw0 + 2)} -40 ${f(-cw1 - 6)} ${-ch + 30} ${f(-cw1)} ${-ch + 14}
+    C${f(-cw1 + 8)} ${-ch - 7} ${f(dent - 36)} ${-ch - 9} ${f(dent)} ${-ch + 9}
+    C${f(dent + 36)} ${-ch - 9} ${f(cw1 - 8)} ${-ch - 7} ${f(cw1)} ${-ch + 14}
+    C${f(cw1 + 6)} ${-ch + 30} ${f(cw0 - 2)} -40 ${f(cw0)} 2 Q${f(dip * .5)} ${f(2 + ry * .8)} ${f(-cw0)} 2Z`;
+  const id = 'hk' + (uid++);
+  const px = lerp(0, 56, turn);
+  const bowX = lerp(-cw0 + 6, -cw0 + 36, turn);
+  return `<g>
+    <path d="${brim}" fill="${C.hat}"/>
+    <path d="M${f(-bw + 10)} 0 C${f(-bw + 14)} ${f(-ry * 1.12)} ${f(bw - 14)} ${f(-ry * 1.12)} ${f(bw - 10)} 0
+      C${f(bw * .7)} ${f(ry * .5)} ${f(dip + bw * .4)} ${f(ry * .95)} ${f(dip)} ${f(ry * .95 + 2)}
+      C${f(dip - bw * .4)} ${f(ry * .95)} ${f(-bw * .7)} ${f(ry * .5)} ${f(-bw + 10)} 0Z" fill="#17191f"/>
+    <path d="M${f(-bw + 16)} ${f(-ry * .5)} C${f(-bw * .5)} ${f(-ry * 1.12)} ${f(bw * .5)} ${f(-ry * 1.12)} ${f(bw - 16)} ${f(-ry * .5)}" fill="none" stroke="${C.hatTop}" stroke-width="4" stroke-linecap="round"/>
+    ${lit(crown, 'url(#gCrown)', C.rimHat, -6, 3)}
+    <clipPath id="${id}"><path d="${crown}"/></clipPath>
+    <g clip-path="url(#${id})">
+      <path d="M-150 -20 Q${f(dip * .5)} ${f(-20 + ry * .8)} 150 -20 L150 8 Q${f(dip * .5)} ${f(8 + ry * .8)} -150 8Z" fill="${C.band}"/>
+      <path d="M-150 -20 Q${f(dip * .5)} ${f(-20 + ry * .8)} 150 -20" stroke="${C.bandHi}" stroke-width="7" fill="none"/>
+      <path d="M${f(bowX)} -20 l15 0 l-3 24 l-15 0Z" fill="${C.tieDark}"/>
+      <path d="M${f(px - 30)} ${-ch + 22} C${f(px - 38)} ${-ch + 44} ${f(px - 34)} ${-ch + 58} ${f(px - 25)} ${-ch + 68}" fill="none" stroke="#2a2d35" stroke-width="5" stroke-linecap="round"/>
+      <path d="M${f(px + 30)} ${-ch + 22} C${f(px + 38)} ${-ch + 44} ${f(px + 34)} ${-ch + 58} ${f(px + 25)} ${-ch + 68}" fill="none" stroke="#2a2d35" stroke-width="5" stroke-linecap="round" opacity="${f(1 - turn)}"/>
+    </g>
+  </g>`;
+}
+function torsoGeom(turn) {
+  const t = turn;
+  return {
+    cx: lerp(0, 66, t), cxw: lerp(0, 52, t),
+    nS: [lerp(-178, -72, t), -262], fS: [lerp(178, 86, t), -262],
+    nW: [lerp(-52, -44, t), -80], fW: [lerp(52, 58, t), -80],
+    nH: [lerp(-68, -52, t), 40], fH: [lerp(68, 70, t), 40],
+    chest: lerp(0, 30, t), top: -306
+  };
+}
+function torso(turn) {
+  const g = torsoGeom(turn), { cx, cxw, nS, fS, nW, fW, nH, fH, top } = g;
+  const body = `M${f(nH[0])} ${nH[1]} C${f(nH[0] + 6)} 0 ${f(nW[0] - 2)} -50 ${f(nW[0])} ${nW[1]}
+    C${f(nW[0] - 12)} -150 ${f(nS[0])} -200 ${f(nS[0])} ${nS[1]}
+    C${f(nS[0])} -290 ${f(nS[0] + 30)} ${top} ${f(nS[0] + 72)} ${top}
+    L${f(fS[0] - 72)} ${top} C${f(fS[0] - 30)} ${top} ${f(fS[0])} -290 ${f(fS[0])} ${fS[1]}
+    C${f(fS[0] + g.chest)} -200 ${f(fW[0] + 12 + g.chest * .5)} -150 ${f(fW[0])} ${fW[1]}
+    C${f(fW[0] + 2)} -50 ${f(fH[0] - 6)} 0 ${f(fH[0])} ${fH[1]}
+    C${f(fH[0] - 20)} 44 ${f(cxw + 14)} 30 ${f(cxw + 3)} -6 C${f(cxw - 8)} 30 ${f(nH[0] + 20)} 44 ${f(nH[0])} ${nH[1]}Z`;
+  const nw = 34, k = 1 - turn * .6;
+  const ct = top - 6, vY = -150;
+  const shirt = `M${f(cx - nw)} ${ct} L${f(cx + nw * k)} ${ct} L${f(cxw + 3)} ${vY} Z`;
+  const tie = `M${f(cx - 8)} -288 L${f(cx + 8 * k)} -288 L${f(cx + 1 + 14 * k)} -184 L${f(cxw + 3)} -164 L${f(cx - 13)} -184Z`;
+  const knot = `M${f(cx - 13)} -302 L${f(cx + 13 * k)} -302 L${f(cx + 8 * k)} -284 L${f(cx - 8)} -284Z`;
+  const lap = (s, kk) => `M${f(cx + s * nw * kk)} ${ct} L${f(cx + s * (nw + 56) * kk)} -276 L${f(cx + s * (nw + 30) * kk)} -268 L${f(cx + s * (nw + 52) * kk)} -240 L${f(cxw + 3 + s * 6 * kk)} ${vY + 12} L${f(cxw + 3)} ${vY}Z`;
+  const collar = (s, kk) => `M${f(cx + s * (nw + 4) * kk)} ${ct - 2} L${f(cx + s * 5 * kk)} -288 L${f(cx + s * 26 * kk)} -278Z`;
+  const pocketX = cx + lerp(84, 34, turn) * k;
+  const back = `${lit(body, 'url(#gSuit)', C.rimBody, -6, 3)}
+      <path d="${shirt}" fill="${C.shirt}"/>
+      <path d="M${f(cx - nw)} ${ct} L${f(cxw + 3)} ${vY} L${f(cx - nw + 14)} ${ct}Z" fill="${C.shirtShade}" opacity=".5"/>
+      <path d="${tie}" fill="${C.tie}"/>
+      <path d="M${f(cx + 3)} -282 L${f(cx + 6)} -190" stroke="${C.tieHi}" stroke-width="3" opacity=".6"/>
+      <path d="${lap(-1, 1)}" fill="${C.lapel}"/>
+      ${turn < .9 ? `<path d="${lap(1, k)}" fill="${C.lapel}"/>` : ''}
+      ${turn < .9 ? `<path d="M${f(pocketX - 16 * k)} -214 L${f(pocketX + 18 * k)} -214 L${f(pocketX + 11 * k)} -231 L${f(pocketX + 2 * k)} -222 L${f(pocketX - 8 * k)} -233Z" fill="${C.shirt}"/>
+      <path d="M${f(pocketX - 24 * k)} -213 L${f(pocketX + 26 * k)} -213" stroke="${C.seam}" stroke-width="3"/>` : ''}
+      <circle cx="${f(cxw + 3 - 16 * (1 - turn))}" cy="-118" r="5" fill="${C.seam}"/>
+      <circle cx="${f(cxw + 3 + 16 * k)}" cy="-118" r="5" fill="${C.seam}"/>
+      <circle cx="${f(cxw + 3 - 16 * (1 - turn))}" cy="-84" r="5" fill="${C.seam}"/>
+      <circle cx="${f(cxw + 3 + 16 * k)}" cy="-84" r="5" fill="${C.seam}"/>`;
+  const front = `<path d="${collar(-1, 1)}" fill="${C.shirt}"/>
+      ${turn < .9 ? `<path d="${collar(1, k)}" fill="${C.shirt}"/>` : ''}
+      <path d="${knot}" fill="${C.tieDark}"/>`;
+  return { back, front, g };
+}
+function armOf(side, turn, a, g) {
+  const sh = side === 'n' ? [g.nS[0] + 44, -246] : [g.fS[0] - 44, -246];
+  const el = add(sh, dirv(114, a[0])), ang = a[0] + a[1], wr = add(el, dirv(98, ang));
+  const fill = side === 'n' ? C.suit : C.suitFar, rim = side === 'n' ? C.rimBody : C.rimFar;
+  let s = lit(capD(sh, el, 66, 48) + capD(el, wr, 48, 40), fill, rim, -4, 2);
+  const cuff = add(el, dirv(90, ang));
+  { const c2 = add(cuff, dirv(9, ang)), n = dirv(20, ang - 90); s += `<path d="M${f(cuff[0] + n[0])} ${f(cuff[1] + n[1])} L${f(c2[0] + n[0])} ${f(c2[1] + n[1])} L${f(c2[0] - n[0])} ${f(c2[1] - n[1])} L${f(cuff[0] - n[0])} ${f(cuff[1] - n[1])}Z" fill="${C.shirt}"/>`; }
+  s += handOf(add(wr, dirv(4, ang)), ang, a[2], side);
+  return { s, wr };
+}
+function handOf(p, ang, kind, side) {
+  const m = side === 'n' ? 1 : -1;
+  let inner;
+  if (kind === 'palm') {
+    const s = -Math.sin(R(ang)) >= 0 ? 1 : -1;
+    return `<g transform="translate(${f(p[0])} ${f(p[1])}) scale(${s} 1)">
+      <path d="M-4 -12 C8 -4 30 -6 44 -22 C54 -30 60 -20 54 -8 C44 12 18 18 2 14 C-12 10 -14 -6 -4 -12Z" fill="url(#gHand)"/>
+      <ellipse cx="14" cy="-16" rx="7" ry="13" transform="rotate(-24 14 -16)" fill="url(#gHand)"/>
+      <path d="M8 2 C20 4 34 0 44 -10" stroke="#0d1018" stroke-width="2.5" fill="none" opacity=".7"/></g>`;
+  }
+  if (kind === 'hip') inner = `<ellipse cx="0" cy="18" rx="26" ry="22" fill="url(#gHand)"/><path d="M-14 30 q14 6 28 0" stroke="#0d1018" stroke-width="2.5" fill="none" opacity=".7"/>`;
+  else inner = `<ellipse cx="0" cy="24" rx="24" ry="27" fill="url(#gHand)"/><ellipse cx="${20 * m}" cy="13" rx="9" ry="15" transform="rotate(${25 * m} ${20 * m} 13)" fill="url(#gHand)"/><path d="M-12 42 q12 6 24 0" stroke="#0d1018" stroke-width="2.5" fill="none" opacity=".6"/>`;
+  return `<g transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f(ang)})">${inner}</g>`;
+}
+function legOf(side, turn, l) {
+  const hipX = side === 'n' ? lerp(-26, 4, turn) : lerp(26, 24, turn);
+  const hp = [hipX, 0], kn = add(hp, dirv(114, l[0])), an = add(kn, dirv(110, l[0] + l[1]));
+  const fill = side === 'n' ? C.suit : C.suitFar, rim = side === 'n' ? C.rimBody : C.rimFar;
+  let s = lit(capD(hp, kn, 58, 38) + capD(kn, an, 38, 24), fill, rim, -4, 2);
+  s += shoeOf(an, turn, l[2] || 0);
+  return s;
+}
+function shoeOf(p, turn, tilt) {
+  const toe = lerp(14, 64, turn), heel = lerp(-26, -26, turn);
+  const d = `M${f(heel + 6)} -8 C${f(heel - 4)} 0 ${f(heel - 4)} 24 ${f(heel + 8)} 24 L${f(toe - 4)} 24 C${f(toe + 12)} 24 ${f(toe + 14)} 10 ${f(toe)} 4 C${f(toe - 16)} -4 14 -12 ${f(heel + 6)} -8Z`;
+  const spat = `M${f(heel + 4)} -12 C${f(heel - 2)} -2 ${f(heel - 2)} 8 ${f(heel + 2)} 14 L${f(lerp(14, 30, turn))} 12 C${f(lerp(18, 38, turn))} 4 ${f(lerp(16, 32, turn))} -6 ${f(lerp(10, 22, turn))} -12Z`;
+  return `<g transform="translate(${f(p[0])} ${f(p[1] - 4)}) rotate(${f(tilt)})"><path d="${d}" fill="${C.shoe}"/>
+    <path d="${spat}" fill="${C.spat}"/><path d="M${f(heel + 1)} 10 L${f(lerp(14, 30, turn))} 9" stroke="${C.spatShade}" stroke-width="3"/>
+    <path d="M${f(toe - 16)} 6 q9 -2 14 4" stroke="#6a6f7e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
+}
+const legDrop = l => 114 * Math.cos(R(l[0])) + 110 * Math.cos(R(l[0] + l[1]));
+// The whole figure, feet at (0, 0), from a turn, a pose P and an eye shape e. `hook` is drawn just before the near arm
+// (the briefcase while he carries it, so his hand closes over its handle).
+function figureSVG(turn, P, e, hook = '') {
+  const T_ = torso(turn), g = T_.g;
+  const nA = armOf('n', turn, P.n, g), fA = armOf('f', turn, P.f, g);
+  const hat = P.hat, neck = [g.cx + P.head[1], -292 + P.head[2]];
+  const head = `<g transform="translate(${f(neck[0])} ${f(neck[1])}) rotate(${f(P.head[0])})">
+      ${headOf(turn, hat[1] < 0 ? -hat[1] * 1.6 : 0)}
+      ${eyesOf(turn, e, -68)}
+      <g transform="translate(${f(lerp(0, 12, turn) + hat[2])} ${f(-118 - hat[1])}) rotate(${f(hat[0])})">${hatOf(turn)}</g>
+    </g>`;
+  const hy = hipY(P), lift = clamp(-P.hip[1] / 60);
+  return `<g>
+    <ellipse cx="${f(P.hip[0] + lerp(0, 14, turn))}" cy="4" rx="${f(lerp(150, 140, turn) * (1 - .25 * lift))}" ry="16" fill="url(#gShadow)" opacity="${f(1 - .4 * lift)}"/>
+    <g transform="translate(${f(P.hip[0])} ${f(hy)})">
+      <g transform="rotate(${f(P.spine)})">${fA.s}</g>
+      ${legOf('f', turn, P.lf)}
+      ${legOf('n', turn, P.ln)}
+      <g transform="rotate(${f(P.spine)})">${T_.back}${head}${T_.front}${hook}${nA.s}</g>
+    </g>
+  </g>`;
+}
+const hipY = P => -Math.max(legDrop(P.ln), legDrop(P.lf)) - 20 + P.hip[1];
+
+// ================= his acting =================
+// Poses: hip [x, dy] (dy < 0 lifts him off the floor), spine lean (+ = toward screen-right), head [tilt, dx, dy],
+// arms n (near) and f (far) [upper, bend, hand], legs ln and lf [thigh, knee, shoe tilt], hat [tilt, lift, dx].
+// stand, slump and roll are the rig's own; the others are new for this scene.
+const POSE = {
+  tired:   { hip: [0, 0], spine: 5, head: [6, 4, 8], n: [3, -4, 'open'], f: [-6, -6, 'open'], ln: [6, -2, 0], lf: [-9, 4, 3], hat: [4, -7, 4] },
+  walk:    { hip: [0, 0], spine: 7, head: [3, 4, 6], n: [4, -4, 'open'], f: [-8, -10, 'open'], ln: [0, 4, 0], lf: [0, 4, 0], hat: [3, -6, 3] },
+  bend:    { hip: [0, 0], spine: 30, head: [8, 8, 12], n: [26, -10, 'open'], f: [-34, -40, 'open'], ln: [-54, 106, 0], lf: [-46, 92, 0], hat: [6, -6, 4] },
+  stand:   { hip: [0, 0], spine: -3, head: [-4, 0, 0], n: [6, -6, 'open'], f: [-8, 8, 'open'], ln: [7, -2, 0], lf: [-13, 5, 4], hat: [7, 0, 6] },
+  slump:   { hip: [0, 0], spine: 10, head: [5, 8, 12], n: [-8, -4, 'open'], f: [-12, -4, 'open'], ln: [-10, 24, 0], lf: [6, 20, 0], hat: [-5, -12, 6] },
+  startle: { hip: [0, -26], spine: -7, head: [-8, -2, -12], n: [34, -40, 'open'], f: [-40, -50, 'open'], ln: [6, 8, 4], lf: [-12, 14, 8], hat: [-6, 38, -2] },
+  look:    { hip: [0, 0], spine: -5, head: [-13, -2, -4], n: [12, -12, 'open'], f: [-12, -10, 'open'], ln: [7, -2, 0], lf: [-13, 5, 3], hat: [-5, 4, 2] },
+  flat:    { hip: [0, 0], spine: -2, head: [-9, -1, -2], n: [8, -8, 'open'], f: [-10, -4, 'open'], ln: [7, -2, 0], lf: [-13, 5, 3], hat: [-2, 0, 3] },
+  deadpan: { hip: [0, 0], spine: -2, head: [-2, 0, 0], n: [8, -8, 'open'], f: [-8, 6, 'open'], ln: [8, -2, 0], lf: [-12, 6, 2], hat: [3, -2, 4] },
+  roll:    { hip: [-4, 0], spine: -3, head: [-8, -2, 0], n: [30, -82, 'hip'], f: [-4, -86, 'palm'], ln: [8, -2, 0], lf: [-12, 8, 0], hat: [-6, 4, 0] },
+  sag:     { hip: [-4, 0], spine: 2, head: [4, 2, 6], n: [30, -82, 'hip'], f: [-6, -70, 'palm'], ln: [8, -2, 0], lf: [-12, 8, 0], hat: [-2, -4, 2] },
+  lookUp:  { hip: [0, 0], spine: -4, head: [-12, -2, -2], n: [8, -10, 'open'], f: [-8, -6, 'open'], ln: [7, -2, 0], lf: [-13, 5, 3], hat: [-4, 0, 3] },
+};
+const POSES_T = [
+  [0, POSE.tired], [T.turnIn[0], POSE.tired], [T.turnIn[1] + .05, POSE.walk], [T.walk[1], POSE.walk], [T.turnOut[1], POSE.tired],
+  [T.bend[1], POSE.bend], [T.rise[0], POSE.bend], [T.rise[1], POSE.stand], [7.15, POSE.slump, 'o'], [T.snap, POSE.slump],
+  [T.snap + .11, POSE.startle, 'o'], [T.lookWin[1] + .12, POSE.look], [9.95, POSE.look], [10.4, POSE.flat], [T.turnCam[0], POSE.flat],
+  [T.turnCam[1], POSE.deadpan], [T.roll[0] + .1, POSE.deadpan], [T.roll[1], POSE.roll], [12.95, POSE.roll], [13.6, POSE.sag],
+  [T.lookUp[0], POSE.sag], [T.lookUp[1], POSE.lookUp],
 ];
-function charState(t) {
-  const st = {};
-  st.x = kf(t, [[T.walk[0], 430], [T.walk[1], 1080, 's'], [T.shuffle[0], 1080], [T.shuffle[1], 960, 's']]);
-  let leg = 0, bob = 0, wf = 0, dir = 0;
-  for (const w of WALKS) if (t > w.t0 && t < w.t1) {
-    const u = seg(t, w.t0, w.t1), p = Math.abs(st.x - w.x0) / w.stride;
-    wf = clamp(1.5 * Math.sin(Math.PI * u)); dir = Math.sign(w.x1 - w.x0);
-    leg = w.A * wf * Math.sin(Math.PI * p); bob = -w.B * wf * Math.pow(Math.cos(Math.PI * p), 2);
-  }
-  st.legL = leg; st.legR = -leg; st.dir = dir; st.wf = wf;
-  const hop = t > T.snap && t < T.snap + .3 ? -20 * Math.sin(Math.PI * seg(t, T.snap, T.snap + .3)) : 0;
-  const dip = kf(t, [[4.1, 0], [4.42, 26], [4.6, 26], [4.95, 6], [6.72, 6], [6.86, 0, 'o']]);
-  st.y = bob + hop + dip;
-  st.sq = kf(t, [[0, .985], [4.1, .985], [4.42, .93], [4.6, .93], [4.95, .965], [6.72, .965], [6.8, 1.06, 'o'], [7.02, 1], [8.95, 1], [9.38, 1.03], [9.95, .955], [10.2, .96], [11.0, .96], [11.25, 1]]);
-  st.sx = kf(t, [[8.5, 1], [8.62, .9, 'o'], [8.82, 1]]);
-  st.sh = kf(t, [[0, 6], [4.1, 6], [4.62, 10], [5.05, 16], [6.72, 16], [6.82, -5, 'o'], [7.1, -2], [8.5, -2], [8.95, 2], [9.38, -8], [9.95, 16], [11.0, 14], [11.25, 6]]);
-  st.hd = kf(t, [[0, 8], [4.1, 8], [4.62, 12], [5.05, 17], [6.72, 17], [6.8, -6, 'o'], [7.1, -3], [8.5, -3], [8.95, 0], [9.38, -5], [9.95, 16], [11.0, 14], [11.25, -5]]);
-  st.lean = dir * .045 * wf + kf(t, [[4.1, 0], [4.42, .07], [4.6, .07], [4.95, 0]]);
-  st.tilt = kf(t, [[8.95, 0], [9.3, -.06], [9.7, .05], [9.95, 0]]);   // the head follows the eye-roll a little
-  // the eyes: tired slits, a long blink, snapped wide, a deadpan stare at us, an eye-roll, tired again, up at the window
-  const e = {};
-  e.top = kf(t, [[0, 3.2], [5.2, 3.2], [5.6, .5], [5.9, .5], [6.35, 2.6], [T.snap - .02, 2.6], [T.snap + .06, 19, 'o'], [T.snap + .24, 16], [7.7, 16], [7.76, .8], [7.86, 16], [8.5, 16], [8.8, 7], [8.95, 4.5], [9.3, 9], [9.7, 4.5], [9.95, 3.2], [11.0, 3.2], [11.22, 6.5]]);
-  e.bot = kf(t, [[0, 3.6], [5.2, 3.6], [5.6, .5], [5.9, .5], [6.35, 3], [T.snap - .02, 3], [T.snap + .06, 15, 'o'], [T.snap + .24, 13], [7.7, 13], [7.76, .8], [7.86, 13], [8.5, 13], [8.8, 5], [9.95, 3.6], [11.0, 3.6], [11.22, 5]]);
-  e.tilt = kf(t, [[0, .1], [T.snap - .02, .1], [T.snap + .06, 0], [9.75, 0], [9.95, .08], [11.0, .08], [11.22, 0]]);
-  e.px = kf(t, [[0, 0], [1.15, 0], [1.45, 5], [4.0, 5], [4.8, 0], [T.snap - .02, 0], [T.snap + .06, -3, 'o'], [8.5, -3], [8.75, 0], [10.2, 0], [10.4, -6], [11.0, -6], [11.22, -1]]);
-  e.py = kf(t, [[0, 1], [1.15, 1], [1.45, 2], [4.0, 3], [4.4, 5], [4.8, 2], [T.snap - .02, 2], [T.snap + .06, -5, 'o'], [8.5, -5], [8.75, 0], [9.95, 0], [10.15, 3], [11.0, 3], [11.22, -6]]);
-  if (t > T.roll[0] && t < T.roll[1]) {   // pupils go up and around: left, top, right, back to the middle
-    const u = seg(t, ...T.roll), th = Math.PI + Math.PI * E.s(u), rho = 7.2 * Math.sqrt(Math.sin(Math.PI * u));
-    e.px = rho * Math.cos(th); e.py = rho * Math.sin(th);
-  }
-  e.pr = lerp(4.6, 6, clamp((e.top - 7) / 9));
-  st.eye = e;
-  return st;
+const TURN = [[0, .5], [T.turnIn[0], .5], [T.turnIn[1], .85], [T.turnOut[0], .85], [T.turnOut[1], .5], [T.turnCam[0], .5], [T.turnCam[1], .3], [T.lookUp[0], .3], [T.lookUp[1], .4]];
+// The walk: T.steps steps, each half a turn of the phase. Thighs swing opposite each other; the leg swinging forward
+// bends its knee most as it passes the other (so the shoe clears the floor); arms swing against the legs (the near
+// arm only a little: it carries the briefcase). The amplitude eases in over the first step and out over the last.
+const AMP = 21;
+function gait(t) {
+  const [w0, w1] = T.walk; if (t <= w0 || t >= w1) return null;
+  const u = (t - w0) / (w1 - w0), phi = T.steps * Math.PI * u, ramp = 1.1 / T.steps;
+  const env = E.s(clamp(u / ramp)) * E.s(clamp((1 - u) / ramp));
+  const s = Math.sin(phi), c = Math.cos(phi), A = AMP * env;
+  const thN = -A * s, thF = A * s;
+  // the standing leg stays nearly straight (knee 4), so the swinging one is always the shorter and the hand-over
+  // from one foot to the other happens exactly when the feet are furthest apart
+  const cs = Math.cos(phi + .35);   // the knee bends most a little before the legs pass each other
+  const kN = 4 + 40 * env * Math.max(0, cs) ** 1.3, kF = 4 + 40 * env * Math.max(0, -cs) ** 1.3;
+  const tN = .6 * (kN - 4) + 10 * env * Math.max(0, c) * Math.max(0, -s), tF = .6 * (kF - 4) + 10 * env * Math.max(0, -c) * Math.max(0, s);   // the toe pushes off as the foot lifts
+  // the standing leg: the near one from heel strike at phi = pi/2 to lift-off at 3pi/2, then the far one
+  return { env, s, ln: [thN, kN, tN], lf: [thF, kF, tF], stance: c < 0 ? 'n' : 'f' };
 }
-// the briefcase: carried in his right hand, then put down; its handle position in room pixels
-const CASE = { w: 100, h: 72 };
-function charMatrix(st) { return new DOMMatrix().translate(st.x, FLOOR + st.y).rotate(st.lean * 180 / Math.PI).scale(S * st.sx * (1 + (1 - st.sq) * .5), S * st.sq); }
-const SHOULDER_R = (st) => ({ x: 88, y: -316 + st.sh });
-function fkHand(st, ang, len) { const m = charMatrix(st), p = SHOULDER_R(st); return m.transformPoint(new DOMPoint(p.x - len * Math.sin(ang), p.y + len * Math.cos(ang))); }
-function caseState(t, st) {
-  const swing = -st.legL * .22;   // it swings a little with the walk
-  const carried = fkHand(st, -.1 + swing, 168);
-  const u = E.io(seg(t, ...T.putDown));
-  if (t < T.putDown[0]) return { hx: carried.x, hy: carried.y, held: 1, sq: 1 };
-  // from his hand at the start of the put-down to the floor, beside his feet
-  const st0 = charState(T.putDown[0]); const c0 = fkHand(st0, -.1, 168);
-  const fx = c0.x + 34, fy = FLOOR - CASE.h - 14;
-  const land = t >= T.putDown[1] ? Math.exp(-(t - T.putDown[1]) * 16) * Math.sin((t - T.putDown[1]) * 30) : 0;
-  return { hx: lerp(c0.x, fx, u), hy: lerp(c0.y, fy, u), held: 1 - E.io(seg(t, T.putDown[1] + .04, T.putDown[1] + .35)), sq: 1 - .08 * land };
-}
-function drawCase(c, cs, t) {
-  const x = cs.hx, top = cs.hy + 14, h = CASE.h * cs.sq, y = top + (CASE.h - h);
-  c.fillStyle = 'rgba(0,0,0,.35)'; ell(c, x, FLOOR + 2, 62, 8); c.globalAlpha = clamp((top + CASE.h - (FLOOR - 120)) / 120); c.fill(); c.globalAlpha = 1;
-  c.strokeStyle = '#3a2418'; c.lineWidth = 7; c.beginPath(); c.moveTo(x - 17, top + 2); c.quadraticCurveTo(x - 17, top - 16, x, top - 16); c.quadraticCurveTo(x + 17, top - 16, x + 17, top + 2); c.stroke();
-  c.fillStyle = '#5b3a28'; rrect(c, x - CASE.w / 2, y, CASE.w, h, 9); c.fill();
-  c.fillStyle = '#4a2f20'; c.fillRect(x - CASE.w / 2 + 3, y + h * .62, CASE.w - 6, 4);
-  c.fillStyle = '#6c4632'; c.fillRect(x - CASE.w / 2 + 8, y + 4, CASE.w - 16, 3);
-  c.fillStyle = '#c9a04a'; c.fillRect(x - 32, y + 8, 12, 9); c.fillRect(x + 20, y + 8, 12, 9);
-  // dust when it lands
-  if (t > T.putDown[1] && t < T.putDown[1] + .5) {
-    const u = seg(t, T.putDown[1], T.putDown[1] + .5);
-    c.fillStyle = `rgba(150,150,160,${.28 * (1 - u)})`;
-    for (const s of [-1, 1]) { ell(c, x + s * (54 + 40 * E.o(u)), FLOOR - 6 - 10 * u, 14 + 10 * u, 6 + 4 * u); c.fill(); }
+function poseAt(t) {
+  const P = kfObj(t, POSES_T);
+  const g = gait(t);
+  if (g) {
+    const wb = clamp(g.env * 3);   // hand the legs over from the standing pose to the gait quickly, without a jump
+    P.ln = P.ln.map((v, i) => lerp(v, g.ln[i], wb)); P.lf = P.lf.map((v, i) => lerp(v, g.lf[i], wb));
+    P.n = [P.n[0] + 5 * g.s * g.env, P.n[1], P.n[2]];
+    P.f = [P.f[0] - 24 * g.s * g.env, P.f[1] - 16 * Math.max(0, g.s) * g.env, P.f[2]];
+    P.head = [P.head[0] + 1.5 * Math.abs(g.s) * g.env, P.head[1], P.head[2]];
   }
+  // "Ahh…": a slow, weary shake of the head while he says it
+  const sh = seg(t, T.voice2[0], T.voice2[0] + .9);
+  if (sh > 0 && sh < 1) P.head = [P.head[0] + 4 * Math.sin(sh * Math.PI * 3) * Math.sin(sh * Math.PI), P.head[1], P.head[2]];
+  return P;
 }
-function drawEye(c, x, y, side, e) {
-  const w = 24, top = Math.max(.35, e.top), bot = Math.max(.35, e.bot);
-  c.save(); c.translate(x, y); c.rotate(side * e.tilt);
-  // the glow, in the shadow of the brim
-  const open = clamp((top + bot) / 12, .15, 2.6);
-  c.save(); c.globalCompositeOperation = 'lighter'; c.scale(1, .55 + .12 * open);
-  let g = c.createRadialGradient(0, 0, 2, 0, 0, w * 1.9); g.addColorStop(0, `rgba(255,214,128,${.34 + .1 * open})`); g.addColorStop(.5, `rgba(245,170,60,${.13 + .05 * open})`); g.addColorStop(1, 'rgba(245,170,60,0)');
-  c.fillStyle = g; c.fillRect(-w * 2, -w * 2, w * 4, w * 4); c.restore();
-  // the almond
-  c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(0, -2 * top, w, 0); c.quadraticCurveTo(0, 2 * bot, -w, 0); c.closePath();
-  g = c.createRadialGradient(0, -1, 1, 0, 0, w); g.addColorStop(0, '#ffe3a3'); g.addColorStop(1, '#ffcf72');
-  c.fillStyle = g; c.fill();
-  c.save(); c.clip(); c.fillStyle = '#1a1209'; ell(c, e.px * side * 0 + e.px, e.py, e.pr, e.pr); c.fill(); c.restore();
-  c.restore();
+// Where his feet are, so the planted foot never slides: during the walk his x is integrated from the walk's start
+// (fixed 1/240 s steps, so the answer depends on t alone); at each heel strike (gait().stance changes) that foot is
+// planted, and the body moves so that the planted foot stays where it landed. STEPS lists those footfalls.
+const X0 = 418;
+function ankleX(P, turn, side) {
+  const l = side === 'n' ? P.ln : P.lf, hipX = side === 'n' ? lerp(-26, 4, turn) : lerp(26, 24, turn);
+  return P.hip[0] + hipX - 114 * Math.sin(R(l[0])) - 110 * Math.sin(R(l[0] + l[1]));
 }
-function drawChar(c, t) {
-  const st = charState(t), m = charMatrix(st), cs = caseState(t, st);
-  // contact shadow
-  c.fillStyle = 'rgba(0,0,0,.34)'; ell(c, st.x, FLOOR + 3, 86 - 6 * Math.abs(st.y) / 20, 11); c.fill();
-  c.save(); c.setTransform(c.getTransform().multiply(m));
-  // legs, behind the jacket
-  for (const s of [-1, 1]) {
-    const a = s < 0 ? st.legL : st.legR;
-    c.save(); c.translate(s * 26, -160); c.rotate(a);
-    c.fillStyle = '#0c0d10'; rrect(c, -20, -4, 40, 156, 12); c.fill();
-    c.fillStyle = '#050506'; ell(c, s * 6 + st.dir * 8, 152, 30, 12); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.10)'; ell(c, s * 6 + st.dir * 8 - 8, 146, 12, 3); c.fill();
-    c.restore();
+function walkSim(tEnd, log) {
+  const [w0, w1] = T.walk; const te = Math.min(tEnd, w1);
+  if (te <= w0) return X0;
+  let x = X0, P = poseAt(w0), turn = kf(w0, TURN);
+  let stance = 'f', plant = x + S * ankleX(P, turn, stance);
+  for (let k = 1; ; k++) {
+    const tt = Math.min(te, w0 + k / 240);
+    P = poseAt(tt); turn = kf(tt, TURN);
+    x = plant - S * ankleX(P, turn, stance);
+    const g = gait(tt);
+    if (g && g.stance !== stance) { stance = g.stance; plant = x + S * ankleX(P, turn, stance); if (log) log.push(tt); }
+    if (tt >= te) break;
   }
-  const sh = st.sh;
-  // jacket: sloping shoulders like the logo's
-  let g = c.createLinearGradient(0, -340, 0, -140); g.addColorStop(0, '#121317'); g.addColorStop(1, '#060607');
-  c.fillStyle = g; c.beginPath();
-  c.moveTo(-36, -340 + sh * .4); c.quadraticCurveTo(-94, -334 + sh, -100, -286 + sh); c.lineTo(-84, -142); c.quadraticCurveTo(0, -128, 84, -142); c.lineTo(100, -286 + sh); c.quadraticCurveTo(94, -334 + sh, 36, -340 + sh * .4); c.closePath(); c.fill();
-  // shirt, tie, lapels
-  c.fillStyle = '#e9e5dc'; c.beginPath(); c.moveTo(-34, -342 + sh * .4); c.lineTo(34, -342 + sh * .4); c.lineTo(4, -238); c.lineTo(-4, -238); c.closePath(); c.fill();
-  c.fillStyle = '#8e2a23'; c.beginPath(); c.moveTo(-9, -336 + sh * .4); c.lineTo(9, -336 + sh * .4); c.lineTo(6, -320 + sh * .3); c.lineTo(-6, -320 + sh * .3); c.closePath(); c.fill();
-  c.fillStyle = '#b3352c'; c.beginPath(); c.moveTo(-6, -320 + sh * .3); c.lineTo(6, -320 + sh * .3); c.lineTo(10, -252); c.lineTo(0, -238); c.lineTo(-10, -252); c.closePath(); c.fill();
-  c.fillStyle = '#1b1d22';
-  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 36, -342 + sh * .4); c.lineTo(s * 4, -232); c.lineTo(s * 22, -232); c.lineTo(s * 66, -318 + sh * .8); c.closePath(); c.fill(); }
-  c.fillStyle = '#2a2d35'; ell(c, 0, -214, 4.5, 4.5); c.fill(); ell(c, 0, -184, 4.5, 4.5); c.fill();
-  // head (drawn before the arms so a raised hand would cross it; the arms hang at his sides)
-  const hx = 0, hy = -404 + st.hd;
-  c.save(); c.translate(hx, hy); c.rotate(st.tilt);
-  g = c.createRadialGradient(-22, -26, 6, 0, 0, 86); g.addColorStop(0, '#272b36'); g.addColorStop(1, '#14161c');
-  c.fillStyle = g; ell(c, 0, 0, 74, 68); c.fill();
-  // the shadow under the brim
-  c.save(); ell(c, 0, 0, 74, 68); c.clip(); g = c.createRadialGradient(0, -60, 4, 0, -44, 90); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-80, -80, 160, 120); c.restore();
-  drawEye(c, -30, -8, -1, st.eye); drawEye(c, 30, -8, 1, st.eye);
-  // the hat: crown with the pinch, red band, curved brim (logo.svg at a third of its size)
-  const by = -50;
-  g = c.createLinearGradient(-70, 0, 70, 0); g.addColorStop(0, '#050506'); g.addColorStop(.55, '#121317'); g.addColorStop(1, '#050506');
-  c.fillStyle = g; c.beginPath(); c.moveTo(-68, by - 2); c.lineTo(-68, by - 176); c.quadraticCurveTo(-68, by - 184, -60, by - 184); c.lineTo(60, by - 184); c.quadraticCurveTo(68, by - 184, 68, by - 176); c.lineTo(68, by - 2); c.closePath(); c.fill();
-  c.strokeStyle = '#23262d'; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, by - 164); c.quadraticCurveTo(-4, by - 140, 0, by - 116); c.stroke();
-  c.fillStyle = '#b3352c'; c.fillRect(-68, by - 44, 136, 16); c.fillStyle = '#d2483d'; c.fillRect(-68, by - 44, 136, 3);
-  c.fillStyle = '#050506'; c.beginPath();
-  c.moveTo(-112, by + 2); c.quadraticCurveTo(0, by - 26, 112, by + 2); c.quadraticCurveTo(119, by + 10, 109, by + 15); c.quadraticCurveTo(0, by - 6, -109, by + 15); c.quadraticCurveTo(-119, by + 10, -112, by + 2); c.closePath(); c.fill();
-  c.strokeStyle = '#2a2d35'; c.lineWidth = 2; c.beginPath(); c.moveTo(-104, by + 2); c.quadraticCurveTo(0, by - 21, 104, by + 2); c.stroke();
-  c.restore();
-  // arms: left swings with the walk; right holds the case (or reaches for it, then lets go)
-  const armL = .08 - st.legL * .55;
-  drawArm(c, -88, -316 + sh, armL, 168);
-  let armR = -.1 - st.legL * .22, lenR = 168;
-  if (cs.held > 0) {   // reach the handle
-    const p = m.inverse().transformPoint(new DOMPoint(cs.hx, cs.hy));
-    const dx = p.x - 88, dy = p.y - (-316 + sh);
-    const aIK = Math.atan2(-dx, dy), lIK = Math.hypot(dx, dy);
-    armR = lerp(armR, aIK, cs.held); lenR = lerp(lenR, lIK, cs.held);
-  }
-  c.restore();
-  if (cs.held < 1 || t >= T.putDown[0]) drawCase(c, cs, t);   // on the floor: behind his hand
-  c.save(); c.setTransform(c.getTransform().multiply(m));
-  drawArm(c, 88, -316 + sh, armR, lenR);
-  c.restore();
-  if (t < T.putDown[0]) drawCase(c, cs, t);                    // carried: in front of him
+  return x;
 }
-function drawArm(c, x, y, a, len) {   // a tapered sleeve that starts inside the shoulder, so the arm grows out of the jacket
-  c.save(); c.translate(x, y); c.rotate(a);
-  c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(-20, -16, 0, -16); c.quadraticCurveTo(20, -16, 20, 0); c.lineTo(15, len - 10); c.lineTo(-15, len - 10); c.closePath();
-  c.fillStyle = "#131418"; c.fill(); c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 2; c.stroke();
-  c.fillStyle = '#e9e5dc'; c.fillRect(-14, len - 16, 28, 6);
-  c.fillStyle = '#1e212a'; ell(c, 0, len - 2, 15, 15); c.fill();
-  c.restore();
+const XEND = walkSim(T.walk[1]);
+const STEPS = (() => { const a = []; walkSim(T.walk[1], a); return a; })();
+function himX(t) { return t <= T.walk[0] ? X0 : t >= T.walk[1] ? XEND : walkSim(t); }
+
+// Eyes. calm/tired/startled/roll are the rig's; flat (unimpressed, half-lidded) is new.
+const EYE = {
+  tired:    { w: 54, h: 34, uIn: .2, uOut: .1, dIn: .55, dOut: .5, yIn: -1, yOut: 7, pr: 9, look: [4, 6], scale: 1, cx: .25 },
+  startled: { w: 52, h: 54, uIn: .67, uOut: .67, dIn: .67, dOut: .67, yIn: 0, yOut: 0, pr: 6, look: [-4, -8], scale: 1.1, cx: .5 },
+  flat:     { w: 54, h: 30, uIn: .3, uOut: .22, dIn: .5, dOut: .45, yIn: 0, yOut: 4, pr: 8.5, look: [-10, -6], scale: 1, cx: .25 },
+  roll:     { w: 54, h: 34, uIn: .5, uOut: .8, dIn: .6, dOut: .55, yIn: 3, yOut: 2, pr: 9, look: [-13, -12], scale: 1, cx: .25 },
+};
+const withLook = (e, look) => Object.assign({}, e, { look });
+const EYES_T = [
+  [0, withLook(EYE.tired, [5, 6])], [T.walk[0], withLook(EYE.tired, [8, 3])], [T.turnOut[1], withLook(EYE.tired, [1, 8])],
+  [T.rise[1], withLook(EYE.tired, [2, 7])], [T.snap, withLook(EYE.tired, [2, 5])],
+  [T.snap + .07, withLook(EYE.startled, [-3, -4]), 'o'], [T.lookWin[1], withLook(EYE.startled, [-11, -10])], [9.75, withLook(EYE.startled, [-11, -10])],
+  [10.35, withLook(EYE.flat, [-11, -9])], [T.turnCam[0], withLook(EYE.flat, [-11, -9])], [T.turnCam[1], withLook(EYE.flat, [-2, 1])],
+  [T.roll[0], withLook(EYE.flat, [-2, 1])], [T.roll[0] + .3, withLook(EYE.roll, [6, -4])], [T.roll[1], EYE.roll], [12.95, EYE.roll],
+  [13.35, withLook(EYE.tired, [0, 3])], [T.lookUp[0], withLook(EYE.tired, [0, 3])], [T.lookUp[1], withLook(EYE.flat, [-11, -9])],
+];
+const BLINKS = [[T.blink[0], T.blink[1]], [11.36, 11.6], [5.05, 5.2], [2.6, 2.74]];   // [close starts, open again]
+function eyesAt(t) {
+  const e = kfObj(t, EYES_T);
+  if (t > T.roll[0] && t < T.roll[1]) {   // the roll: the pupils go up to the right, over the top, and down to the up-left corner
+    const u = seg(t, T.roll[0], T.roll[1]), a = Math.PI * .78 * E.s(u);
+    const start = [-2, 1], arc = [13 * Math.cos(a), -4 - 9 * Math.sin(a)];
+    const w = E.o(clamp(u / .25));
+    e.look = [lerp(start[0], arc[0], w), lerp(start[1], arc[1], w)];
+  }
+  let b = 1;
+  for (const [a, z] of BLINKS) if (t > a && t < z) { const m = (a + z) / 2, half = (z - a) / 2; b = Math.min(b, .06 + .94 * Math.pow(Math.abs(t - m) / half, 1.6)); }
+  e.h *= b;
+  return e;
+}
+
+// The briefcase: in his near hand until T.release, then it drops the last few centimetres and lands (the thud).
+const CASE = { w: 98, h: 68 };
+function gripWorld(t) {   // where his near fist holds the handle, in room pixels
+  const P = poseAt(t), turn = kf(t, TURN), g = torsoGeom(turn);
+  const sh = [g.nS[0] + 44, -246], el = add(sh, dirv(114, P.n[0])), ang = P.n[0] + P.n[1], wr = add(el, dirv(98, ang)), gp = add(wr, dirv(34, ang));
+  const a = R(P.spine), x = gp[0] * Math.cos(a) - gp[1] * Math.sin(a), y = gp[0] * Math.sin(a) + gp[1] * Math.cos(a);
+  return [himX(t) + S * (P.hip[0] + x), FLOOR + S * (hipY(P) + y)];
+}
+const LAND = (() => {
+  const [x, y] = gripWorld(T.release), rest = FLOOR - CASE.h - 12;   // the handle's top when the case stands on the floor
+  const h = Math.max(4, rest - y), fall = Math.sqrt(2 * h / 3200);
+  return { x, y0: y, y1: rest, t: T.release + fall };
+})();
+function caseAt(t) {
+  if (t < T.release) { const [x, y] = gripWorld(t); const g = gait(t); return { x, y, rot: g ? -4 * g.s * g.env : 0, held: true, sq: 1 }; }
+  const y = t < LAND.t ? LAND.y0 + .5 * 3200 * (t - T.release) ** 2 : LAND.y1;
+  const k = t > LAND.t ? Math.exp(-(t - LAND.t) * 16) * Math.sin((t - LAND.t) * 34) : 0;
+  return { x: LAND.x, y, rot: 0, held: false, sq: 1 - .07 * k };
+}
+function caseSVG(cs) {   // origin: the top of the handle; it hangs below
+  const { w, h } = CASE, hh = h * cs.sq;
+  return `<g transform="translate(${f(cs.x)} ${f(cs.y)}) rotate(${f(cs.rot)})">
+    <path d="M-19 16 Q-19 -2 0 -2 Q19 -2 19 16" fill="none" stroke="#3a2418" stroke-width="8"/>
+    <g transform="translate(0 ${f(12 + h - hh)})">
+      <rect x="${-w / 2}" y="0" width="${w}" height="${f(hh)}" rx="10" fill="url(#gCase)"/>
+      <rect x="${-w / 2 + 3}" y="${f(hh * .6)}" width="${w - 6}" height="4" fill="#3d2619"/>
+      <rect x="${-w / 2 + 9}" y="4" width="${w - 18}" height="3" fill="#7c5038"/>
+      <rect x="-34" y="8" width="12" height="9" rx="2" fill="#c9a04a"/><rect x="22" y="8" width="12" height="9" rx="2" fill="#c9a04a"/>
+    </g></g>`;
+}
+
+// ================= him, on the SVG layer, through the same camera =================
+const himSvg = document.getElementById('him');
+function drawHim(t, cam) {
+  if (t >= T.shrink[0]) { himSvg.innerHTML = ''; return; }
+  uid = 0;
+  const P = poseAt(t), turn = kf(t, TURN), e = eyesAt(t), X = himX(t), cs = caseAt(t);
+  let hook = '';
+  if (cs.held) {   // the case, drawn in room pixels from inside his body's frame: undo the body's transforms first
+    hook = `<g transform="rotate(${f(-P.spine)}) translate(${f(-P.hip[0])} ${f(-hipY(P))}) scale(${f(1 / S * 1000) / 1000}) translate(${f(-X)} ${-FLOOR})">${caseSVG(cs)}</g>`;
+  }
+  let body = `<g transform="translate(${f(X)} ${FLOOR}) scale(${S})">${figureSVG(turn, P, e, hook)}</g>`;
+  if (t < INSIDE) {   // still in the doorway: only the opening shows him, right of the door's free edge
+    const x0 = Math.max(DOOR.x, doorEdge(t));
+    body = `<clipPath id="dc"><rect x="${f(x0)}" y="${DOOR.y}" width="${f(DOOR.x + DOOR.w - x0)}" height="${FLOOR + 8 - DOOR.y}"/></clipPath><g clip-path="url(#dc)">${body}</g>`;
+  }
+  let floorCase = '';
+  if (!cs.held) floorCase = `<ellipse cx="${f(cs.x)}" cy="${FLOOR + 2}" rx="64" ry="8" fill="#000" opacity="${f(.4 * clamp((cs.y - LAND.y0 + 30) / 60))}"/>${caseSVG(cs)}`;
+  himSvg.innerHTML = DEFS + `<g transform="translate(960 ${f(540 + cam.shake)}) scale(${f(cam.z * 1e4) / 1e4}) translate(${f(-cam.cx)} ${f(-cam.cy)})">${body}${floorCase}</g>`;
 }
 
 // ================= the Mac: white plate, the top of the screen, the notch =================
 const NOTCH = { cx: 960, w: 380, h: 80, r: 30, f: 10 };
 function drawScreen(c, t) {
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-  // the top of the screen: bezel and menu bar (the same proportions as the walkthrough's)
   c.fillStyle = '#0a0a0b'; c.beginPath(); c.roundRect(120, 0, 1680, 14, [16, 16, 0, 0]); c.fill();
   c.fillStyle = '#EEF0F3'; c.fillRect(120, 14, 1680, 52);
   c.fillStyle = '#2a2d33'; c.textBaseline = 'middle';
   c.font = '700 22px "Helvetica Neue", Helvetica, Arial'; c.fillText('Search', 156, 41);
-  c.font = '400 22px "Helvetica Neue", Helvetica, Arial';
-  let x = 156 + c.measureText('Search').width + 34; c.font = '700 22px "Helvetica Neue", Helvetica, Arial'; x = 156 + c.measureText('Search').width + 34;
+  let x = 156 + c.measureText('Search').width + 34;
   c.font = '400 22px "Helvetica Neue", Helvetica, Arial';
   for (const s of ['File', 'Edit', 'View', 'History']) { c.fillText(s, x, 41); x += c.measureText(s).width + 34; }
   c.textAlign = 'right'; c.fillText('9:41 PM', 1766, 41); c.textAlign = 'left';
   // the black: everything is still the night sky, then it becomes the notch
-  const SHR = v => { const u = seg(v, ...T.shrink); return .5 * E.o(u) + .5 * E.io(u); };   // it starts contracting at once and lands softly
+  const SHR = v => { const u = seg(v, ...T.shrink); return .5 * E.o(u) + .5 * E.io(u); };
   const u = SHR(t);
-  // the frame is all black at the switch, so the shape may start at any size that covers it: just over the frame,
-  // so the rounded corners show from the first frame and it reads as the notch contracting, not a curtain going up
   const big = { w: 2240, h: 1240, r: 230, f: 40 };
   const n = { w: loglerp(big.w, NOTCH.w, u), h: loglerp(big.h, NOTCH.h, u), r: loglerp(big.r, NOTCH.r, u), f: loglerp(big.f, NOTCH.f, u) };
-  // motion blur while it shrinks: copies at the sizes it had during the last half frame, averaged as coverage
   const a = Math.log(loglerp(big.w, NOTCH.w, SHR(t - 1 / 120))), b = Math.log(loglerp(big.w, NOTCH.w, SHR(t + 1 / 120)));
   const k = Math.min(.12, .5 * (Math.exp(Math.abs(a - b)) - 1));
   if (k > .003) {
@@ -462,14 +715,14 @@ function drawScreen(c, t) {
 // ================= one frame =================
 const $ = id => document.getElementById(id);
 function caption(el, t, [a, b]) {
-  const u = E.o(seg(t, a, a + .14)) * (1 - E.i(seg(t, b - .12, b)));
-  el.style.opacity = u.toFixed(3); el.style.transform = `translateY(${((1 - E.o(seg(t, a, a + .2))) * 12).toFixed(2)}px)`;
+  const u = E.o(seg(t, a, a + .16)) * (1 - E.i(seg(t, b - .2, b)));
+  el.style.opacity = u.toFixed(3); el.style.transform = `translateY(${((1 - E.o(seg(t, a, a + .22))) * 12).toFixed(2)}px)`;
 }
 function card(t) {
   const el = $('card'), inn = $('cardIn');
   const u = E.o(seg(t, ...T.page)), out = E.io(seg(t, ...T.pageOut));
   if (t < T.page[0] || out >= 1) { el.style.opacity = 0; return; }
-  const F0 = { x: NOTCH.cx - NOTCH.w / 2, y: 0, w: NOTCH.w, h: NOTCH.h }, F1 = { x: 310, y: 128, w: 1300, h: 775 };   // the page at 1.25x, so it reads on a phone
+  const F0 = { x: NOTCH.cx - NOTCH.w / 2, y: 0, w: NOTCH.w, h: NOTCH.h }, F1 = { x: 310, y: 128, w: 1300, h: 775 };
   const w = loglerp(F0.w, F1.w, u), h = loglerp(F0.h, F1.h, u);
   const x = lerp(F0.x + F0.w / 2, F1.x + F1.w / 2, u) - w / 2, y = lerp(F0.y, F1.y, u);
   el.style.left = x.toFixed(2) + 'px'; el.style.top = (y + 26 * out).toFixed(2) + 'px'; el.style.width = w.toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px';
@@ -483,8 +736,9 @@ function card(t) {
 window.seek = function (t) {
   if (cv.width !== W * Math.max(1, window.devicePixelRatio || 1)) setup();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const cam = camera(t);
   if (t < T.shrink[0]) {
-    const cam = camera(t), k = t > T.push[0] ? zoomK(t) : 0;
+    const k = t > T.push[0] ? zoomK(t) : 0;
     const c = k > .003 ? octx : ctx;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W * DPR, H * DPR);
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -500,36 +754,29 @@ window.seek = function (t) {
   } else {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawScreen(ctx, t); ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
-  caption($('cap1'), t, T.voice1); caption($('cap2'), t, T.voice2);
+  drawHim(t, cam);
+  caption($('cap1'), t, T.cap1); caption($('cap2'), t, T.cap2);
   card(t);
 };
 
 // ================= the cues, from the same numbers =================
+// Voice cues name the recorded clip by speaker and order (audio/recorded/window-1, him-1); gain evens out their levels
+// (window-1 is about 8 dB quieter than his clips).
 window.CUES = function () {
   const r2 = v => Math.round(v * 100) / 100;
   const cues = [
-    { t: 0.28, end: 0.9, kind: 'sfx', name: 'door', note: 'door opens' },
-    { t: 2.38, end: 2.6, kind: 'sfx', name: 'door', note: 'door shuts behind him' },
-  ];
-  // footsteps: a foot lands each time the walk phase passes a half step
-  for (const [wi, w] of WALKS.entries()) {
-    let prev = null;
-    for (let t = w.t0; t <= w.t1; t += 1 / 600) {
-      const x = kf(t, [[T.walk[0], 430], [T.walk[1], 1080, 's'], [T.shuffle[0], 1080], [T.shuffle[1], 960, 's']]);
-      const p = Math.abs(x - w.x0) / w.stride - .5, k = Math.floor(p);
-      if (prev !== null && k > prev && k >= 0) cues.push({ t: r2(t), kind: 'sfx', name: 'step', note: wi ? 'shuffle, soft' : 'heavy, tired' });
-      prev = k;
-    }
-  }
-  cues.push(
-    { t: r2(T.putDown[1]), kind: 'sfx', name: 'bag-thud' },
-    { t: 4.85, end: 5.6, kind: 'sfx', name: 'sigh', note: 'a soft exhale of relief as he slumps' },
-    { t: T.voice1[0], end: T.voice1[1], kind: 'voice', who: 'window', text: 'YouTube… cute cats.' },
-    { t: T.sigh[0], end: T.sigh[1], kind: 'sfx', name: 'sigh', note: 'the long-suffering one, through the nose during the eye-roll; the voice’s Ahh carries on from it' },
-    { t: T.voice2[0], end: T.voice2[1], kind: 'voice', who: 'consigliere', text: 'Ahh… not again.' },
-    { t: T.push[0], end: T.push[1] + .05, kind: 'sfx', name: 'whoosh', note: 'the push into the window' },
+    { t: r2(T.doorOpen[0] - .02), end: r2(T.doorOpen[1]), kind: 'sfx', name: 'door', note: 'door opens' },
+    { t: r2(T.doorClose[1] - .2), end: r2(T.doorClose[1] + .05), kind: 'sfx', name: 'door', note: 'door shuts behind him' },
+    ...STEPS.map(s => ({ t: r2(s), kind: 'sfx', name: 'step', gain: .7, note: 'heavy, tired' })),
+    { t: r2(LAND.t), kind: 'sfx', name: 'bag-thud' },
+    { t: T.sigh1, end: r2(T.sigh1 + .8), kind: 'sfx', name: 'sigh', note: 'a long exhale of relief as he slumps' },
+    { t: T.voice1[0], end: T.voice1[1], kind: 'voice', who: 'window', gain: 2.2, text: 'YouTube… cute cats.' },
+    { t: r2(T.snap + .3), kind: 'sfx', name: 'step', gain: .5, note: 'he lands from the jump' },
+    { t: T.sigh2, end: r2(T.sigh2 + .5), kind: 'sfx', name: 'sigh', gain: .6, note: 'the long-suffering one, through the nose, during the eye-roll' },
+    { t: T.voice2[0], end: T.voice2[1], kind: 'voice', who: 'him', gain: .9, text: 'Ahh… not again.' },
+    { t: T.push[0], end: r2(T.push[1] + .05), kind: 'sfx', name: 'whoosh', note: 'the push into the window' },
     { t: T.shrink[0], end: T.shrink[1], kind: 'sfx', name: 'whoosh', note: 'softer: the black becomes the notch' },
-  );
+  ];
   return cues.sort((a, b) => a.t - b.t);
 };
 window.READY = Promise.resolve();

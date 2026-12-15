@@ -314,7 +314,7 @@ document.documentElement.style.setProperty('--vw',VW+'px');
 $('fx').width=VW*2;$('fx').height=VH*2;
 const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ACC=CSSV('--accent'),INK=CSSV('--ink'),PLATE=CSSV('--plate');
-const DT60=1/60,PD=.4,FD=.45;const W=VW+120;   // pan: one frame width plus a margin in 0.4 s; focus pull 0.45 s
+const DT60=1/60,PD=.55,FD=.6;const W=VW+120;   // pan: one frame width plus a margin in 0.55 s; focus pull 0.6 s (cut 1: 0.4 and 0.45, too snappy)
 
 function put(el,o){if(!el)return;el.style.transform=`translate(${(+(o.x??0)).toFixed(2)}px,${(+(o.y??0)).toFixed(2)}px) scale(${o.s??1})`;el.style.opacity=o.op??1;el.style.filter=o.f||'';}
 function pop(el,t,t0,o={}){const u=seg(t,t0,t0+.34);put(el,{x:o.x??0,y:o.y??0,s:u?lerp(.6,1,bo(u))*(o.s??1):.6,op:eo(seg(t,t0,t0+.14))});return u;}
@@ -402,10 +402,38 @@ function burst(t,t0,src,dst){const g=seg(t,t0,t0+.9);if(g<=0||g>=1)return;const 
 // a timer, the jobs and his head in the menu bar, music with its words, the screen turned round, a picture of a dog that
 // becomes him, a script of one's own, a question with one's own key, and the end card. Every name, song, job, page and
 // answer on screen is made up, except the artist asked for by voice (Arijit Singh), named in text only.
-const DUR=[6.4,3.8,4.2,3.2,4.2,4.8,3.4,4.4,3.4,3.6,3.6];   // K1 box · K2 voice · K3 stash · K4 timer · K5 jobs · K6 music · K7 flip · K8 character · K9 commands · K10 ask · K11 end
+// Each shot is written in its own "authored" seconds (ADUR, the cut-1 timings, 45 s in all). Cut 2 was "too fast", so
+// every shot plays through a time warp (PACE): a base slowdown b, slower stretches s [[from, to, factor]] (typing at
+// about 9 characters a second, pointer moves, things to read) and holds h [[at, seconds]] placed only where nothing but
+// the character moves (calm on a result, a caption read in full). DUR[] (real seconds) and ST[] follow from it.
+const ADUR=[6.4,3.8,4.2,3.2,4.2,4.8,3.4,4.4,3.4,3.6,3.6];   // K1 box · K2 voice · K3 stash · K4 timer · K5 jobs · K6 music · K7 flip · K8 character · K9 commands · K10 ask · K11 end
+const PACE=[
+ {b:1.04,s:[[1.0,2.0,1.55],[4.3,4.8,1.35]],h:[[3.46,1.3],[5.95,1.0]]},                  // K1: yt cute cats, gnail
+ {b:1.04,s:[[.6,2.0,1.3]],h:[]},                                                         // K2: the spoken words
+ {b:1.04,s:[[.2,1.42,1.35]],h:[[2.5,1.2],[4.12,1.45]]},                                  // K3: drag, drop, pull
+ {b:1.04,s:[[.4,.95,1.8]],h:[[1.45,1.0],[2.6,.9]]},                                     // K4: timer 10
+ {b:1.04,s:[[0,1.2,1.3],[1.2,2.4,1.3]],h:[[.9,.8],[3.95,.8]]},                           // K5: his head, the jobs
+ {b:1.04,s:[[.9,1.6,1.3],[2.0,2.76,1.3],[2.76,3.5,2.2],[4.4,4.8,3.0]],h:[]},             // K6: player, lyrics, beside the notch
+ {b:1.04,s:[[0,2.82,1.62],[2.82,3.4,2.4]],h:[]},                                          // K7: flip 90, flip, flip 270
+ {b:1.04,s:[[0,.8,1.3],[.8,2.22,1.3],[2.6,3.2,1.6]],h:[[2.22,.8],[4.1,1.2]]},             // K8: the dog becomes him
+ {b:1.04,s:[[1.0,1.6,1.8],[2.96,3.6,2.4]],h:[[.5,1.0]]},                                 // K9: the script, "weather"
+ {b:1.04,s:[[.36,1.74,2.1],[2.98,3.6,3.0]],h:[]},                                        // K10: the question, the answer
+ {b:1.1,s:[[1.7,3.6,1.6]],h:[]}];                                                       // K11: end card, held 3 s and more
+// a shot's warp: w(real) → authored, u(authored) → real (a hold maps to its start); past either end at the base rate
+function mkW(a,p){const xs=[...new Set([0,a,...p.s.flatMap(q=>[q[0],q[1]]),...p.h.map(q=>q[0])])].sort((m,n)=>m-n);
+  const fac=x=>{for(const [x0,x1,f] of p.s)if(x>=x0&&x<x1)return f;return p.b;};const P=[[0,0]];let r=0;
+  xs.forEach((x,i)=>{for(const [hx,hs] of p.h)if(Math.abs(hx-x)<1e-9){r+=hs;P.push([r,x]);}if(i<xs.length-1){const nx=xs[i+1];r+=(nx-x)*fac((x+nx)/2);P.push([r,nx]);}});
+  const L=r;return{L,w:R=>{if(R<=0)return R/p.b;if(R>=L)return a+(R-L)/p.b;for(let i=1;i<P.length;i++)if(R<=P[i][0]){const [r0,x0]=P[i-1],[r1,x1]=P[i];return r1>r0?lerp(x0,x1,(R-r0)/(r1-r0)):x0;}return a;},
+    u:A=>{if(A<=0)return A*p.b;if(A>=a)return L+(A-a)*p.b;for(let i=1;i<P.length;i++)if(A<=P[i][1]){const [r0,x0]=P[i-1],[r1,x1]=P[i];return x1>x0?lerp(r0,r1,(A-x0)/(x1-x0)):r0;}return L;}};}
+const WW=ADUR.map((a,i)=>mkW(a,PACE[i]));
+const DUR=WW.map(w=>+w.L.toFixed(3));
 const ST=[0];for(const d of DUR)ST.push(+(ST[ST.length-1]+d).toFixed(3));const END=ST[ST.length-1];
+const AST=[0];for(const d of ADUR)AST.push(+(AST[AST.length-1]+d).toFixed(3));
 const TOFF=+(Q.get('toff')||0);
-window.FILM={SC:'K',HOLDS:{},SLOW:1,R0:TOFF,TOFF,warp:x=>x,unwarp:x=>x};
+// for audit.js: film seconds ↔ authored film seconds, and every hold in authored film seconds
+const shotAt=(arr,x)=>{let i=0;while(i<arr.length-2&&x>=arr[i+1])i++;return i;};
+window.FILM={SC:'K',HOLDS:{K:PACE.flatMap((p,i)=>p.h.map(([x,s])=>[+(AST[i]+x).toFixed(3),s]))},SLOW:1,R0:TOFF,TOFF,
+  warp:t=>{const i=shotAt(ST,t);return AST[i]+WW[i].w(t-ST[i]);},unwarp:A=>{const i=shotAt(AST,A);return ST[i]+WW[i].u(A-AST[i]);}};
 window.clipDur=(a,b)=>Math.min(b??END,END)-a;window.END=END;window.ST=ST;window.DUR=DUR;
 
 // ---------- pieces ----------
@@ -622,8 +650,8 @@ function measure(){['K5','K6','K8'].forEach(id=>{$(id).style.display='block';$(i
 
 // ---------- K1: ⌘ ⌘, "yt cute cats", Return: the row bursts into the page; then "gnail" opens the mail ----------
 const cam1=T=>K(T,[{t:0,cx:960,cy:540,m:1},{t:.72,cx:960,cy:540,m:1},{t:1.1,cx:740,cy:230,m:1.6},{t:2.28,cx:745,cy:232,m:1.62},{t:2.7,cx:960,cy:400,m:1.02},
-  {t:3.75,cx:960,cy:400,m:1.02},{t:4.2,cx:740,cy:230,m:1.6},{t:4.98,cx:745,cy:232,m:1.62},{t:5.4,cx:960,cy:400,m:1.02},{t:DUR[0],cx:960,cy:405,m:1.03}]);
-G.push(['K1',ST[0],ST[1]+PD,t=>{const T=t-ST[0];const c=cam1(T);setCam('K1',c);
+  {t:3.75,cx:960,cy:400,m:1.02},{t:4.2,cx:740,cy:230,m:1.6},{t:4.98,cx:745,cy:232,m:1.62},{t:5.4,cx:960,cy:400,m:1.02},{t:ADUR[0],cx:960,cy:405,m:1.03}]);
+G.push(['K1',ST[0],ST[1]+PD,t=>{const R=t-ST[0],T=WW[0].w(R);const c=cam1(T);setCam('K1',c);
   keyP($('k1a'),T,[[.12,1.05],[3.5,4.2]],[.36,3.72]);keyP($('k1b'),T,[[.12,1.05],[3.5,4.2]],[.6,3.9]);keyP($('k1r'),T,[[1.95,2.4],[4.72,5.16]],[2.28,5.0]);
   notch($('n1'),T,[kf(0,N0),kf(.7,N0),kf(1.05,NB2),kf(1.4,NB2),kf(1.62,NB),kf(2.3,NB),kf(2.62,NL),kf(3.55,NL),kf(3.82,N0),kf(3.96,N0),kf(4.28,NB),kf(5.02,NB),kf(5.34,NL),kf(9,NL)]);
   const second=T>=3.7;
@@ -634,15 +662,15 @@ G.push(['K1',ST[0],ST[1]+PD,t=>{const T=t-ST[0];const c=cam1(T);setCam('K1',c);
   if(T>=2.3&&T<3.22)FXQ.push(()=>burst(T,2.3,rr($('K1r0')),rr($('pa1'))));
   if(T>=5.02&&T<5.94)FXQ.push(()=>burst(T,5.02,rr($('K1r0')),rr($('pb1'))));
   $('K1l').style.opacity=second?seg(T,5.2,5.36):seg(T,2.5,2.66)*(1-seg(T,3.5,3.62));
-  setText($('K1lt'),second?'inbox. i didn’t peek.':'opening youtube. mamma mia.');sprT($('K1sp'),t);
+  setText($('K1lt'),T>=3.9?'inbox. i didn’t peek.':'opening youtube. mamma mia.');sprT($('K1sp'),t);
   const ua=eo(seg(T,2.75,3.1)),da=eio(seg(T,3.5,3.78));put($('pa1'),{op:ua*(1-da),y:lerp(20,0,ua)+30*da,f:ua<1||da>0?`blur(${(6*(1-ua)+8*da).toFixed(2)}px)`:''});
   const ub=eo(seg(T,5.47,5.82));put($('pb1'),{op:ub,y:lerp(20,0,ub),f:ub<1?`blur(${(6*(1-ub)).toFixed(2)}px)`:''});
   cap($('c1a'),T,2.72,3.62);cap($('c1b'),T,5.3);
-  return mix(tout('pan',t-ST[1]),camFx(cam1,T));}]);
+  return mix(tout('pan',t-ST[1]),camFx(x=>cam1(WW[0].w(x)),R));}]);
 
 // ---------- K2: hold the right Option key, say "play arijit singh", let go: it plays ----------
-const cam2=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.4,cx:960,cy:300,m:1.3},{t:.75,cx:900,cy:250,m:1.32},{t:2.1,cx:902,cy:250,m:1.33},{t:2.5,cx:960,cy:280,m:1.3},{t:DUR[1],cx:960,cy:282,m:1.31}]);
-G.push(['K2',ST[1],ST[2]+PD,t=>{const T=t-ST[1];const c=cam2(T);setCam('K2',c);
+const cam2=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.4,cx:960,cy:300,m:1.3},{t:.75,cx:900,cy:250,m:1.32},{t:2.1,cx:902,cy:250,m:1.33},{t:2.5,cx:960,cy:280,m:1.3},{t:ADUR[1],cx:960,cy:282,m:1.31}]);
+G.push(['K2',ST[1],ST[2]+PD,t=>{const R=t-ST[1],T=WW[1].w(R);const c=cam2(T);setCam('K2',c);
   keyP($('k2'),T,[[.1,2.45]],[],[.32,2.0]);const held=seg(T,.32,.4)*(1-seg(T,2.0,2.1));$('k2h').style.opacity=held*eo(seg(T,.1,.4));
   notch($('n2'),T,[kf(0,N0),kf(.38,N0),kf(.7,NB),kf(2.12,NB),kf(2.44,NL),kf(9,NL)]);
   $('K2b').style.opacity=seg(T,.56,.7)*(1-seg(T,2.12,2.24));
@@ -652,13 +680,13 @@ G.push(['K2',ST[1],ST[2]+PD,t=>{const T=t-ST[1];const c=cam2(T);setCam('K2',c);
   [...$('K2dt').children].forEach((d,i)=>d.style.opacity=(.2+.8*(.5+.5*Math.sin((t-i*.15)*Math.PI*2)))*(1-seg(T,2.0,2.1)));
   $('K2l').style.opacity=seg(T,2.32,2.48);setText($('K2lt'),'playing arijit singh');sprT($('K2sp'),t);
   cap($('c2'),T,1.0);const cu=eo(seg(T,1.5,1.85));$('cr2').style.opacity=cu;$('cr2').style.transform=`translateY(${((1-cu)*12).toFixed(2)}px)`;
-  return mix(tin('pan',T),tout('up',t-ST[2]),camFx(cam2,T));}]);
+  return mix(tin('pan',R),tout('up',t-ST[2]),camFx(x=>cam2(WW[1].w(x)),R));}]);
 
 // ---------- K3: a link dragged onto the notch: kept. A click on the notch: one thing comes back ----------
-const cam3=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:2.95,cx:960,cy:470,m:1},{t:3.4,cx:960,cy:360,m:1.1},{t:DUR[2],cx:960,cy:361,m:1.11}]);
+const cam3=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:2.95,cx:960,cy:470,m:1},{t:3.4,cx:960,cy:360,m:1.1},{t:ADUR[2],cx:960,cy:361,m:1.11}]);
 const NP={w:1100,h:306,r:44};
-const P3=[{t:.2,x:1180,y:720},{t:.62,x:652,y:222},{t:.76,x:652,y:222},{t:1.38,x:960,y:46,drag:1},{t:2.2,x:1060,y:176},{t:3.1,x:962,y:44}];
-G.push(['K3',ST[2],ST[3]+FD,t=>{const T=t-ST[2];const c=cam3(T);setCam('K3',c);
+const P3=[{t:.2,x:1180,y:720},{t:.62,x:652,y:222},{t:.76,x:652,y:222},{t:1.38,x:960,y:46,drag:1},{t:2.0,x:1060,y:176},{t:2.5,x:1060,y:176},{t:3.1,x:962,y:44}];
+G.push(['K3',ST[2],ST[3]+FD,t=>{const R=t-ST[2],T=WW[2].w(R);const c=cam3(T);setCam('K3',c);
   notch($('n3'),T,[kf(0,N0),kf(1.42,N0),kf(1.74,NL),kf(2.62,NL),kf(2.88,N0),kf(3.26,N0),kf(3.58,NP),kf(9,NP)]);
   cursor($('mc3'),T,P3,[.66,3.22],[.22,3.72],c);const tip=cursorW(Math.min(T,1.45),P3);
   // the drag picture follows the pointer; over the notch macOS adds the green +; dropped, it goes in
@@ -671,29 +699,29 @@ G.push(['K3',ST[2],ST[3]+FD,t=>{const T=t-ST[2];const c=cam3(T);setCam('K3',c);
   // the pulled thing opens first (rule 1): the page behind becomes it
   const sw=seg(T,3.28,3.46);$('pr3a').style.opacity=1-sw;$('pr3b').style.opacity=sw;setText($('pg3t'),T<3.37?'nonna-recipes.blog/cacio-e-pepe':'tidyhouse.blog/fitted-sheet');
   cap($('c3a'),T,1.7,2.84);cap($('c3b'),T,3.5);
-  return mix(tin('up',T),tout('focus',t-ST[3]),camFx(cam3,T));}]);
+  return mix(tin('up',R),tout('focus',t-ST[3]),camFx(x=>cam3(WW[2].w(x)),R));}]);
 
 // ---------- K4: "timer 10": he counts beside the closed notch ----------
 const cam4=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.1,cx:960,cy:300,m:1.3},{t:.42,cx:900,cy:250,m:1.32},{t:1.12,cx:902,cy:250,m:1.33},{t:1.42,cx:960,cy:290,m:1.28},
-  {t:1.85,cx:960,cy:290,m:1.28},{t:2.3,cx:960,cy:40,m:2.6},{t:DUR[3],cx:960,cy:40,m:2.66}]);
+  {t:1.85,cx:960,cy:290,m:1.28},{t:2.3,cx:960,cy:40,m:2.6},{t:ADUR[3],cx:960,cy:40,m:2.66}]);
 const NT={w:560,h:80,r:30};
-G.push(['K4',ST[3],ST[4]+PD,t=>{const T=t-ST[3];const c=cam4(T);setCam('K4',c);
+G.push(['K4',ST[3],ST[4]+PD,t=>{const R=t-ST[3],T=WW[3].w(R);const c=cam4(T);setCam('K4',c);
   notch($('n4'),T,[kf(0,N0),kf(.1,N0),kf(.4,NB),kf(1.12,NB),kf(1.4,NL),kf(1.82,NL),kf(2.05,N0),kf(2.08,N0),kf(2.3,NT),kf(9,NT)]);
   $('K4b').style.opacity=seg(T,.26,.4)*(1-seg(T,1.12,1.22));
   const s=typeBox('K4',T,'timer 10',.42,16,.3,1.12);
   boxRows('K4',T,s.length>=7?[['timer  ›  '+s.slice(6),'in the notch']]:s.length>=3?[['timer','in the notch']]:[],.6);
   keyP($('k4r'),T,[[.9,1.36]],[1.1]);
   $('K4l').style.opacity=seg(T,1.28,1.42)*(1-seg(T,1.76,1.86));setText($('K4lt'),'timer set. i’m counting.');sprT($('K4sp'),t);
-  const su=seg(T,2.2,2.36);$('tb4').style.opacity=su;$('tt4').style.opacity=su;setText($('tt4'),cd(600-(T-1.1)));
+  const su=seg(T,2.2,2.36);$('tb4').style.opacity=su;$('tt4').style.opacity=su;setText($('tt4'),cd(600-(R-WW[3].u(1.1))));
   cap($('c4'),T,1.95);
-  return mix(tin('focus',T),tout('pan',t-ST[4]),camFx(cam4,T));}]);
+  return mix(tin('focus',R),tout('pan',t-ST[4]),camFx(x=>cam4(WW[3].w(x)),R));}]);
 
 // ---------- K5: his head moves in the menu bar while a job waits; a click opens the jobs; one is ticked off ----------
-const cam5=T=>{const H=M.hd;return K(T,[{t:0,cx:H.x+19-160,cy:H.y+70,m:2.5},{t:1.2,cx:H.x+19-165,cy:H.y+72,m:2.54},{t:1.58,cx:960,cy:350,m:1.02},{t:DUR[4],cx:960,cy:352,m:1.03}]);};
+const cam5=T=>{const H=M.hd;return K(T,[{t:0,cx:H.x+19-160,cy:H.y+70,m:2.5},{t:1.2,cx:H.x+19-165,cy:H.y+72,m:2.54},{t:1.58,cx:960,cy:350,m:1.02},{t:ADUR[4],cx:960,cy:352,m:1.03}]);};
 const NJ={w:1100,h:612,r:44};
-G.push(['K5',ST[4],ST[5]+PD,t=>{const T=t-ST[4];const c=cam5(T);setCam('K5',c);const H=M.hd;
+G.push(['K5',ST[4],ST[5]+PD,t=>{const R=t-ST[4],T=WW[4].w(R);const c=cam5(T);setCam('K5',c);const H=M.hd;
   sprT($('hd5'),t);sprT($('j5s'),t);
-  const tp=$('tp5');tp.style.left=(H.x-70)+'px';tp.style.top=(H.y+56)+'px';tp.style.transformOrigin='30% 0';pop(tp,T,.86,{s:1});if(T>1.18)tp.style.opacity=1-seg(T,1.18,1.28);
+  const tp=$('tp5');tp.style.left=(H.x-70)+'px';tp.style.top=(H.y+56)+'px';tp.style.transformOrigin='30% 0';pop(tp,T,.5,{s:1});if(T>1.18)tp.style.opacity=1-seg(T,1.18,1.28);
   cursor($('mc5'),T,[{t:.15,x:H.x+150,y:H.y+190},{t:.7,x:H.x+20,y:H.y+22}],[1.08],[.15,1.2],c);
   notch($('n5'),T,[kf(0,N0),kf(1.2,N0),kf(1.56,NJ),kf(9,NJ)]);
   $('j5').style.opacity=seg(T,1.42,1.58);for(let i=0;i<3;i++)rise($('jr'+i),T,1.48+i*.06,.26,12);
@@ -708,17 +736,17 @@ G.push(['K5',ST[4],ST[5]+PD,t=>{const T=t-ST[4];const c=cam5(T);setCam('K5',c);c
   const rg=$('bring'),rs=(16+40*e)*2.1;rg.style.display=on&&q<.5?'block':'none';rg.style.left=(bx-rs/2)+'px';rg.style.top=(by-rs/2)+'px';rg.style.width=rg.style.height=rs+'px';rg.style.opacity=(.8-q).toFixed(3);
   cursor($('mc5b'),T,[{t:1.62,x:760,y:760},{t:2.22,x:C.x+16,y:C.y+16},{t:3.0,x:C.x+16,y:C.y+16},{t:3.6,x:840,y:640}],[2.36],[1.62,3.7],c);
   cap($('c5'),T,2.72);
-  return mix(tin('pan',T),tout('up',t-ST[5]),camFx(cam5,T));}]);
+  return mix(tin('pan',R),tout('up',t-ST[5]),camFx(x=>cam5(WW[4].w(x)),R));}]);
 
 // ---------- K6: ⇧ ⇧, the player; the lyrics button; ⇧ ⇧ again: the cover and the bars beside the notch ----------
-const cam6=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:1.62,cx:960,cy:470,m:1},{t:2.0,cx:960,cy:330,m:1.22},{t:3.55,cx:960,cy:334,m:1.23},{t:4.0,cx:960,cy:40,m:2.4},{t:DUR[5],cx:960,cy:40,m:2.48}]);
+const cam6=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:1.62,cx:960,cy:470,m:1},{t:2.0,cx:960,cy:330,m:1.22},{t:3.55,cx:960,cy:334,m:1.23},{t:4.0,cx:960,cy:40,m:2.4},{t:ADUR[5],cx:960,cy:40,m:2.48}]);
 const NP6={w:544,h:930,r:56},NM={w:500,h:80,r:30};
-G.push(['K6',ST[5],ST[6]+FD,t=>{const T=t-ST[5];const c=cam6(T);setCam('K6',c);
+G.push(['K6',ST[5],ST[6]+FD,t=>{const R=t-ST[5],T=WW[5].w(R);const c=cam6(T);setCam('K6',c);
   keyP($('k6a'),T,[[.05,.85],[3.28,3.95]],[.25,3.5]);keyP($('k6b'),T,[[.05,.85],[3.28,3.95]],[.45,3.68]);
   notch($('n6'),T,[kf(0,N0),kf(.55,N0),kf(.95,NP6),kf(3.74,NP6),kf(4.06,N0),kf(4.1,N0),kf(4.3,NM),kf(9,NM)]);
   $('np6').style.opacity=eo(seg(T,.72,.95))*(1-seg(T,3.72,3.86));
   const on=T>=1.64,lu=seg(T,1.64,1.84);$('cv6').style.opacity=1-lu;$('ly6').style.opacity=lu;setHTML($('q6'),on?'on':'off',on?QON:QOFF);
-  const P=84+T;$('pf6').style.width=(P/232*100).toFixed(2)+'%';setText($('tm6a'),mmss(P));
+  const P=84+R;$('pf6').style.width=(P/232*100).toFixed(2)+'%';setText($('tm6a'),mmss(P));
   // the line being sung lights up and moves to the middle; the ones before dim more than the ones after
   const li=T<2.25?0:T<2.85?1:T<3.45?2:3;let yc=0;for(let i=0;i<=li;i++){const u=eio(seg(T,[1.0,2.25,2.85,3.45][i],[1.0,2.25,2.85,3.45][i]+.4));yc=lerp(yc,M.ly[i],i?u:1);}
   $('lw6').style.transform=`translateY(${(223-yc).toFixed(2)}px)`;
@@ -727,12 +755,12 @@ G.push(['K6',ST[5],ST[6]+FD,t=>{const T=t-ST[5];const c=cam6(T);setCam('K6',c);
   const cu=seg(T,4.24,4.4);$('cc6').style.opacity=cu;$('bb6').style.opacity=cu;
   [...$('bb6').children].forEach((b,i)=>{const lv=.5+.5*Math.sin(t*5.5+i*1.7)*Math.cos(t*2.3+i*.6);b.style.height=(6+22*clamp(lv,0,1)).toFixed(1)+'px';});
   cap($('c6'),T,2.0,3.5);
-  return mix(tin('up',T),tout('focus',t-ST[6]),camFx(cam6,T));}]);
+  return mix(tin('up',R),tout('focus',t-ST[6]),camFx(x=>cam6(WW[5].w(x)),R));}]);
 
 // ---------- K7: flip 90, flip, flip 270 ----------
 const ANG=[[.42,0,90],[1.32,90,180],[2.22,180,270]];
 function angleAt(T){let a=0;for(const [t0,f,to] of ANG){if(T>=t0)a=lerp(f,to,eio(seg(T,t0+.05,t0+.6)));}return a;}
-G.push(['K7',ST[6],ST[7]+PD,t=>{const T=t-ST[6];setCam('K7',{cx:960,cy:540,m:1});
+G.push(['K7',ST[6],ST[7]+PD,t=>{const R=t-ST[6],T=WW[6].w(R);setCam('K7',{cx:960,cy:540,m:1});
   const W=1080,H=660,th=angleAt(T)*Math.PI/180,s=Math.abs(Math.sin(th)),co=Math.abs(Math.cos(th));
   const w=lerp(W,H,s),h=lerp(H,W,s),bw=w*co+h*s,bh=w*s+h*co,k=Math.min(W/bw,H/bh);const lp=$('lp7');
   lp.style.width=w.toFixed(1)+'px';lp.style.height=h.toFixed(1)+'px';lp.style.transform=`translate(${W/2}px,${H/2}px) rotate(${(th*180/Math.PI).toFixed(3)}deg) scale(${k.toFixed(4)}) translate(${(-w/2).toFixed(1)}px,${(-h/2).toFixed(1)}px)`;
@@ -742,12 +770,12 @@ G.push(['K7',ST[6],ST[7]+PD,t=>{const T=t-ST[6];setCam('K7',{cx:960,cy:540,m:1})
   const ch=$('ch7');ch.style.left='0px';ch.style.top='0px';const cw=ch.offsetWidth;ch.style.left=(960-cw/2).toFixed(1)+'px';ch.style.top='930px';
   ch.style.opacity=eo(seg(T,0,.2));const ent=ANG[ci][0];$('ch7k').style.opacity=T>=ent-.02?1:.25;$('ch7k').style.color=T>=ent-.02&&T<ent+.3?'#A9BBD6':'';
   cap($('c7'),T,.55);
-  return mix(tin('focus',T),tout('pan',t-ST[7]));}]);
+  return mix(tin('focus',R),tout('pan',t-ST[7]));}]);
 
 // ---------- K8: Settings → Character → "Upload a picture…": a dog, cut out, becomes him; "pet" and out he flies ----------
 const NB8=NB;
-const cam8=T=>K(T,[{t:0,cx:1060,cy:640,m:.98},{t:.3,cx:1060,cy:640,m:.98},{t:.75,cx:1010,cy:760,m:1.2},{t:2.1,cx:1012,cy:762,m:1.21},{t:2.48,cx:960,cy:-1400+470,m:1.15},{t:DUR[7],cx:960,cy:-1400+470,m:1.15}]);
-G.push(['K8',ST[7],ST[8]+PD,t=>{const T=t-ST[7];const c=cam8(T);setCam('K8',c);const U=M.up,TB=M.tb;
+const cam8=T=>K(T,[{t:0,cx:1060,cy:640,m:.98},{t:.3,cx:1060,cy:640,m:.98},{t:.75,cx:1010,cy:760,m:1.2},{t:2.25,cx:1012,cy:762,m:1.21},{t:2.63,cx:960,cy:-1400+470,m:1.15},{t:ADUR[7],cx:960,cy:-1400+470,m:1.15}]);
+G.push(['K8',ST[7],ST[8]+PD,t=>{const R=t-ST[7],T=WW[7].w(R);const c=cam8(T);setCam('K8',c);const U=M.up,TB=M.tb;
   cursor($('mc8'),T,[{t:.1,x:1500,y:1180},{t:.6,x:U.x+120,y:U.y+26},{t:.74,x:U.x+120,y:U.y+26},{t:.95,x:U.x+170,y:U.y+90}],[.68],[.1,.9],c);
   // the photo: in, background cut away (Vision's subject lifting), then into the picker as a new choice
   const ph=$('ph8'),pin=seg(T,.8,1.14),cut=eio(seg(T,1.12,1.5)),fly=eio(seg(T,1.58,1.98));
@@ -766,51 +794,51 @@ G.push(['K8',ST[7],ST[8]+PD,t=>{const T=t-ST[7];const c=cam8(T);setCam('K8',c);c
   at(dg,x-D/2,y-D/2);dg.style.opacity=seg(T,3.2,3.3);dg.style.transform=`scale(${lerp(.35,1,go).toFixed(3)})`;dg.firstElementChild.style.transform=pose(null,t,true,D*.76);  // the pose on the picture inside, so the frame of his window keeps its size
   const bb=$('bb8');at(bb,x-110,y-D/2-74);pop(bb,T,3.72,{s:1});bb.style.transformOrigin='50% 100%';
   cap($('c8'),T,3.4);
-  return mix(tin('pan',T),tout('up',t-ST[8]),camFx(cam8,T));}]);
+  return mix(tin('pan',R),tout('up',t-ST[8]),camFx(x=>cam8(WW[7].w(x)),R));}]);
 
 // ---------- K9: weather.sh in ~/.consigliere/commands; "weather"; its rows in the notch ----------
-const cam9=T=>K(T,[{t:0,cx:960,cy:420,m:1},{t:2.0,cx:960,cy:420,m:1},{t:2.5,cx:960,cy:330,m:1.1},{t:DUR[8],cx:960,cy:332,m:1.11}]);
-G.push(['K9',ST[8],ST[9]+PD,t=>{const T=t-ST[8];const c=cam9(T);setCam('K9',c);
+const cam9=T=>K(T,[{t:0,cx:960,cy:420,m:1},{t:2.0,cx:960,cy:420,m:1},{t:2.5,cx:960,cy:330,m:1.1},{t:ADUR[8],cx:960,cy:332,m:1.11}]);
+G.push(['K9',ST[8],ST[9]+PD,t=>{const R=t-ST[8],T=WW[8].w(R);const c=cam9(T);setCam('K9',c);
   const ce=eio(seg(T,2.0,2.32)),ci=eo(seg(T,.05,.4));put($('cd9'),{op:ci*(1-ce),y:20*(1-ci)+120*ce,f:ce>0?`blur(${(10*ce).toFixed(2)}px)`:''});
   notch($('n9'),T,[kf(0,N0),kf(.72,N0),kf(1.04,NB),kf(9,NB)]);
   $('K9b').style.opacity=seg(T,.9,1.04)*(1-seg(T,1.7,1.84));const s=typeBox('K9',T,'weather',1.08,16,.96,1.7);
   boxRows('K9',T,s.length>=1?[['weather','your command']]:[],1.12);
   $('K9ch').style.opacity=seg(T,1.78,1.94);[...$('K9ch').querySelectorAll('.crow')].forEach((r,i)=>rise(r,T,1.8+i*.07,.26,10));
   cap($('c9'),T,2.2);
-  return mix(tin('up',T),tout('pan',t-ST[9]),camFx(cam9,T));}]);
+  return mix(tin('up',R),tout('pan',t-ST[9]),camFx(x=>cam9(WW[8].w(x)),R));}]);
 
 // ---------- K10: a question; the answer in the notch, with the command to copy ----------
-const cam10=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.06,cx:960,cy:300,m:1.3},{t:.38,cx:900,cy:250,m:1.32},{t:1.7,cx:902,cy:250,m:1.33},{t:2.05,cx:960,cy:290,m:1.14},{t:DUR[9],cx:960,cy:292,m:1.15}]);
+const cam10=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.06,cx:960,cy:300,m:1.3},{t:.38,cx:900,cy:250,m:1.32},{t:1.7,cx:902,cy:250,m:1.33},{t:2.05,cx:960,cy:290,m:1.14},{t:ADUR[9],cx:960,cy:292,m:1.15}]);
 const NA={w:1100,h:372,r:44};
 const ANSWER='Use git reset --soft HEAD~1. It takes back the last commit and keeps its changes staged, so nothing is lost.';
-G.push(['K10',ST[9],ST[10]+FD,t=>{const T=t-ST[9];const c=cam10(T);setCam('K10',c);
+G.push(['K10',ST[9],ST[10]+FD,t=>{const R=t-ST[9],T=WW[9].w(R);const c=cam10(T);setCam('K10',c);
   notch($('n10'),T,[kf(0,N0),kf(.06,N0),kf(.36,NB),kf(1.74,NB),kf(2.02,NA),kf(9,NA)]);
   $('K10b').style.opacity=seg(T,.2,.36)*(1-seg(T,1.74,1.86));const q='how do i undo a git commit?';const s=typeBox('K10',T,q,.4,21,.3,1.74);
   boxRows('K10',T,s.length>=5?[['ask: '+s,'ollama']]:[],.72);
   $('K10a').style.opacity=seg(T,1.84,1.98);const ans=T>=2.18;setText($('an10'),ans?ANSWER:'thinking…');$('an10').style.color=ans?'':'#6F7C92';
   $('an10').style.opacity=ans?eo(seg(T,2.18,2.36)):1;rise($('ac10'),T,2.22,.3,10);if(!ans)$('ac10').style.opacity=0;
   cap($('c10'),T,2.3);
-  return mix(tin('pan',T),tout('focus',t-ST[10]),camFx(cam10,T));}]);
+  return mix(tin('pan',R),tout('focus',t-ST[10]),camFx(x=>cam10(WW[9].w(x)),R));}]);
 
 // ---------- K11: the end card, the only hold ----------
-G.push(['K11',ST[10],END+1,t=>{const T=t-ST[10];pop($('e3'),T,.1);put($('e0'),{});buildLetters($('e0'),T,.3,.04);
-  const u1=eo(seg(T,.95,1.35));put($('e1'),{op:u1,y:lerp(12,0,u1)});pop($('e2'),T,1.35);return tin('focus',T);}]);
+G.push(['K11',ST[10],END+1,t=>{const R=t-ST[10],T=WW[10].w(R);pop($('e3'),T,.1);put($('e0'),{});buildLetters($('e0'),T,.3,.04);
+  const u1=eo(seg(T,.95,1.35));put($('e1'),{op:u1,y:lerp(12,0,u1)});pop($('e2'),T,1.35);return tin('focus',R);}]);
 
 const RESET={};
 
-// what is heard, film seconds from the start of the walkthrough (cues-K.json is written from this)
+// what is heard: [shot, authored seconds in the shot, kind, sound, note]. cues-K.json is written from this
+// (window.cueList() gives film seconds through the shot's warp). Cut 2: sfx only; his lines show as text in the notch.
 window.CUES=[
  [0,.7,'sfx','open','⌘ ⌘: the box opens'],[0,2.3,'sfx',null,'Return: YouTube opens; opening something has no sound of its own'],
- [0,2.5,'voice','Opening YouTube. Mamma mia.',2.0,'target:youtube (yt01), shown in the notch as he says it'],
  [0,3.96,'sfx','open','⌘ ⌘: the box again'],
  [1,.38,'sfx','open','hold right ⌥: the box opens, listening'],
- [2,1.42,'sfx','save','the link dropped on the notch'],[2,1.6,'voice','In the vault.',1.0,'saved (sv02), shown in the notch'],[2,3.26,'sfx','pull','a click on the notch: one thing comes back'],
+ [2,1.42,'sfx','save','the link dropped on the notch'],[2,3.26,'sfx','pull','a click on the notch: one thing comes back'],
  [3,.1,'sfx','open','the box opens for “timer 10”'],
- [4,2.4,'sfx','done','a job ticked off (with the pixel explosion)'],[4,2.6,'voice','Paid in full.',.9,'job_done (jd02), spoken only: the list stays'],
- [6,1.95,'voice','Flipped. Like a pancake.',1.4,'target:flip (fl02), spoken once the screen has turned'],
+ [4,2.4,'sfx','done','a job ticked off (with the pixel explosion)'],
  [7,2.5,'sfx','open','“pet”: the box opens'],
  [8,.72,'sfx','open','the box opens for “weather”'],
  [9,.06,'sfx','open','the box opens for the question'],[9,2.18,'sfx','answer','the answer arrives']];
+window.cueList=()=>CUES.filter(c=>c[3]).map(([i,a,kind,name,note])=>({t:+(ST[i]+WW[i].u(a)).toFixed(2),kind,name,note,shot:'K'+(i+1),at:a}));
 
 // ---------- seek ----------
 let measured=false;

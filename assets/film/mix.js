@@ -1,7 +1,8 @@
 // Builds the film's soundtrack from the cue files.
 //   node audio/mix.js <total seconds> <out.wav> cues-O.json@0 cues-K.json@14
-// Each cue file is placed at its offset. Voice cues are spoken with macOS `say` (voices below),
-// sfx cues use audio/sfx/<name>.wav (synthesised) or the app's own sounds.
+// Each cue file is placed at its offset. Voice cues use the recordings in audio/recorded/<who>-<n> (cut 2: the app's
+// own voice); only a line with no recording falls back to macOS `say` (voices below). A voice cue's "gain" overrides
+// the speaker's. sfx cues use audio/sfx/<name>.wav (synthesised) or the app's own sounds.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -31,14 +32,14 @@ for (const spec of specs) {
     if (cue.kind === 'voice') {
       const who = VOICES[cue.who] ? cue.who : 'him';
       counts[who] = (counts[who] || 0) + 1;
-      const own = ['wav', 'm4a', 'aiff', 'mp3'].map(e => path.join(RECORDED, `${who}-${counts[who]}.${e}`)).find(fs.existsSync);
+      const own = ['wav', 'm4a', 'aiff', 'mp3', 'caf'].map(e => path.join(RECORDED, `${who}-${counts[who]}.${e}`)).find(fs.existsSync);
       let clip = own;
       if (!clip) {
         clip = path.join(work, `${who}-${counts[who]}.aiff`);
         const v = VOICES[who];
         execFileSync('say', ['-v', v.voice, '-r', String(v.rate), '-o', clip, cue.text.replace(/…/g, '...')]);
       }
-      inputs.push([clip, at, VOICES[who].gain]);
+      inputs.push([clip, at, cue.gain || VOICES[who].gain, true]);   // a cue's own gain evens out recordings made at different levels
     } else if (cue.kind === 'sfx') {
       const own = path.join(__dirname, 'sfx', `${cue.name}.wav`);
       const app = path.join(APP_SOUNDS, `${cue.name}.wav`);
@@ -49,6 +50,8 @@ for (const spec of specs) {
   }
 }
 
+// Music (optional): MUSIC=<file> MUSIC_GAIN=<linear>. It is ducked under the spoken lines.
+const MUSIC = process.env.MUSIC, MUSIC_GAIN = process.env.MUSIC_GAIN || '1.6';
 const args = ['-y', '-loglevel', 'error', '-f', 'lavfi', '-t', total, '-i', 'anoisesrc=c=brown:a=0.012,lowpass=f=400'];
 const chains = ['[0]aformat=sample_rates=48000:channel_layouts=stereo[bed]'];
 inputs.forEach(([file, at, gain], i) => {
@@ -56,8 +59,24 @@ inputs.forEach(([file, at, gain], i) => {
   const ms = Math.max(0, Math.round(at * 1000));
   chains.push(`[${i + 1}]aformat=sample_rates=48000:channel_layouts=stereo,volume=${gain},adelay=${ms}|${ms}[a${i}]`);
 });
-const labels = ['[bed]', ...inputs.map((_, i) => `[a${i}]`)].join('');
-chains.push(`${labels}amix=inputs=${inputs.length + 1}:normalize=0:duration=first,alimiter=limit=0.9[mix]`);
+const vox = inputs.map((x, i) => x[3] ? `[a${i}]` : null).filter(Boolean);
+const fx = ['[bed]', ...inputs.map((x, i) => x[3] ? null : `[a${i}]`).filter(Boolean)];
+chains.push(`${fx.join('')}amix=inputs=${fx.length}:normalize=0:duration=first[fx]`);
+const finals = ['[fx]'];
+if (vox.length) {
+  chains.push(`${vox.join('')}amix=inputs=${vox.length}:normalize=0,apad[voxall]`);
+  chains.push(MUSIC ? '[voxall]asplit=2[vox][vkey]' : '[voxall]anull[vox]');
+  finals.push('[vox]');
+}
+if (MUSIC) {
+  args.push('-i', MUSIC);
+  const m = inputs.length + 1;
+  chains.push(`[${m}]aformat=sample_rates=48000:channel_layouts=stereo,volume=${MUSIC_GAIN}[mus0]`);
+  if (vox.length) chains.push('[mus0][vkey]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=600[mus]');
+  else chains.push('[mus0]anull[mus]');
+  finals.push('[mus]');
+}
+chains.push(`${finals.join('')}amix=inputs=${finals.length}:normalize=0:duration=first,alimiter=limit=0.8:level=false[mix]`);   // peaks at most -1.9 dBFS (level=false: the limiter does not turn the mix back up)
 args.push('-filter_complex', chains.join(';'), '-map', '[mix]', '-t', total, '-ar', '48000', out);
 execFileSync('ffmpeg', args, { stdio: 'inherit' });
-console.log(`${out}: ${inputs.length} cues mixed over ${total}s`);
+console.log(`${out}: ${inputs.length} cues mixed over ${total}s${MUSIC ? ', with music' : ''}`);

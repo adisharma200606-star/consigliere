@@ -1,98 +1,66 @@
 [
  {
-  "t": 0.7,
+  "t": 0.73,
   "kind": "sfx",
   "name": "open",
   "note": "⌘ ⌘: the box opens"
  },
  {
-  "t": 2.5,
-  "end": 4.5,
-  "kind": "voice",
-  "who": "him",
-  "text": "Opening YouTube. Mamma mia.",
-  "note": "target:youtube (yt01), shown in the notch as he says it"
- },
- {
-  "t": 3.96,
+  "t": 5.93,
   "kind": "sfx",
   "name": "open",
   "note": "⌘ ⌘: the box again"
  },
  {
-  "t": 6.78,
+  "t": 10.02,
   "kind": "sfx",
   "name": "open",
   "note": "hold right ⌥: the box opens, listening"
  },
  {
-  "t": 11.62,
+  "t": 15.79,
   "kind": "sfx",
   "name": "save",
   "note": "the link dropped on the notch"
  },
  {
-  "t": 11.8,
-  "end": 12.8,
-  "kind": "voice",
-  "who": "him",
-  "text": "In the vault.",
-  "note": "saved (sv02), shown in the notch"
- },
- {
-  "t": 13.46,
+  "t": 18.91,
   "kind": "sfx",
   "name": "pull",
   "note": "a click on the notch: one thing comes back"
  },
  {
-  "t": 14.5,
+  "t": 21.44,
   "kind": "sfx",
   "name": "open",
   "note": "the box opens for “timer 10”"
  },
  {
-  "t": 20,
+  "t": 30.9,
   "kind": "sfx",
   "name": "done",
   "note": "a job ticked off (with the pixel explosion)"
  },
  {
-  "t": 20.2,
-  "end": 21.1,
-  "kind": "voice",
-  "who": "him",
-  "text": "Paid in full.",
-  "note": "job_done (jd02), spoken only: the list stays"
- },
- {
-  "t": 28.55,
-  "end": 29.95,
-  "kind": "voice",
-  "who": "him",
-  "text": "Flipped. Like a pancake.",
-  "note": "target:flip (fl02), spoken once the screen has turned"
- },
- {
-  "t": 32.5,
+  "t": 50.52,
   "kind": "sfx",
   "name": "open",
   "note": "“pet”: the box opens"
  },
  {
-  "t": 35.12,
+  "t": 55.78,
   "kind": "sfx",
   "name": "open",
   "note": "the box opens for “weather”"
  },
  {
-  "t": 37.86,
+  "t": 60.17,
   "kind": "sfx",
   "name": "open",
   "note": "the box opens for the question"
  },
  {
-  "t": 39.98,
+  "t": 63.83,
   "kind": "sfx",
   "name": "answer",
   "note": "the answer arrives"
