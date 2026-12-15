@@ -55,7 +55,7 @@ targets:
         # The public half of the update-signing key. Sparkle refuses any update not signed with the private half.
         # Until the real key is pasted here (docs/RELEASING.md, one-time setup), Updater.swift leaves Sparkle off
         # and release.yml publishes no appcast, so nothing can be updated with an unsigned file.
-        SUPublicEDKey: REPLACE_WITH_SPARKLE_PUBLIC_KEY
+        SUPublicEDKey: KcHv8oItmOyTV1pEkHDFJtZduXGNgKw2NgisFfVEaoI=
         # Check once a day without first asking "may I check?". An update shows a window only when one exists.
         # install.sh turns this off in Adi's own copy, which updates through install.sh instead.
         SUEnableAutomaticChecks: true
