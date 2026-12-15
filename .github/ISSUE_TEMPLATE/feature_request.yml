@@ -1,0 +1,38 @@
+name: An idea
+description: Something Consigliere could do, or do better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Fair warning: the app was made for one person and follows a few hard rules, so most new ideas go on the [parked list](https://github.com/adisharma200606-star/consigliere/blob/main/docs/GUIDE.md#ideas-that-are-parked) before they go anywhere else. Check that list first; yours may already be there.
+
+        The rules, in short:
+        1. **The action comes first.** The line, the sound and the voice come after and never delay it.
+        2. **Fast.** Under 1.5 seconds from Enter to the thing being open.
+        3. **Nothing to memorise.** You type the *name* of a thing. There is no command language.
+        4. **He never speaks first,** and never leaves the notch on his own.
+        5. **One small character, and nothing that watches you.** No streaks, no dashboards, no reading the screen.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you were trying to do
+      description: The moment you wished it did something else. The problem matters more than the solution.
+      placeholder: I wanted to open a Notion page by name, but it opened Notion's home page instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like to happen
+      description: Short is fine. How you would type or say it, and what you would see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: rules
+    attributes:
+      label: Does it bend a rule?
+      description: If it could break one of the rules above, say which and why it is worth it. If it sends anything off the Mac, say what and where.

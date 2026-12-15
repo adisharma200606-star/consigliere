@@ -1,12 +1,25 @@
 # Contributing
 
-Consigliere was made for one person and is shared as it is. Changes are welcome, but read this first: the app has a short list of rules (in `CLAUDE.md`, "Rules of the product") that decide what gets in. A change that breaks one of them will not be merged, however good it is.
+Consigliere was made for one person and is shared as it is. Changes are welcome, but read this first: the app has a short list of rules that decide what gets in. A change that breaks one of them will not be merged, however good it is.
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+## The rules of the product
+
+1. **The action happens first.** The line, the sound and the voice come after and never delay it.
+2. **Fast.** Under 1.5 seconds from Enter to the thing being open. A change that makes it slower is a bug.
+3. **Nothing to memorise.** The box matches *names*. There is no command language. Anything that is not "open a thing" is a gesture, a hotkey, or a tool that is itself just a name (`timer 10`, `note buy strings`).
+4. **He never speaks first.** Voice and sound only answer something the person just did, or something they asked to be told (a timer ending). The character never leaves the notch on his own.
+5. **One character, nothing more.** No streaks, no dashboards, no watching the screen or what is typed. Anything that sends data off the Mac is an exception that has to be chosen, and is listed in `PRIVACY.md`.
+
+The full version, with the dated reasons behind each exception, is "Rules of the product" in [`CLAUDE.md`](CLAUDE.md) (written for AI coding assistants, readable by anyone), and the history is in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What you need
 
 - A Mac with macOS 13 or later. A MacBook with a notch shows the full thing; anywhere else it appears as a small floating pill.
 - Xcode (the full app, not only the command-line tools).
-- Node.js, for the reference tests.
+- Node.js, for the reference tests (`brew install node`).
+- Python 3, only to run the generators below (macOS has it once Xcode's command-line tools are installed).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The Xcode project is not kept in git: XcodeGen makes it from `App/project.yml` every time, and neither CI nor anything else commits it.
 
 ## Building
@@ -75,11 +88,14 @@ Some files are generated. Edit the source, then run the generator:
 
 ## Proposing a change
 
-1. **For anything bigger than a bug fix, open an issue first** and say what you want to change and why. New features usually go on the parked list at the end of `docs/GUIDE.md` rather than straight into the app.
+1. **For anything bigger than a bug fix, open an issue first** (there are forms for a bug and for an idea) and say what you want to change and why. New features usually go on the [parked list](docs/GUIDE.md#ideas-that-are-parked) at the end of `docs/GUIDE.md` rather than straight into the app.
 2. Fork, branch, and make the change. Keep it to one thing.
 3. Run `node --test reference-js/*.test.js` and `swift test`, and build the app.
-4. Open a pull request that says what changed, why, and how you checked it on a Mac. If you could not run it on a Mac, say so.
+4. Open a pull request. Its template asks what changed, why, and how you checked it on a Mac. If you could not run it on a Mac, say so.
+5. If people will notice the change, add a line for it at the top of `CHANGELOG.md`; it gets filed under the next version when that is released.
 
-Security problems: see `SECURITY.md`, not the issue tracker.
+CI runs on every pull request (`.github/workflows/ci.yml`): all the JavaScript tests, a check that the committed fixtures match what the JavaScript writes, `swift test`, a full build of the app, and the install script in build-only mode. Any red step fails the run.
+
+Security problems: see [`SECURITY.md`](SECURITY.md), not the issue tracker.
 
 By contributing you agree that your contribution is released under the project's licence, GPL-3.0 (`LICENSE`).

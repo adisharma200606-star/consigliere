@@ -1,0 +1,11 @@
+# Dependabot opens a pull request when a GitHub Action used by the workflows has a new version.
+#
+# Only GitHub Actions are watched. The Swift packages the app uses (HotKey and Sparkle) are pinned by exact version
+# in App/project.yml, which Dependabot cannot read, and the root Package.swift has no dependencies at all.
+# Those are updated by hand, after reading their changelogs (docs/RELEASING.md, "Updating Sparkle").
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

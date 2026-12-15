@@ -76,7 +76,7 @@ Nothing is asked at launch. Accessibility, the microphone and speech recognition
 | It asks for | When | Needed for | Where to change it |
 |---|---|---|---|
 | Accessibility | the **allow…** button in setup or in Settings → General | the tap shortcuts (⌘ ⌘, ⌃ ⌃, hold right ⌥) | … → Accessibility |
-| Microphone, Speech Recognition | when Consigliere starts | hold-to-talk | … → Microphone, … → Speech Recognition |
+| Microphone, Speech Recognition | the **allow** button in setup, or the first time you hold the talk key | hold-to-talk | … → Microphone, … → Speech Recognition |
 | Controlling your browser | the first time you save the page in front | saving a page, "mark my place" | … → Automation |
 | Controlling Notes | the first `note …` or `diary …` | notes, the diary | … → Automation |
 | Reminders | the first `remind me …` | reminders | … → Reminders |
@@ -95,7 +95,7 @@ Open the box with ⌘ ⌘ (or ⌥Space) each time. Tick these off:
 - [ ] `jobs read 30 min, call mom by 10pm`: he says back what he understood. Then `jobs` on its own shows the list; tick one off.
 - [ ] `flip`: the screen turns upside down. `flip` again puts it back. (`flip 90` and `flip 270` lay it on its side.)
 - [ ] Drag a link onto the notch: a sound and a line say it is saved. Click the notch: something you saved comes back.
-- [ ] Right-click his head in the menu bar: the menu shows Music, Settings…, Mute him and Quit.
+- [ ] Right-click his head in the menu bar: the menu shows Music, Settings…, Mute him, Check for Updates… and Quit Consigliere.
 
 If something misbehaves, look in `docs/GUIDE.md` section 18 ("When something goes wrong") first, then `BLIND_SPOTS.md`, which lists every guess the code makes about macOS and what to try if it is wrong.
 

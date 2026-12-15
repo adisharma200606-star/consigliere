@@ -10,6 +10,10 @@ Include what you found, how to reproduce it, and which version or commit you tri
 
 This is a one-person project, so there is no bounty and no promised response time. You will get an answer, and credit in the fix if you want it.
 
+## Which versions get fixes
+
+Only the newest release and `main`. A fix goes out as a new release, and downloaded copies are offered it by the built-in updater; older versions are not patched separately. A copy built from source gets the fix by running `scripts/install.sh` again.
+
 ## What is worth reporting
 
 Anything that could expose something the app is trusted with, for example:

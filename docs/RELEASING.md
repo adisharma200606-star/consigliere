@@ -107,9 +107,10 @@ asked for. It shows only when there is something to install, and never speaks. I
 - **Gatekeeper on the first download.** The **Open Anyway** step (or the `xattr` command) is needed once per download from a browser.
   Sparkle clears the "downloaded from the internet" mark from the updates it installs, so those open without it.
 - **No Homebrew cask.** Homebrew only accepts notarised apps.
-- **Not yet tried end to end.** The build, the packing, the signing and the signature check were run on a Mac with a
-  throwaway key. A real release (tag pushed, run on GitHub, an older copy updating itself to it) has not happened
-  yet. Do the first one with two versions in a row, installing the first by hand, to watch the second arrive.
+- **Not yet confirmed end to end.** Real releases have gone out this way since 2.0.0 (tag pushed, the run on GitHub,
+  each release with its `appcast.xml`). What has not yet been watched is an older downloaded copy offering and
+  installing a newer one by itself. To check: install one release by hand from its dmg, then wait for (or ask for)
+  the next one.
 
 ## Why the appcast is a release file, not a GitHub Pages site
 

@@ -9,13 +9,14 @@
 Type or say the name of a thing and it opens. Drop something on the notch and he keeps it.<br>
 Click the notch and one saved thing comes back. Then a short line, in an Italian accent.
 
+[![Latest release](https://img.shields.io/github/v/release/adisharma200606-star/consigliere?label=download&color=b22222)](https://github.com/adisharma200606-star/consigliere/releases/latest)
 [![CI](https://github.com/adisharma200606-star/consigliere/actions/workflows/ci.yml/badge.svg)](https://github.com/adisharma200606-star/consigliere/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
+![macOS 13+, Apple silicon](https://img.shields.io/badge/macOS-13%2B%20%C2%B7%20Apple%20silicon-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%C2%B7%20AppKit-F05138?logo=swift&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-275-brightgreen)
 
-[Install](#install) · [What he does](#what-he-does) · [Privacy](#privacy) · [The guide](docs/GUIDE.md) · [Contributing](#contributing)
+[Download](https://github.com/adisharma200606-star/consigliere/releases/latest) · [Install](#install) · [What he does](#what-he-does) · [Privacy](#privacy) · [Questions](#questions) · [The guide](docs/GUIDE.md) · [Contributing](#contributing)
 
 </div>
 
@@ -217,7 +218,7 @@ The double taps need the Accessibility permission (the setup asks for it). They 
 
 ## Install
 
-You need **macOS 13 or later**. A MacBook with a notch shows the full thing; anywhere else it appears as a small floating pill at the top of the screen.
+You need **macOS 13 or later** on a Mac with **Apple silicon** (M1 or later; the download is built for those only). A MacBook with a notch shows the full thing; anywhere else it appears as a small floating pill at the top of the screen.
 
 ### Good to know first
 
@@ -288,6 +289,72 @@ Commands you add yourself can use the network as they like, and the stash, notes
 
 ---
 
+## Questions
+
+<sub>*"You got a question, you ask me."*</sub>
+
+<details>
+<summary><b>macOS says the app "cannot be opened" because Apple cannot check it.</b></summary>
+
+Expected, once. The app is not notarised (that needs a paid Apple developer account). Try to open it, then **System Settings → Privacy & Security → Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Consigliere.app`. Details under [Download it](#download-it).
+</details>
+
+<details>
+<summary><b>Does it cost anything?</b></summary>
+
+No. The extras that use other companies' services need a key of your own from them, and you pay them, not this project, if their service costs money. See [Good to know first](#good-to-know-first).
+</details>
+
+<details>
+<summary><b>My Mac has no notch. Does it still work?</b></summary>
+
+Yes. Without a notch (an older MacBook, or an external screen) he appears as a small floating pill at the top of the screen instead.
+</details>
+
+<details>
+<summary><b>Does it run on an Intel Mac?</b></summary>
+
+The download is built for Apple silicon only, so no. Building it from source on an Intel Mac has not been tried.
+</details>
+
+<details>
+<summary><b>Double-tap Command does nothing.</b></summary>
+
+The tap shortcuts need the Accessibility permission. Settings → General → Shortcuts → **Allow…** (or System Settings → Privacy & Security → Accessibility). ⌥Space opens the box without it.
+</details>
+
+<details>
+<summary><b>macOS asks for permissions again after an update.</b></summary>
+
+macOS remembers permissions per code signature, and without a paid Apple developer account each release is signed "ad hoc", so macOS may see an update as a new app. Allow them again, or switch Consigliere off and on in the list in System Settings → Privacy & Security. [`docs/RELEASING.md`](docs/RELEASING.md) has the long version.
+</details>
+
+<details>
+<summary><b>His head isn't in the menu bar.</b></summary>
+
+The menu bar is probably full, so macOS hid him. ⌘-drag other icons out, or quit an app or two. More fixes: [When something goes wrong](docs/GUIDE.md#18-when-something-goes-wrong).
+</details>
+
+<details>
+<summary><b>Why isn't it in the Mac App Store, or on Homebrew?</b></summary>
+
+`flip` uses a private macOS framework and the app is not sandboxed, which the App Store does not allow. Homebrew only accepts notarised apps.
+</details>
+
+<details>
+<summary><b>How do I remove it completely?</b></summary>
+
+Right-click his head in the menu bar → **Quit Consigliere**, then drag `/Applications/Consigliere.app` to the Bin. Your settings, jobs and logs are in `~/.consigliere/` (delete the folder to forget everything); with iCloud Drive on, the stash is in iCloud Drive's `Consigliere` folder. Keys are in the Keychain under `io.github.adisharma200606-star.consigliere` (open Keychain Access and search for it).
+</details>
+
+<details>
+<summary><b>Something else is wrong.</b></summary>
+
+Look at [When something goes wrong](docs/GUIDE.md#18-when-something-goes-wrong) in the guide, then [`BLIND_SPOTS.md`](BLIND_SPOTS.md). Still stuck? [Open an issue](https://github.com/adisharma200606-star/consigliere/issues/new/choose); the form asks for what's needed.
+</details>
+
+---
+
 ## How it's built
 
 - **The brain is separate from the app.** Everything that decides something (what you meant, which saved thing comes back, which line he says, when a job is due) lives in `ConsigliereCore`, a Swift package with no UI. The app around it is deliberately thin.
@@ -306,7 +373,7 @@ File by file: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 <sub>*Want in? There are rules.*</sub>
 
-Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first: a short list of product rules (the action comes first, under 1.5 seconds, nothing to memorise, he never speaks first) decides what gets in. Changes to behaviour go into the JavaScript reference first, then the Swift. New feature ideas go on the [parked list](docs/GUIDE.md#ideas-that-are-parked). Security problems: [`SECURITY.md`](SECURITY.md).
+Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first: a short list of product rules (the action comes first, under 1.5 seconds, nothing to memorise, he never speaks first) decides what gets in. Changes to behaviour go into the JavaScript reference first, then the Swift. New feature ideas go on the [parked list](docs/GUIDE.md#ideas-that-are-parked). Bugs and ideas have their own [issue forms](https://github.com/adisharma200606-star/consigliere/issues/new/choose). Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md). Security problems go through a private report, not an issue: [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -329,6 +396,7 @@ Ideas, not code, from [Boring Notch](https://github.com/TheBoredTeam/boring.notc
 
 ## More
 
+- [**All the documents**](docs/README.md), in one list, with what each is for.
 - [**The guide**](docs/GUIDE.md): every feature and setting, each with an honest status line. [Section 19](docs/GUIDE.md#19-what-is-confirmed-and-what-is-not) says what is confirmed in daily use and what is only tested.
 - [**Decisions**](docs/DECISIONS.md): why things are the way they are, with dates.
 - [**Architecture**](docs/ARCHITECTURE.md): how the code fits together.

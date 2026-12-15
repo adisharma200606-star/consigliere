@@ -72,7 +72,7 @@ Code: `App/Consigliere/Music/SpotifyAuth.swift`, `SpotifyWeb.swift`, `SpotifyLib
 
 ### Checking for updates: Sparkle (github.com)
 
-Only in a copy **downloaded from the Releases page**, and only once the project's update signing key has been set up (until then the updater stays switched off; see `docs/RELEASING.md`).
+Only in a copy **downloaded from the Releases page**. (Every release since 2.0.0 carries the project's update signing key; a copy built without one keeps the updater switched off. See `docs/RELEASING.md`.)
 
 - **What:** a plain request for one file, `appcast.xml`, which says what the newest version is. If you then choose to install an update, the new version's zip is downloaded from the same place. Nothing about you or your use is sent: Sparkle's optional "system profile" is not switched on. As with any download, GitHub sees your IP address and the app's name and version.
 - **When:** once a day, and when you click **Check for Updates…** in the menu.

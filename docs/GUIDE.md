@@ -929,7 +929,7 @@ The first time, macOS asks whether Consigliere may control Spotify (or Music). S
 
 The first time takes a few minutes; after that about a minute. If you added your Apple ID in Xcode (Settings → Accounts), the app is signed the same way every time and macOS keeps its permissions between updates. Without it, macOS may ask for the microphone and the other permissions again after an update. A copy built this way does not check for updates by itself; the script is how it updates.
 
-**If you downloaded it** from the Releases page, it checks once a day for a newer version and offers it in a small window (Sparkle), and **Check for Updates…** in the menu asks straight away. This only works once the project's update signing key is set up (`docs/RELEASING.md`); until then the menu item does not appear.
+**If you downloaded it** from the Releases page, it checks once a day for a newer version and offers it in a small window (Sparkle), and **Check for Updates…** in the menu asks straight away. Every release since 2.0.0 carries the project's update signing key, so this is on in downloaded copies (`docs/RELEASING.md`). A copy built without a key leaves the updater off and has no menu item.
 
 **Used Consigliere before 14 December 2026?** The app's internal name changed that day; it copies your keys and small settings across by itself, but macOS asks for some permissions once more. The list is under "The new identity" in [`DECISIONS.md`](DECISIONS.md#the-new-identity-14-december-2026).
 

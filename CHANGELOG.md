@@ -201,4 +201,6 @@ Version 1, not a tagged release: the first day on a real Mac. Everything below w
 - The matcher, the stash, living bookmarks, the timer, tools that take words, the tuner, notes and reminders, Ask, the interface sounds and the line bank.
 - The Mac app: the notch, hotkeys, opening things, drag to save, the voice, sounds, hold-to-talk, settings.
 
+[2.0.2]: https://github.com/adisharma200606-star/consigliere/releases/tag/v2.0.2
+[2.0.1]: https://github.com/adisharma200606-star/consigliere/releases/tag/v2.0.1
 [2.0.0]: https://github.com/adisharma200606-star/consigliere/releases/tag/v2.0.0

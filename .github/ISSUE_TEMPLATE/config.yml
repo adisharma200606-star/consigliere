@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/adisharma200606-star/consigliere/security/advisories/new
+    about: Anything that could leak a key, a token or your data. Please do not open a public issue for it.
+  - name: "\"The app can't be opened because Apple cannot check it\""
+    url: https://github.com/adisharma200606-star/consigliere#download-it
+    about: Expected. The app is not notarised. The README says how to open it the first time.
+  - name: Read the guide
+    url: https://github.com/adisharma200606-star/consigliere/blob/main/docs/GUIDE.md
+    about: Every feature and setting, and a "When something goes wrong" table (section 18).

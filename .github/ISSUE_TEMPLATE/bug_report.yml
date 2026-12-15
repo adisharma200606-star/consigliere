@@ -1,0 +1,88 @@
+name: Something is broken
+description: Consigliere did something wrong, or nothing at all.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A short, exact report beats a long one.
+
+        Before you start: the guide's [When something goes wrong](https://github.com/adisharma200606-star/consigliere/blob/main/docs/GUIDE.md#18-when-something-goes-wrong) table and [`BLIND_SPOTS.md`](https://github.com/adisharma200606-star/consigliere/blob/main/BLIND_SPOTS.md) already cover the usual suspects.
+
+        **Never paste an API key, a token or a password here.** A security problem goes to the [private report](https://github.com/adisharma200606-star/consigliere/security/advisories/new) instead, not here.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        I typed `yt` and pressed Enter. I expected YouTube to open. Nothing opened and the notch stayed open.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      description: The fewer steps, the faster it gets fixed. Say if it happens every time or only sometimes.
+      placeholder: |
+        1. Double-tap Command
+        2. Type `yt`
+        3. Press Enter
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Consigliere version
+      description: |
+        Run this in Terminal and paste what it prints:
+        `plutil -p /Applications/Consigliere.app/Contents/Info.plist | grep -E 'CFBundleShortVersionString|ConsigliereCommit'`
+      placeholder: '"CFBundleShortVersionString" => "2.0.2", "ConsigliereCommit" => "fc3c831"'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installed-how
+    attributes:
+      label: How you installed it
+      options:
+        - Downloaded from the Releases page
+        - Built from source with scripts/install.sh
+        - Built in Xcode
+    validations:
+      required: true
+
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Apple menu → About This Mac.
+      placeholder: macOS 15.5
+    validations:
+      required: true
+
+  - type: input
+    id: mac-model
+    attributes:
+      label: Mac
+      description: Which Mac, and whether a second screen was plugged in.
+      placeholder: MacBook Pro 14-inch, M1 Pro, with an HDMI screen
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: |
+        Consigliere keeps step-by-step logs in `~/.consigliere/`: `notch.log`, `music.log`, `flip.log`, `keys.log` and `gnani.log`. Paste the last lines of the one that fits. They never hold a key or a token, but read them first: `music.log` holds the words of your last `play …`. For a build that failed, paste the error lines that `install.sh` printed.
+      render: text
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else (optional)
+      description: A screenshot or a short screen recording helps a lot for anything visual.

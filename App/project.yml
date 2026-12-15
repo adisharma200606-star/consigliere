@@ -13,7 +13,7 @@ packages:
   # The brain: matching, stash, lines, timer, reminders, asking. Lives at the repo root.
   ConsigliereCore:
     path: ..
-  # The notch window. A copy of DynamicNotchKit 1.1.0 with two small edits: see Vendor/DynamicNotchKit/PATCHES.md.
+  # The notch window. A copy of DynamicNotchKit 1.1.0 with three small edits: see Vendor/DynamicNotchKit/PATCHES.md.
   DynamicNotchKit:
     path: Vendor/DynamicNotchKit
   # Global hotkeys, including key-down and key-up for hold-to-talk. MIT.
