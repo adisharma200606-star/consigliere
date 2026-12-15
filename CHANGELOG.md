@@ -2,6 +2,20 @@
 
 What changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). **2.0.0** is the first tagged release, the first that can be downloaded from GitHub's Releases page. Everything before it was installed straight from `main` with `scripts/install.sh`, so it is grouped by date. Within that history, **version 1** is everything from 25 September 2026, when the app first ran on a Mac, and **version 2** everything from 11 October 2026. The reasons behind many of these changes, with dates and quotes, are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## [2.0.1] - 2026-12-15
+
+Fixes from the first day of 2.0.0 in use.
+
+### Changed
+- **Connecting Spotify, step by step.** Settings → Music opens with a *Connect Spotify* card: why a key of your own is needed (Spotify's rules since February 2026), a button to Spotify's Dashboard, what to type in each box with Copy buttons, a field for the Client ID that checks it looks right, and Connect. Once connected it folds to one line. The player's *Log in to Spotify* opens the card when nothing is set up yet.
+- **Talking starts only when meant.** Anything pressed while right Option is held (⌥⌘Space with right Option a beat early) cancels the listening and runs nothing. While the tap shortcuts are on, the typed Talk hotkey (⌃⌥Space) is off, so holding right Option is the one way to talk.
+
+### Fixed
+- **Moving his head in the menu bar** (⌘-drag) no longer opens the jobs list: the drag ends with the same mouse-up as a click, so every move counted as one.
+
+### Removed
+- **The gear in the menu bar.** His head is always in the menu bar and right-clicking it gives the same menu (Settings, Mute, Check for Updates, Quit), so there is one icon instead of two. `menuBarIcon` in an old `config.json` is ignored.
+
 ## [2.0.0] - 2026-12-15
 
 The first release for people other than its author: neutral defaults, a first-run setup, releases that update themselves, and everything from 13 to 15 December 2026.
@@ -22,8 +36,6 @@ The first release for people other than its author: neutral defaults, a first-ru
 - `LICENSE` (GPL-3.0), `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, this changelog, and `docs/DECISIONS.md`. The guide is now a plain user manual, and its history moved to `DECISIONS.md`.
 
 ### Changed
-- **Connecting Spotify, step by step.** Settings → Music opens with a *Connect Spotify* card: why a key of your own is needed (Spotify's rules since February 2026), a button to Spotify's Dashboard, what to type in each box with Copy buttons, a field for the Client ID that checks it looks right, and Connect. Once connected it folds to one line. The player's *Log in to Spotify* opens the card when nothing is set up yet.
-- **Talking starts only when meant.** Anything pressed while right Option is held (⌥⌘Space with right Option a beat early) cancels the listening and runs nothing. While the tap shortcuts are on, the typed Talk hotkey (⌃⌥Space) is off, so holding right Option is the one way to talk.
 - **Neutral defaults for new installs:** web pages open in the Mac's default browser (Search and Brave are options), talking listens for the Mac's own language (Apple's recogniser and Gnani), smart jobs are off, the jobs list has no folders and never opens by itself. Each can be switched on in Settings.
 - `config.json` has a **`configVersion`**. An existing config keeps the old defaults (Search, `en-IN`, the `work` and `general` folders, smart jobs on, the list at 10:00) for any key it never set, so nothing changes on a Mac already in use. See `docs/CONFIG_MIGRATION.md`.
 - **A new identity.** The bundle ID and Keychain service are `io.github.adisharma200606-star.consigliere` instead of `com.adi.brochacho`. The first launch copies the old keys and small settings across and leaves the old ones in place; macOS asks for some permissions once more (the list is under "The new identity" in `docs/DECISIONS.md`).
@@ -36,7 +48,6 @@ The first release for people other than its author: neutral defaults, a first-ru
 - **The Brain split up.** Each feature (timer, capture, jobs, music, character, ask) is its own object in `Features/`, sharing the notch, sounds and voice through a `Stage`. Built-in tools are small plug-ins in `Tools/`, found by name in a `ToolRegistry`, so adding one never touches the Brain's routing.
 
 ### Removed
-- **The gear in the menu bar.** His head is always in the menu bar and right-clicking it gives the same menu (Settings, Mute, Check for Updates, Quit), so there is one icon instead of two. `menuBarIcon` in an old `config.json` is ignored.
 - **A trimmed built-in catalog** for new installs: Steam, Duolingo, LinkedIn, Claude, WhatsApp, VS Code, the `ipod` entry, and a character-specific nickname for `pet` are gone. Installed apps still open by name.
 - The guitar and ukulele tuner. `CatalogMigration.retiredTools` takes `tuner` out of old configs.
 - Text replacement in Brave.
