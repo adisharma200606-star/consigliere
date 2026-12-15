@@ -67,7 +67,8 @@ Each of these is a port of a file in `reference-js/`. The port is kept honest by
 |---|---|
 | `ConsigliereApp.swift` | Entry point. No main window. `AppDelegate` runs `IdentityMigration`, asks `FirstRunWindow.isNewInstall()` (before the config file exists), then creates the `Brain`. |
 | `IdentityMigration.swift` | `AppIdentity`, the name macOS knows the app by (`io.github.adisharma200606-star.consigliere`, `com.adi.brochacho` until 14 December 2026), and a once-only copy of the old name's Keychain items and small settings to the new one. The old ones are left in place. Permissions cannot be copied; macOS asks for them again once. |
-| `FirstRunWindow.swift` | The setup shown once on a genuinely new install: "Before we start." (browser, language for talking, the tap shortcuts and the Accessibility button), then "Teach him a name." (add one web page of your own), then the tutorial slides. Saves through `Brain.update`, like Settings. |
+| `FirstRunWindow.swift` | The setup shown once on a genuinely new install: "Before we start." (browser, language for talking, the tap shortcuts), then "What he needs." (`PermissionsPage.swift`), then "Teach him a name." (add one web page of your own), then the tutorial slides. Saves through `Brain.update`, like Settings. |
+| `PermissionsPage.swift` | "What he needs.": each permission with one line saying why and its own allow button, so macOS only prompts when asked to. Shown in the setup, or alone once on a Mac that already had Consigliere if something is missing. Nothing is asked at launch. |
 | `Updater.swift` | Sparkle, for copies downloaded from GitHub Releases: a daily check of `appcast.xml` and **Check for Updates…** in the menu. Stays off until a real `SUPublicEDKey` is in `project.yml` (`docs/RELEASING.md`). |
 | `Brain.swift` | **Start here.** The router: creates every feature, wires hotkeys, gestures and the notch's buttons to them, runs the box (`openBox`, `textChanged`, `submit`, `run`) and hold-to-talk, and owns the right-click menu. `run` opens sites, apps and folders itself (rule 1), hands tools to the `ToolRegistry`, and questions to `AskFeature`. |
 | `Brain+Startup.swift` | Loading `config.json` at launch: the catalog migration and the one-time switch-off of flying out. |
@@ -186,7 +187,7 @@ A timer that repeats wakes the Mac's processor each time, even when there is not
 | `PlayingBars`, the music and wheel screens (`TimelineView`) | Only while they are on screen | Moving pictures. SwiftUI stops them when the view goes. |
 | `SpotifyLibrary.timer` | Every 15 min (a minute either way) | Spotify does not announce library changes. Does nothing unless logged in. |
 | `KeyGestures.permissionWatch` | Every 2 s, only until Accessibility is allowed | macOS does not announce the permission being granted, and the listeners must be set up again the moment it is. |
-| The Accessibility light in Settings and on the first-run page | Every 2 s, only while that window is open and the answer is still no | Same reason. Until December 2026 it ran for as long as the window had ever been opened, closed or not, yes or no. |
+| The Accessibility light in Settings and on the permissions page | Every 2 s, only while that window is open and the answer is still no | Same reason. Until December 2026 it ran for as long as the window had ever been opened, closed or not, yes or no. |
 
 Replaced by events in December 2026:
 

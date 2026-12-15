@@ -38,10 +38,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if newInstall {
             let firstRun = FirstRunWindow()
             self.firstRun = firstRun
-            // A moment after launch, like the tutorial, so it does not fight the permission prompts.
+            // A moment after launch, so the notch is in place before the window appears.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak brain] in
                 guard let brain = brain else { return }
                 firstRun.show(brain: brain)
+            }
+        } else if FirstRunWindow.needsPermissionsPage(brain.config) {
+            // Already set up, but something it uses is not allowed (after an update, or the new identity):
+            // explain, once, instead of letting macOS prompt out of nowhere.
+            let firstRun = FirstRunWindow()
+            self.firstRun = firstRun
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak brain] in
+                guard let brain = brain else { return }
+                firstRun.showPermissionsOnly(brain: brain)
             }
         }
     }

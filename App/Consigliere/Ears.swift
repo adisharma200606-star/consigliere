@@ -26,15 +26,23 @@ final class Ears {
         recognizer = SFSpeechRecognizer(locale: Locale(identifier: identifier)) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     }
 
-    /// Asks for the two permissions up front, so the first real use is not interrupted by dialogs.
+    /// Asks for the two permissions. Not at launch any more (Adi, 15 December 2026: a wall of prompts before any
+    /// window felt like spam): the setup's permissions page asks when its button is pressed, and if that was
+    /// skipped, the first hold-to-talk asks here instead, because that is the moment it is obviously needed.
     func requestPermissions() {
-        SFSpeechRecognizer.requestAuthorization { _ in }
-        AVCaptureDevice.requestAccess(for: .audio) { _ in }
+        SFSpeechRecognizer.requestAuthorization { _ in
+            AVCaptureDevice.requestAccess(for: .audio) { _ in }
+        }
     }
 
     /// `hints` are the names of his things, so "yt" and "consigliere" are heard as words and not as noise.
     /// `keepSound` also keeps the raw sound in memory, so it can be sent to Gnani when the key comes up.
     func start(hints: [String], keepSound: Bool = false, onPartial: @escaping (String) -> Void) {
+        // Never asked yet: ask now. This hold hears nothing; the next one works once it is allowed.
+        if SFSpeechRecognizer.authorizationStatus() == .notDetermined || AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
+            requestPermissions()
+            return
+        }
         guard !isListening, let recognizer = recognizer, recognizer.isAvailable,
               SFSpeechRecognizer.authorizationStatus() == .authorized else { return }
 

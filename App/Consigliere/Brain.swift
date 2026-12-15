@@ -83,7 +83,7 @@ final class Brain {
         wireModel()
         applyConfig()
         stage.sounds.preload()
-        ears.requestPermissions()
+        // No permission prompts at launch: the setup explains them first (`PermissionsPage.swift`).
         sensor.onClick = { [weak self] in self?.capture.pull() }
         sensor.onDrop = { [weak self] things in self?.capture.handleDrop(things) }
         sensor.menuProvider = { [weak self] in self?.contextMenu() }

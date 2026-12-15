@@ -248,7 +248,7 @@ That makes the Xcode project, builds a Release copy, signs it, installs it in `/
 
 ### First run
 
-A short setup asks which browser pages open in, which language to listen for, and whether to turn on the double taps. Then double-tap **Command** and type `help` for a three-slide tour. Settings are behind the gear in the open notch, or type `settings`.
+A short setup asks which browser pages open in and which language to listen for, then explains each permission in one line before macOS asks for it: nothing pops up at launch. Then double-tap **Command** and type `help` for a three-slide tour. Settings are behind the gear in the open notch, or type `settings`.
 
 ---
 

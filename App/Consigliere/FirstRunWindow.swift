@@ -37,7 +37,10 @@ final class FirstRunWindow {
             config.browser = browser
             config.speechLocale = language.trimmingCharacters(in: .whitespaces)
             if config != brain.config { brain.update(config) }
-            self.showFirstThing(brain: brain, theme: theme)
+            self.showPermissions(brain: brain, theme: theme) { [weak self, weak brain] in
+                guard let self = self, let brain = brain else { return }
+                self.showFirstThing(brain: brain, theme: theme)
+            }
         }
         window?.close()
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
@@ -64,7 +67,42 @@ final class FirstRunWindow {
         window.makeKeyAndOrderFront(nil)
     }
 
-    /// The second page: teach him one name of your own, so the very first thing typed in the box is yours.
+    /// The second page: what macOS has to allow and why, each with its own button (`PermissionsPage.swift`).
+    private func showPermissions(brain: Brain, theme: NotchTheme, then: @escaping @MainActor () -> Void) {
+        Permissions.markIntroSeen()
+        window?.contentViewController = NSHostingController(rootView: PermissionsView(theme: theme, hotkeys: brain.config.hotkeys, done: then))
+        window?.setContentSize(NSSize(width: 560, height: PermissionsView.height))
+    }
+
+    /// For a Mac that already had Consigliere (an update, or the new identity of 14 December 2026, after which
+    /// macOS treats it as a new app): the permissions page alone, once, and only if something is still missing.
+    static func needsPermissionsPage(_ config: Config) -> Bool {
+        return !Permissions.introSeen && Permissions.anythingMissing(config.hotkeys)
+    }
+
+    func showPermissionsOnly(brain: Brain) {
+        Permissions.markIntroSeen()
+        let theme = NotchTheme(brain.config.theme)
+        let view = PermissionsView(theme: theme, hotkeys: brain.config.hotkeys) { [weak self] in
+            self?.window?.close()
+            self?.window = nil
+        }
+        window?.close()
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.isMovableByWindowBackground = true
+        window.backgroundColor = NSColor(red: 0.012, green: 0.016, blue: 0.024, alpha: 1)
+        window.setContentSize(NSSize(width: 560, height: PermissionsView.height))
+        window.isReleasedWhenClosed = false
+        window.center()
+        self.window = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    /// The third page: teach him one name of your own, so the very first thing typed in the box is yours.
     ///
     /// Why (Adi, 14 Dec 2026): a stranger's list is small on purpose, and "so what on earth opens?" is the first
     /// question. This page answers it (what already works) and walks them through adding one link, with a live
@@ -109,7 +147,6 @@ private struct FirstRunView: View {
     @State var language: String
     let done: (String, String) -> Void
 
-    @State private var trusted = AXIsProcessTrusted()
     private let choices = FirstRunWindow.browserChoices()
     private let macLanguage = Config.languageTag(Locale.current.identifier)
 
@@ -158,16 +195,8 @@ private struct FirstRunView: View {
                     }
                 }
                 row(keysLabel) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        caption(keysText)
-                        if hotkeys.gestures && !trusted {
-                            HStack(spacing: 10) {
-                                caption("the taps need accessibility.")
-                                Button("allow…") { AccessibilityPermission.openSettings() }
-                                    .buttonStyle(PillButtonStyle(theme: theme))
-                            }
-                        }
-                    }
+                    // Accessibility for the taps is asked on the next page, with the others and with its reason.
+                    caption(keysText)
                 }
             }
 
@@ -196,8 +225,6 @@ private struct FirstRunView: View {
             }
         )
         .foregroundStyle(NotchTheme.text)
-        // The Accessibility switch is flipped in System Settings, so look again every two seconds until it is on.
-        .watchingAccessibility($trusted, restartOn: 0)
     }
 
     private var keysLabel: String {
