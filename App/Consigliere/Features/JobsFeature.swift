@@ -31,11 +31,14 @@ final class JobsFeature {
 
     /// Opens the box, empty, to ask what opens a job. Set by the Brain.
     var openBox: () -> Void = {}
+    /// Reminders, a calendar and Notes (Settings → Jobs → Sync). Runs after every save, never before.
+    let sync: JobsSyncFeature
 
     init(stage: Stage, timer: TimerFeature, character: CharacterFeature) {
         self.stage = stage
         self.timer = timer
         self.character = character
+        sync = JobsSyncFeature(stage: stage)
         jobDay = Jobs.rollover(JobsStore.load(), to: Jobs.dayKey(ReminderParser.wall(from: Date())))
         JobsStore.save(jobDay)
     }
@@ -63,6 +66,12 @@ final class JobsFeature {
         scheduleCheck()
         // He is in the menu bar from launch, not only after the first check.
         refreshHead()
+        sync.read = { [weak self] in
+            self?.roll()
+            return self?.jobDay
+        }
+        sync.write = { [weak self] day in self?.takeFromSync(day) }
+        sync.start()
     }
 
     func save() {
@@ -71,6 +80,22 @@ final class JobsFeature {
         refreshHead()
         // A change to the day (a new day, the list opened, "quiet") can move the next moment worth looking.
         scheduleCheck()
+        // Last, and only scheduled: the sync runs about a second after the change, never in its way (rule 1).
+        sync.changed()
+    }
+
+    /// A day the sync changed: a job ticked, renamed, added or deleted in Reminders, or an id noted. Saved and
+    /// shown, silently (rule 4), and not handed back to the sync, which already knows.
+    private func takeFromSync(_ day: JobDay) {
+        // A job ticked or deleted on the phone while its timer runs: the timer goes too.
+        for old in jobDay.jobs where old.status == .started {
+            if day.job(old.id)?.status != .started { timer.cancel(ifJob: old.id) }
+        }
+        jobDay = day
+        JobsStore.save(jobDay)
+        refreshHead()
+        scheduleCheck()
+        if model.screen == .jobs { refreshRows() }
     }
 
     // MARK: - When to look

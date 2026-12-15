@@ -427,7 +427,10 @@
         "snoozedUntil": null,
         "lastShownAt": null,
         "ignored": 0,
-        "owedDays": 0
+        "owedDays": 0,
+        "reminderID": null,
+        "reminderSeen": null,
+        "eventID": null
       },
       {
         "id": "j2",
@@ -443,7 +446,10 @@
         "snoozedUntil": null,
         "lastShownAt": null,
         "ignored": 0,
-        "owedDays": 0
+        "owedDays": 0,
+        "reminderID": null,
+        "reminderSeen": null,
+        "eventID": null
       },
       {
         "id": "j3",
@@ -459,7 +465,10 @@
         "snoozedUntil": null,
         "lastShownAt": null,
         "ignored": 0,
-        "owedDays": 0
+        "owedDays": 0,
+        "reminderID": null,
+        "reminderSeen": null,
+        "eventID": null
       },
       {
         "id": "j4",
@@ -475,7 +484,10 @@
         "snoozedUntil": null,
         "lastShownAt": null,
         "ignored": 0,
-        "owedDays": 0
+        "owedDays": 0,
+        "reminderID": null,
+        "reminderSeen": null,
+        "eventID": null
       }
     ],
     "nextID": 5,
@@ -485,7 +497,10 @@
     "closed": false,
     "quietUntil": null,
     "diaryNoteID": null,
-    "listOpened": false
+    "listOpened": false,
+    "jobsNoteID": null,
+    "droppedReminders": [],
+    "droppedEvents": []
   },
   "askedIDs": [
     "j2",

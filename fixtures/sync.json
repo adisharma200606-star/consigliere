@@ -1,0 +1,4843 @@
+{
+  "catalog": [
+    {
+      "name": "books",
+      "aliases": [
+        "read",
+        "reading"
+      ],
+      "kind": "app",
+      "target": "com.apple.iBooksX"
+    },
+    {
+      "name": "duolingo",
+      "aliases": [
+        "duo"
+      ],
+      "kind": "site",
+      "target": "https://www.duolingo.com/learn"
+    }
+  ],
+  "cases": [
+    {
+      "name": "a failed fetch changes nothing",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": "e1"
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": false,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": "e1"
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": "e1"
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "deleted in Reminders removes its live job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": "e1"
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": [
+            "e1"
+          ]
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": [
+          "e1"
+        ]
+      }
+    },
+    {
+      "name": "a list emptied all at once deletes nothing",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": "e1"
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e1"
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": [
+          {
+            "op": "create",
+            "jobID": "j1",
+            "reminderID": null,
+            "title": "read",
+            "dueDay": null,
+            "dueMin": null,
+            "done": false,
+            "notes": null
+          },
+          {
+            "op": "create",
+            "jobID": "j2",
+            "reminderID": null,
+            "title": "call dad",
+            "dueDay": null,
+            "dueMin": null,
+            "done": false,
+            "notes": null
+          }
+        ]
+      },
+      "confirms": [
+        {
+          "index": 0,
+          "id": "new0"
+        },
+        {
+          "index": 1,
+          "id": "new1"
+        }
+      ],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "new0",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": "e1"
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "new1",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "completed in Reminders ticks the job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": true,
+          "completedAt": 1791711600000,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "done",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": 1791711600000,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": true
+              },
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791711600000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": true
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a title edited in Reminders renames the job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read a chapter",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read a chapter",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read a chapter",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read a chapter",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read a chapter",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a time set in Reminders today moves the job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-11",
+          "dueMin": 1260
+        },
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791752400000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": "2026-10-11",
+                "dueMin": 1260,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791752400000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": "2026-10-11",
+              "dueMin": 1260,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "moved to another day in Reminders leaves today",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-13",
+          "dueMin": null
+        },
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "unticked in Reminders after it was done reopens the job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791709200000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": true
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 2,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a done job whose reminder is gone stays, unlinked",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791709200000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": true
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r2",
+          "title": "other",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "done",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": 1791709200000,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "other",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "other",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791709200000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "other",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "other",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "new reminders become jobs, read like typed ones",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [],
+        "nextID": 1,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read 30 min by 10pm",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-11",
+          "dueMin": 1080
+        },
+        {
+          "id": "r3",
+          "title": "milk, eggs",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-11",
+          "dueMin": null
+        },
+        {
+          "id": "r4",
+          "title": "dentist",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-12",
+          "dueMin": 540
+        },
+        {
+          "id": "r5",
+          "title": "watch the match",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-12",
+          "dueMin": 60
+        },
+        {
+          "id": "r6",
+          "title": "old thing",
+          "done": true,
+          "completedAt": 1791705600000,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r7",
+          "title": "   ",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": 30,
+              "dueWall": 1791756000000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read 30 min by 10pm",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791741600000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": "2026-10-11",
+                "dueMin": 1080,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j3",
+              "title": "milk, eggs",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r3",
+              "reminderSeen": {
+                "title": "milk, eggs",
+                "dueDay": "2026-10-11",
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j4",
+              "title": "watch the match",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791766800000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r5",
+              "reminderSeen": {
+                "title": "watch the match",
+                "dueDay": "2026-10-12",
+                "dueMin": 60,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 5,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": [
+          {
+            "op": "update",
+            "jobID": "j1",
+            "reminderID": "r1",
+            "title": "read",
+            "dueDay": "2026-10-11",
+            "dueMin": 1320,
+            "done": false,
+            "notes": null
+          }
+        ]
+      },
+      "confirms": [
+        {
+          "index": 0,
+          "id": null
+        }
+      ],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 30,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": "2026-10-11",
+              "dueMin": 1320,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": "2026-10-11",
+              "dueMin": 1080,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j3",
+            "title": "milk, eggs",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r3",
+            "reminderSeen": {
+              "title": "milk, eggs",
+              "dueDay": "2026-10-11",
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j4",
+            "title": "watch the match",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791766800000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r5",
+            "reminderSeen": {
+              "title": "watch the match",
+              "dueDay": "2026-10-12",
+              "dueMin": 60,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 5,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "jobs go to Reminders: made, ticked, skipped, retimed",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 30,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791709200000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j3",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "skipped",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r3",
+            "reminderSeen": {
+              "title": "gym",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j4",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791745200000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r4",
+            "reminderSeen": {
+              "title": "stretch",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 6,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r3",
+          "title": "gym",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r4",
+          "title": "stretch",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": 30,
+              "dueWall": 1791756000000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "done",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": 1791709200000,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j3",
+              "title": "gym",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "skipped",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r3",
+              "reminderSeen": {
+                "title": "gym",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j4",
+              "title": "stretch",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791745200000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r4",
+              "reminderSeen": {
+                "title": "stretch",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 6,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": [
+          {
+            "op": "create",
+            "jobID": "j1",
+            "reminderID": null,
+            "title": "read",
+            "dueDay": "2026-10-11",
+            "dueMin": 1320,
+            "done": false,
+            "notes": "30 min"
+          },
+          {
+            "op": "update",
+            "jobID": "j2",
+            "reminderID": "r2",
+            "title": "call dad",
+            "dueDay": null,
+            "dueMin": null,
+            "done": true,
+            "notes": null
+          },
+          {
+            "op": "update",
+            "jobID": "j3",
+            "reminderID": "r3",
+            "title": "gym",
+            "dueDay": null,
+            "dueMin": null,
+            "done": true,
+            "notes": "skipped"
+          },
+          {
+            "op": "update",
+            "jobID": "j4",
+            "reminderID": "r4",
+            "title": "stretch",
+            "dueDay": "2026-10-11",
+            "dueMin": 1140,
+            "done": false,
+            "notes": null
+          }
+        ]
+      },
+      "confirms": [
+        {
+          "index": 0,
+          "id": "new0"
+        },
+        {
+          "index": 1,
+          "id": null
+        },
+        {
+          "index": 2,
+          "id": null
+        },
+        {
+          "index": 3,
+          "id": null
+        }
+      ],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 30,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "new0",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": "2026-10-11",
+              "dueMin": 1320,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791709200000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": true
+            },
+            "eventID": null
+          },
+          {
+            "id": "j3",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "skipped",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r3",
+            "reminderSeen": {
+              "title": "gym",
+              "dueDay": null,
+              "dueMin": null,
+              "done": true
+            },
+            "eventID": null
+          },
+          {
+            "id": "j4",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791745200000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r4",
+            "reminderSeen": {
+              "title": "stretch",
+              "dueDay": "2026-10-11",
+              "dueMin": 1140,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 6,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a job deleted here deletes its reminder, and it never comes back as a job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [
+          "r5"
+        ],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r5",
+          "title": "gym",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [
+            "r5"
+          ],
+          "droppedEvents": []
+        },
+        "ops": [
+          {
+            "op": "delete",
+            "jobID": null,
+            "reminderID": "r5",
+            "title": null,
+            "dueDay": null,
+            "dueMin": null,
+            "done": null,
+            "notes": null
+          }
+        ]
+      },
+      "confirms": [
+        {
+          "index": 0,
+          "id": null
+        }
+      ],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a deletion already done in Reminders is forgotten",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [
+          "r5"
+        ],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a reminder already made is taken, not made twice",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r9",
+          "title": "Read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "Read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r9",
+              "reminderSeen": {
+                "title": "Read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 2,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "Read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r9",
+            "reminderSeen": {
+              "title": "Read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a new identifier for the same reminder keeps the job",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r7",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        },
+        {
+          "id": "r2",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": null,
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r7",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r2",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": null,
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r7",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r2",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "rollover keeps the link",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791626400000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 1,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791626400000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 1,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": "2026-10-10",
+              "dueMin": 1080,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "call dad",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-10",
+          "dueMin": 1080
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "stretch",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791626400000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 1,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791626400000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 1,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "call dad",
+                "dueDay": "2026-10-10",
+                "dueMin": 1080,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 3,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": [
+          {
+            "op": "create",
+            "jobID": "j1",
+            "reminderID": null,
+            "title": "stretch",
+            "dueDay": null,
+            "dueMin": null,
+            "done": false,
+            "notes": null
+          },
+          {
+            "op": "update",
+            "jobID": "j2",
+            "reminderID": "r1",
+            "title": "call dad",
+            "dueDay": null,
+            "dueMin": null,
+            "done": false,
+            "notes": null
+          }
+        ]
+      },
+      "confirms": [
+        {
+          "index": 0,
+          "id": "new0"
+        },
+        {
+          "index": 1,
+          "id": null
+        }
+      ],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791626400000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 1,
+            "reminderID": "new0",
+            "reminderSeen": {
+              "title": "stretch",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791626400000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 1,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "call dad",
+              "dueDay": null,
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 3,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a reminder dated today keeps its date",
+      "kind": "reminders",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": "2026-10-11",
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "r1",
+          "title": "read",
+          "done": false,
+          "completedAt": null,
+          "dueDay": "2026-10-11",
+          "dueMin": null
+        }
+      ],
+      "ctx": {
+        "now": 1791712800000,
+        "today": "2026-10-11",
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": "r1",
+              "reminderSeen": {
+                "title": "read",
+                "dueDay": "2026-10-11",
+                "dueMin": null,
+                "done": false
+              },
+              "eventID": null
+            }
+          ],
+          "nextID": 2,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": "r1",
+            "reminderSeen": {
+              "title": "read",
+              "dueDay": "2026-10-11",
+              "dueMin": null,
+              "done": false
+            },
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "timed jobs go to the calendar",
+      "kind": "calendar",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 45,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e2"
+          },
+          {
+            "id": "j3",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e3"
+          },
+          {
+            "id": "j4",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791747000000,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791712800000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e4"
+          },
+          {
+            "id": "j5",
+            "title": "duolingo spanish",
+            "starter": "duolingo",
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791748800000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e5"
+          }
+        ],
+        "nextID": 6,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": [
+          "e9",
+          "e8"
+        ]
+      },
+      "items": [
+        {
+          "id": "e2",
+          "title": "call dad",
+          "startWall": 1791741600000,
+          "minutes": 30
+        },
+        {
+          "id": "e3",
+          "title": "stretch",
+          "startWall": 1791709200000,
+          "minutes": 30
+        },
+        {
+          "id": "e4",
+          "title": "gym",
+          "startWall": 1791745200000,
+          "minutes": 30
+        },
+        {
+          "id": "e5",
+          "title": "duolingo",
+          "startWall": 1791748800000,
+          "minutes": 30
+        },
+        {
+          "id": "e9",
+          "title": "deleted job",
+          "startWall": 1791720000000,
+          "minutes": 30
+        }
+      ],
+      "ctx": {
+        "now": null,
+        "today": null,
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": 45,
+              "dueWall": 1791756000000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791741600000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e2"
+            },
+            {
+              "id": "j3",
+              "title": "stretch",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e3"
+            },
+            {
+              "id": "j4",
+              "title": "gym",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791747000000,
+              "status": "done",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": 1791712800000,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e4"
+            },
+            {
+              "id": "j5",
+              "title": "duolingo spanish",
+              "starter": "duolingo",
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791748800000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e5"
+            }
+          ],
+          "nextID": 6,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": [
+            "e9"
+          ]
+        },
+        "ops": [
+          {
+            "op": "delete",
+            "jobID": null,
+            "eventID": "e9",
+            "title": null,
+            "startWall": null,
+            "minutes": null
+          },
+          {
+            "op": "create",
+            "jobID": "j1",
+            "eventID": null,
+            "title": "read",
+            "startWall": 1791756000000,
+            "minutes": 45
+          },
+          {
+            "op": "delete",
+            "jobID": "j3",
+            "eventID": "e3",
+            "title": null,
+            "startWall": null,
+            "minutes": null
+          },
+          {
+            "op": "update",
+            "jobID": "j5",
+            "eventID": "e5",
+            "title": "duolingo spanish",
+            "startWall": 1791748800000,
+            "minutes": 30
+          }
+        ]
+      },
+      "confirms": [
+        {
+          "index": 0,
+          "id": null
+        },
+        {
+          "index": 1,
+          "id": "new1"
+        },
+        {
+          "index": 2,
+          "id": null
+        },
+        {
+          "index": 3,
+          "id": null
+        }
+      ],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 45,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "new1"
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e2"
+          },
+          {
+            "id": "j3",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j4",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791747000000,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791712800000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e4"
+          },
+          {
+            "id": "j5",
+            "title": "duolingo spanish",
+            "starter": "duolingo",
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791748800000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e5"
+          }
+        ],
+        "nextID": 6,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    },
+    {
+      "name": "a failed calendar fetch changes nothing",
+      "kind": "calendar",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 45,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e2"
+          },
+          {
+            "id": "j3",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e3"
+          },
+          {
+            "id": "j4",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791747000000,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791712800000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e4"
+          },
+          {
+            "id": "j5",
+            "title": "duolingo spanish",
+            "starter": "duolingo",
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791748800000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e5"
+          }
+        ],
+        "nextID": 6,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": [
+          "e9",
+          "e8"
+        ]
+      },
+      "items": [],
+      "ctx": {
+        "now": null,
+        "today": null,
+        "fetched": false,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "read",
+              "starter": "books",
+              "group": null,
+              "minutes": 45,
+              "dueWall": 1791756000000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": null
+            },
+            {
+              "id": "j2",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791741600000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e2"
+            },
+            {
+              "id": "j3",
+              "title": "stretch",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": null,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e3"
+            },
+            {
+              "id": "j4",
+              "title": "gym",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791747000000,
+              "status": "done",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": 1791712800000,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e4"
+            },
+            {
+              "id": "j5",
+              "title": "duolingo spanish",
+              "starter": "duolingo",
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791748800000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e5"
+            }
+          ],
+          "nextID": 6,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": [
+            "e9",
+            "e8"
+          ]
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 45,
+            "dueWall": 1791756000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e2"
+          },
+          {
+            "id": "j3",
+            "title": "stretch",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e3"
+          },
+          {
+            "id": "j4",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791747000000,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791712800000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e4"
+          },
+          {
+            "id": "j5",
+            "title": "duolingo spanish",
+            "starter": "duolingo",
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791748800000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e5"
+          }
+        ],
+        "nextID": 6,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": [
+          "e9",
+          "e8"
+        ]
+      }
+    },
+    {
+      "name": "an event already made is taken, not made twice",
+      "kind": "calendar",
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "items": [
+        {
+          "id": "e7",
+          "title": "call dad",
+          "startWall": 1791741600000,
+          "minutes": 30
+        }
+      ],
+      "ctx": {
+        "now": null,
+        "today": null,
+        "fetched": true,
+        "groups": [],
+        "bindings": {}
+      },
+      "result": {
+        "day": {
+          "day": "2026-10-11",
+          "jobs": [
+            {
+              "id": "j1",
+              "title": "call dad",
+              "starter": null,
+              "group": null,
+              "minutes": null,
+              "dueWall": 1791741600000,
+              "status": "open",
+              "addedAt": 1791712800000,
+              "startedAt": null,
+              "doneAt": null,
+              "snoozedUntil": null,
+              "lastShownAt": null,
+              "ignored": 0,
+              "owedDays": 0,
+              "reminderID": null,
+              "reminderSeen": null,
+              "eventID": "e7"
+            }
+          ],
+          "nextID": 2,
+          "lastAppearance": null,
+          "sleepSnoozedUntil": null,
+          "sleepIgnored": 0,
+          "closed": false,
+          "quietUntil": null,
+          "diaryNoteID": null,
+          "listOpened": false,
+          "jobsNoteID": null,
+          "droppedReminders": [],
+          "droppedEvents": []
+        },
+        "ops": []
+      },
+      "confirms": [],
+      "confirmed": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "call dad",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": 1791741600000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": "e7"
+          }
+        ],
+        "nextID": 2,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      }
+    }
+  ],
+  "notes": [
+    {
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "email the landlord",
+            "starter": null,
+            "group": "work",
+            "minutes": null,
+            "dueWall": 1791720000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 30,
+            "dueWall": null,
+            "status": "started",
+            "addedAt": 1791712800000,
+            "startedAt": 1791712800000,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j3",
+            "title": "standup",
+            "starter": null,
+            "group": "work",
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791712800000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j4",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "skipped",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          }
+        ],
+        "nextID": 5,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "groups": [
+        "work",
+        "home"
+      ],
+      "page": {
+        "title": "Jobs · Sunday 11 October",
+        "lines": [
+          {
+            "kind": "heading",
+            "text": "work"
+          },
+          {
+            "kind": "job",
+            "text": "☐ email the landlord · by 12:00"
+          },
+          {
+            "kind": "job",
+            "text": "☑ standup"
+          },
+          {
+            "kind": "heading",
+            "text": "other"
+          },
+          {
+            "kind": "job",
+            "text": "☐ read · on it · 30 min"
+          },
+          {
+            "kind": "job",
+            "text": "☐ gym · skipped"
+          }
+        ]
+      }
+    },
+    {
+      "day": {
+        "day": "2026-10-11",
+        "jobs": [
+          {
+            "id": "j1",
+            "title": "email the landlord",
+            "starter": null,
+            "group": "work",
+            "minutes": null,
+            "dueWall": 1791720000000,
+            "status": "open",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j2",
+            "title": "read",
+            "starter": "books",
+            "group": null,
+            "minutes": 30,
+            "dueWall": null,
+            "status": "started",
+            "addedAt": 1791712800000,
+            "startedAt": 1791712800000,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j3",
+            "title": "standup",
+            "starter": null,
+            "group": "work",
+            "minutes": null,
+            "dueWall": null,
+            "status": "done",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": 1791712800000,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          },
+          {
+            "id": "j4",
+            "title": "gym",
+            "starter": null,
+            "group": null,
+            "minutes": null,
+            "dueWall": null,
+            "status": "skipped",
+            "addedAt": 1791712800000,
+            "startedAt": null,
+            "doneAt": null,
+            "snoozedUntil": null,
+            "lastShownAt": null,
+            "ignored": 0,
+            "owedDays": 0,
+            "reminderID": null,
+            "reminderSeen": null,
+            "eventID": null
+          }
+        ],
+        "nextID": 5,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "groups": [],
+      "page": {
+        "title": "Jobs · Sunday 11 October",
+        "lines": [
+          {
+            "kind": "job",
+            "text": "☐ email the landlord · by 12:00"
+          },
+          {
+            "kind": "job",
+            "text": "☐ read · on it · 30 min"
+          },
+          {
+            "kind": "job",
+            "text": "☑ standup"
+          },
+          {
+            "kind": "job",
+            "text": "☐ gym · skipped"
+          }
+        ]
+      }
+    },
+    {
+      "day": {
+        "day": "2026-12-15",
+        "jobs": [],
+        "nextID": 1,
+        "lastAppearance": null,
+        "sleepSnoozedUntil": null,
+        "sleepIgnored": 0,
+        "closed": false,
+        "quietUntil": null,
+        "diaryNoteID": null,
+        "listOpened": false,
+        "jobsNoteID": null,
+        "droppedReminders": [],
+        "droppedEvents": []
+      },
+      "groups": [],
+      "page": {
+        "title": "Jobs · Tuesday 15 December",
+        "lines": [
+          {
+            "kind": "empty",
+            "text": "No jobs yet."
+          }
+        ]
+      }
+    }
+  ],
+  "titles": [
+    {
+      "key": "2026-12-15",
+      "title": "Jobs · Tuesday 15 December"
+    },
+    {
+      "key": "2026-10-11",
+      "title": "Jobs · Sunday 11 October"
+    },
+    {
+      "key": "2027-01-01",
+      "title": "Jobs · Friday 1 January"
+    },
+    {
+      "key": "2028-02-29",
+      "title": "Jobs · Tuesday 29 February"
+    }
+  ]
+}

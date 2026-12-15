@@ -2,6 +2,13 @@
 
 What changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). **2.0.0** is the first tagged release, the first that can be downloaded from GitHub's Releases page. Everything before it was installed straight from `main` with `scripts/install.sh`, so it is grouped by date. Within that history, **version 1** is everything from 25 September 2026, when the app first ran on a Mac, and **version 2** everything from 11 October 2026. The reasons behind many of these changes, with dates and quotes, are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+## [Unreleased]
+
+### Added
+- **Jobs sync** (Settings → Jobs → Sync; every part off until switched on). **Reminders, both ways:** jobs live in a Reminders list (*Consigliere* by default); ticking, unticking, renaming, timing or deleting a reminder on the iPhone changes the job, and a new reminder due today becomes a job, read like a typed one. **A calendar, one way:** jobs with a time become events; any calendar the Mac can write to works, including Google calendars added in System Settings → Internet Accounts. **Notes, one way:** a note per day, *Jobs · Tuesday 15 December*, as a checklist. Everything goes through Apple's own apps on the Mac; iCloud carries it on. A failed look at Reminders never deletes a job, and a reminder already made is never made twice.
+- `jobs.sync` in `config.json` (`reminders`, `remindersList`, `calendar`, `notes`), and in `jobs.json` each job's `reminderID`, `reminderSeen` and `eventID`, and the day's `jobsNoteID`. Older files load unchanged.
+- Calendar usage strings in the app, and Reminders strings that mention the jobs list.
+
 ## [2.0.0] - 2026-12-15
 
 The first release for people other than its author: neutral defaults, a first-run setup, releases that update themselves, and everything from 13 to 15 December 2026.

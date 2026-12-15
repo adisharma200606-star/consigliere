@@ -158,15 +158,27 @@
 
   // ------------------------------------------------------------ the day ----
 
+  /**
+   * jobsNoteID: the day's "Jobs · Tuesday 15 December" note in Apple Notes (sync.js), like diaryNoteID.
+   * droppedReminders / droppedEvents: reminders and calendar events whose job was deleted here, waiting to be
+   * deleted there too. Without this list the sync could not tell "deleted here" from "new in Reminders".
+   */
   function newDay(key) {
     return { day: key, jobs: [], nextID: 1, lastAppearance: null, sleepSnoozedUntil: null, sleepIgnored: 0,
-      closed: false, quietUntil: null, diaryNoteID: null, listOpened: false };
+      closed: false, quietUntil: null, diaryNoteID: null, listOpened: false,
+      jobsNoteID: null, droppedReminders: [], droppedEvents: [] };
   }
 
+  /**
+   * reminderID: the reminder this job mirrors in Apple Reminders (sync.js), or null.
+   * reminderSeen: what that reminder said the last time both sides agreed ({ title, dueDay, dueMin, done }).
+   *   Comparing against it is how the sync tells which side changed something.
+   * eventID: the calendar event for this job's time, or null.
+   */
   function newJob(id, draft, now) {
     return { id: id, title: draft.title, starter: draft.starter, group: draft.group || null, minutes: draft.minutes, dueWall: draft.dueWall,
       status: 'open', addedAt: now, startedAt: null, doneAt: null, snoozedUntil: null, lastShownAt: null,
-      ignored: 0, owedDays: 0 };
+      ignored: 0, owedDays: 0, reminderID: null, reminderSeen: null, eventID: null };
   }
 
   /** Adds drafts to the day. A draft with the same title as a job not yet finished updates it instead. */
@@ -204,8 +216,15 @@
       carried.owedDays = j.owedDays + 1;
       // A time from yesterday is no longer a time; the job becomes one for whenever.
       carried.dueWall = null;
+      // The carried job gets a new id, so the link to its reminder must move with it, or the next sync would
+      // think the reminder's job was deleted. Yesterday's calendar event is not carried: it stays as history.
+      carried.reminderID = j.reminderID || null;
+      carried.reminderSeen = j.reminderSeen || null;
       fresh.jobs.push(carried);
     });
+    // Deletions not yet passed on to Reminders or Calendar still have to be.
+    fresh.droppedReminders = (day.droppedReminders || []).slice();
+    fresh.droppedEvents = (day.droppedEvents || []).slice();
     return fresh;
   }
 
@@ -284,11 +303,15 @@
     return out;
   }
 
-  /** Gone from the list, not done and not skipped: it never goes into the ledger. */
+  /** Gone from the list, not done and not skipped: it never goes into the ledger. Its reminder and calendar
+   *  event, if it had them, are noted so the next sync deletes them too. */
   function remove(day, id) {
-    var before = day.jobs.length;
+    var gone = job(day, id);
+    if (!gone) return false;
+    if (gone.reminderID) day.droppedReminders = (day.droppedReminders || []).concat([gone.reminderID]);
+    if (gone.eventID) day.droppedEvents = (day.droppedEvents || []).concat([gone.eventID]);
     day.jobs = day.jobs.filter(function (j) { return j.id !== id; });
-    return day.jobs.length < before;
+    return true;
   }
 
   /**
@@ -415,7 +438,7 @@
   var api = {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS, ROLLOVER_HOUR: ROLLOVER_HOUR,
     clockMinutes: clockMinutes, dayKey: dayKey, takeDuration: takeDuration, bindStarter: bindStarter, parseJobs: parseJobs,
-    newDay: newDay, addJobs: addJobs, rollover: rollover, findJob: findJob,
+    newDay: newDay, newJob: newJob, addJobs: addJobs, rollover: rollover, findJob: findJob,
     start: start, finish: finish, skip: skip, later: later, sleepLater: sleepLater, closeBooks: closeBooks,
     reopen: reopen, remove: remove, setGroup: setGroup, fillIn: fillIn, sections: sections, takeGroup: takeGroup, shouldOpenList: shouldOpenList, listOpened: listOpened,
     nextNudge: nextNudge, appeared: appeared, ignored: ignored, describeJob: describeJob, ledger: ledger

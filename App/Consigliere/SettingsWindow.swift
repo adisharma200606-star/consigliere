@@ -724,6 +724,7 @@ private struct JobsPage: View {
                 ToggleRow(title: "Ask helps sort new jobs", detail: "Only when the plain rules can't tell what a job opens or which folder it goes in. Sends the job's title and the names of your things and folders to the company Ask uses, with your key.",
                           on: $state.config.jobs.smart)
             }
+            SyncCard(state: state)
             More(title: "His timing") {
                 FieldRow(title: "He comes out from", detail: "HH:MM", text: $state.config.jobs.dayStart, width: 90)
                 FieldRow(title: "Bedtime", detail: "HH:MM; before 04:00 means after midnight", text: $state.config.jobs.bedtime, width: 90)
@@ -734,6 +735,41 @@ private struct JobsPage: View {
                 }
                 ToggleRow(title: "He may fly out of the notch", on: $state.config.character.roam)
             }
+        }
+    }
+}
+
+/// Settings → Jobs → Sync: Reminders (both ways), a calendar and Notes (one way). The work is JobsSyncFeature's.
+private struct SyncCard: View {
+    @ObservedObject var state: SettingsState
+    /// The calendars jobs can go in. Nil until Calendar access is allowed.
+    @State private var calendars: [String]? = JobsSyncFeature.writableCalendars()
+
+    var body: some View {
+        Card(title: "Sync", footnote: "Everything stays between this Mac and Apple's own apps; iCloud carries it to your iPhone. A Google calendar added in System Settings → Internet Accounts can be picked too. macOS asks once before Consigliere may use Reminders, Calendar or Notes.") {
+            ToggleRow(title: "Keep jobs in Reminders", detail: "Both ways: tick, rename or add a job (due today) on your phone and it changes here.",
+                      on: $state.config.jobs.sync.reminders)
+            if state.config.jobs.sync.reminders {
+                FieldRow(title: "List", detail: "Made in Reminders if it isn't there.", placeholder: JobsSyncConfig.defaultList,
+                         text: $state.config.jobs.sync.remindersList, width: 180)
+            }
+            Row(title: "Put timed jobs in a calendar", detail: "One way: a job with a time becomes an event at that time.") {
+                if let calendars = calendars {
+                    Picker("", selection: $state.config.jobs.sync.calendar) {
+                        Text("Off").tag("")
+                        // The one chosen before stays listed even if it is missing now, so the picker never goes blank.
+                        if !state.config.jobs.sync.calendar.isEmpty && !calendars.contains(state.config.jobs.sync.calendar) {
+                            Text(state.config.jobs.sync.calendar).tag(state.config.jobs.sync.calendar)
+                        }
+                        ForEach(calendars, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden().frame(width: 180)
+                } else {
+                    Button("Allow Calendar…") { JobsSyncFeature.askForCalendars { calendars = $0 } }
+                }
+            }
+            ToggleRow(title: "Write the day's jobs to Notes", detail: "One way: a note per day, \"Jobs · Tuesday 15 December\", as a checklist.",
+                      on: $state.config.jobs.sync.notes)
         }
     }
 }

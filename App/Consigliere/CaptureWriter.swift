@@ -73,6 +73,46 @@ enum CaptureWriter {
         return result?.stringValue ?? ""
     }
 
+    /// Writes the day's jobs note (Settings → Jobs → Sync), replacing its whole body, so the note always shows
+    /// the list as it is now. Makes the note first if `noteID` is nil, or the note is gone or in Recently
+    /// Deleted. Returns the note's id to pass back in next time, or nil if Notes refused.
+    static func writeJobsNote(noteID: String?, page: JobSync.NotesPage) -> String? {
+        var html = "<h1>\(htmlEscaped(page.title))</h1>"
+        for line in page.lines {
+            switch line.kind {
+            case .heading: html += "<div><br></div><div><b>\(htmlEscaped(line.text))</b></div>"
+            case .job, .empty: html += "<div>\(htmlEscaped(line.text))</div>"
+            }
+        }
+        let find = noteID.map { id in
+            """
+                try
+                    set theNote to note id "\(appleScriptEscaped(id))"
+                    if name of container of theNote is "Recently Deleted" then set theNote to missing value
+                end try
+            """
+        } ?? ""
+        let source = """
+        tell application "Notes"
+            set theNote to missing value
+        \(find)
+            if theNote is missing value then
+                set theNote to make new note with properties {body:"\(appleScriptEscaped(html))"}
+            else
+                set body of theNote to "\(appleScriptEscaped(html))"
+            end if
+            return id of theNote
+        end tell
+        """
+        var error: NSDictionary?
+        let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
+        if let error = error {
+            NSLog("Consigliere: Notes would not take the jobs: \(error)")
+            return nil
+        }
+        return result?.stringValue ?? ""
+    }
+
     /// Opens Notes on a fresh, empty note, ready to type.
     static func openFreshNote() -> Bool {
         let source = """

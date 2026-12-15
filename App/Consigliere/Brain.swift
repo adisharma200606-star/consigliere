@@ -172,6 +172,8 @@ final class Brain {
         character.apply()
         // The list's opening time or the fly-out setting may have changed: work out the next look at the jobs again.
         jobs.scheduleCheck()
+        // Reminders, the calendar or Notes switched on or changed: one sync round now (and the first ask for access).
+        jobs.sync.settingsChanged()
         ClockTimer.refreshIfStale()
         menuBarIcon.show(config.menuBarIcon) { [weak self] in self?.contextMenu() }
 

@@ -353,10 +353,12 @@ public struct JobsConfig: Codable, Equatable {
     /// budget as Ask. Off by default since configVersion 1, because it sends job titles off the Mac; older
     /// configs keep it on.
     public var smart: Bool
+    /// Keeping the jobs in Reminders, a calendar and Notes (15 December 2026). All off by default.
+    public var sync: JobsSyncConfig
 
     public init(dayStart: String = "09:00", bedtime: String = "00:30", cooldownMinutes: Int = 45, laterMinutes: Int = 30,
                 maxLevel: Int = 3, roamMinutes: Double = 3, openListAt: String = "", bindings: [String: String] = [:],
-                groups: [String] = [], smart: Bool = false) {
+                groups: [String] = [], smart: Bool = false, sync: JobsSyncConfig = JobsSyncConfig()) {
         self.dayStart = dayStart
         self.bedtime = bedtime
         self.cooldownMinutes = cooldownMinutes
@@ -367,9 +369,10 @@ public struct JobsConfig: Codable, Equatable {
         self.bindings = bindings
         self.groups = groups
         self.smart = smart
+        self.sync = sync
     }
 
-    private enum CodingKeys: String, CodingKey { case dayStart, bedtime, cooldownMinutes, laterMinutes, maxLevel, roamMinutes, openListAt, bindings, groups, smart }
+    private enum CodingKeys: String, CodingKey { case dayStart, bedtime, cooldownMinutes, laterMinutes, maxLevel, roamMinutes, openListAt, bindings, groups, smart, sync }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -384,6 +387,7 @@ public struct JobsConfig: Codable, Equatable {
         bindings = try c.decodeIfPresent([String: String].self, forKey: .bindings) ?? d.bindings
         groups = JobsConfig.cleanGroups(try c.decodeIfPresent([String].self, forKey: .groups) ?? d.groups)
         smart = try c.decodeIfPresent(Bool.self, forKey: .smart) ?? d.smart
+        sync = try c.decodeIfPresent(JobsSyncConfig.self, forKey: .sync) ?? d.sync
     }
 
     /// Folder names trimmed, blanks dropped, each name once (ignoring case). "Work, , work , gym" is work, gym.
@@ -408,6 +412,53 @@ public struct JobsConfig: Codable, Equatable {
                            cooldownMin: max(1, cooldownMinutes), laterMin: max(1, laterMinutes),
                            maxLevel: min(3, max(0, maxLevel)),
                            openAtMin: Jobs.clockMinutes(openListAt) ?? d.openAtMin)
+    }
+}
+
+/// Where else the jobs live (15 December 2026). Everything stays between this Mac and Apple's own apps;
+/// iCloud carries it on to the iPhone. Off by default for everyone, old configs included, so no migration.
+public struct JobsSyncConfig: Codable, Equatable {
+    /// Two ways with a list in Apple Reminders: jobs become reminders, and reminders ticked, renamed, deleted or
+    /// added there (due today or undated) change the jobs.
+    public var reminders: Bool
+    /// The Reminders list, made in the default account if it is missing. Blank means "Consigliere".
+    public var remindersList: String
+    /// One way: a job with a time gets an event at that time in the calendar with this title. Empty: off.
+    /// A Google calendar added in System Settings, Internet Accounts, shows up here too.
+    public var calendar: String
+    /// One way: the day's jobs as a checklist in a note in Apple Notes, rewritten on every change.
+    public var notes: Bool
+
+    public static let defaultList = "Consigliere"
+
+    public init(reminders: Bool = false, remindersList: String = JobsSyncConfig.defaultList, calendar: String = "", notes: Bool = false) {
+        self.reminders = reminders
+        self.remindersList = remindersList
+        self.calendar = calendar
+        self.notes = notes
+    }
+
+    private enum CodingKeys: String, CodingKey { case reminders, remindersList, calendar, notes }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = JobsSyncConfig()
+        reminders = try c.decodeIfPresent(Bool.self, forKey: .reminders) ?? d.reminders
+        remindersList = try c.decodeIfPresent(String.self, forKey: .remindersList) ?? d.remindersList
+        calendar = try c.decodeIfPresent(String.self, forKey: .calendar) ?? d.calendar
+        notes = try c.decodeIfPresent(Bool.self, forKey: .notes) ?? d.notes
+    }
+
+    /// The list's name as used: trimmed, and the default when left blank.
+    public var listName: String {
+        let trimmed = remindersList.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? JobsSyncConfig.defaultList : trimmed
+    }
+
+    /// The calendar's title as used, or nil when off.
+    public var calendarName: String? {
+        let trimmed = calendar.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
 

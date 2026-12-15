@@ -98,6 +98,10 @@ Consigliere does not send these itself, but they leave the Mac through iCloud if
 - **The stash** is kept in iCloud Drive (`Consigliere/stash.json`) when iCloud Drive is on, so the iPhone shortcuts can reach it. Otherwise it stays in `~/.consigliere/`.
 - **The iPhone shortcut files** (`phone-inbox.txt`, `phone-opened.txt`, `for-phone.txt`) live in the Shortcuts app's iCloud folder, and are only created once the shortcuts have been set up.
 - **Notes, reminders and the diary** are made in Apple Notes and Apple Reminders, which sync as they always do.
+- **Jobs sync** (Settings → Jobs → Sync, every part off by default). Consigliere talks only to the apps on this Mac, through macOS (EventKit for Reminders and Calendar, AppleScript for Notes); whatever those apps sync, through iCloud or a Google account you added in System Settings, carries it on from there.
+  - *Reminders* (macOS asks once for full access): Consigliere reads the reminders in one list (*Consigliere*, or the one you name), unfinished ones and those finished in the last week, and writes each job there: its title, today's date and time if it has one, its length and *skipped* in the notes, and whether it is done. It changes or deletes only reminders in that list. It also remembers which list it used (an identifier in the app's preferences).
+  - *Calendar* (macOS asks once for full access, only when a calendar is picked): it writes one event per job with a time (the job's title, time and length) into that calendar, and reads that calendar's events for today and the next two days to avoid making one twice. Nothing else in your calendars is read.
+  - *Notes* (macOS asks once to let Consigliere control Notes): it writes one note per day with the day's job titles, ticks and times, and keeps the note's identifier in `jobs.json`.
 - **Timers** are started in the Clock app through two Shortcuts you make yourself, when they exist.
 
 ## What stays on the Mac
@@ -122,7 +126,7 @@ Everything is plain text in `~/.consigliere/`, readable by you (and by anything 
 | `usage.json` | how often you open each thing |
 | `line-state.json` | which lines he said recently |
 | `captures.json` | the last 50 notes and reminders made from the notch |
-| `jobs.json` | today's jobs and what is owed |
+| `jobs.json` | today's jobs and what is owed; with sync on, also the identifiers of each job's reminder and event, what its reminder last said, and the day's Notes note |
 | `catalog-migrations.json` | which built-in commands have already been offered |
 | `ask-spending.json` | this month's Ask and smart-jobs spending count |
 | `spotify-library.json` | your Spotify library, for the player (only when logged in) |

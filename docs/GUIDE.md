@@ -566,7 +566,8 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
   "ask":   { "provider": "ollama", "model": "gemma4:31b", "effort": "", "maxTokens": 1024, "monthlyBudgetUSD": 2 },
   "feedback": { "sounds": true, "volume": 0.5, "haptics": true },
   "includeInstalledApps": true,
-  "jobs": { "dayStart": "09:00", "bedtime": "00:30", "cooldownMinutes": 45, "laterMinutes": 30, "maxLevel": 3, "roamMinutes": 3, "openListAt": "", "bindings": {}, "groups": [], "smart": false },
+  "jobs": { "dayStart": "09:00", "bedtime": "00:30", "cooldownMinutes": 45, "laterMinutes": 30, "maxLevel": 3, "roamMinutes": 3, "openListAt": "", "bindings": {}, "groups": [], "smart": false,
+            "sync": { "reminders": false, "remindersList": "Consigliere", "calendar": "", "notes": false } },
   "character": { "folder": "~/.consigliere/character", "size": 64, "roam": false, "facesLeft": false },
   "music": { "player": "spotify", "look": "panel", "showBesideNotch": true, "lyrics": true, "startSpotifyHidden": true },
   "menuBarIcon": true,
@@ -598,6 +599,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `feedback.*` | see section 12 |
 | `includeInstalledApps` | every installed app opens by name without an entry (section 13) |
 | `jobs.*` | the jobs list: when it opens, its folders, smart jobs, what words open what, and when he may come out (section 20) |
+| `jobs.sync.*` | keeping the jobs in Reminders (`reminders`, `remindersList`), a calendar (`calendar`, its name) and Notes (`notes`); all off by default (section 20) |
 | `character.*` | where his pictures are, how big he is, whether he may fly out (section 21) |
 | `music.*` | `player` is `spotify` or `music` (Apple Music); the rest is the player in the notch (section 23) |
 | `menuBarIcon` | the gear icon in the menu bar (section 15) |
@@ -665,7 +667,7 @@ Keys (Ollama, Anthropic, Gnani, Spotify, and passwords your commands ask for) ar
 | **Built and tested, not yet confirmed on a Mac** | hold-to-talk, with or without Gnani; Ask, with Ollama or Anthropic; notes, reminders and the diary; the stash; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music; opening pages in Search; smart jobs against a real service; lyrics; the first-run setup; uploading a picture as the character; your own commands; `flip 90` and `flip 270`; keeping Spotify hidden when it starts by itself; updates through Sparkle |
 | **Not built** | calendar dates like "25 September" in reminders; live web search in Ask; a Mac App Store version (it uses a private framework and is not sandboxed) |
 
-The automated tests: 92 in JavaScript (`node --test reference-js/*.test.js`) and 142 in Swift (`swift test`), 234 in all, run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
+The automated tests: 115 in JavaScript (`node --test reference-js/*.test.js`) and 159 in Swift (`swift test`), 274 in all, run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
 
 ---
 
@@ -718,6 +720,25 @@ Shortcuts from the box, if you prefer them:
 **Owed.** A job you did not finish moves to tomorrow, owed one more day. Nothing is lost, and nothing counts a streak; it just says *owed 3 days*.
 
 **The day** runs from 04:00 to 04:00, so a job typed at one in the morning belongs to the evening before.
+
+### Jobs in Reminders, your calendar and Notes
+
+**Status:** built and tested (every rule below, in JavaScript and Swift) · not yet confirmed on a Mac
+
+All three are off until you switch them on in **Settings → Jobs → Sync**. Everything stays between this Mac and Apple's own apps; iCloud carries it to your iPhone. macOS asks once before Consigliere may use Reminders, Calendar or Notes.
+
+**Keep jobs in Reminders** (`jobs.sync.reminders`) works both ways with one list, *Consigliere* unless you name another (`jobs.sync.remindersList`; it is made if missing).
+
+- Every job becomes a reminder: its title, today at its time if it has one, and its length in the notes (*30 min*). Ticking a job ticks the reminder. Skipping one ticks it too, with *skipped* added to its notes. Changing a job's time moves the reminder. Deleting a job deletes its reminder.
+- On your phone: tick a reminder and the job is done; untick it and the job is back on the list; rename it and the job is renamed; give it a time today and the job takes it; delete it and the job goes. Move it to another day and it leaves today's list, and comes back as a job on that day.
+- A new reminder in the list, due today or with no date, becomes a job, read the same way as typing (`read 30 min by 10pm` becomes *read*, 30 minutes, by 22:00, and the reminder is tidied to match). Reminders for another day are left alone until that day.
+- A job carried over to the next day keeps its reminder.
+- If Consigliere cannot read the list (no permission, or an error), it changes nothing, so a failed look never deletes jobs. If every linked reminder vanishes at once (the list was emptied or replaced), the jobs are kept and put back in the list, not deleted.
+- Reminders get no alarm, so your phone does not buzz for jobs. Sync runs about a second after each change, and whenever Reminders reports one.
+
+**Put timed jobs in a calendar** (`jobs.sync.calendar`, the calendar's name; empty is off) is one way: a job with a time gets an event at that time, lasting its length (30 minutes if it has none). Changing the time or title updates the event; a job that loses its time, or is deleted, loses its event. Done jobs keep theirs, as a record. An event deleted in the calendar is made again while the job still has a time. **Google Calendar works too, with no sign-in in Consigliere:** add your Google account in **System Settings → Internet Accounts** with Calendars on, and its calendars appear in the picker.
+
+**Write the day's jobs to Notes** (`jobs.sync.notes`) keeps one note per day, titled like *Jobs · Tuesday 15 December*, with ☐ and ☑ for each job (and folder headings if you use folders). It is rewritten whenever the list changes, so do not write in it; use the diary (section 22) for that.
 
 ---
 
@@ -914,3 +935,5 @@ New built-in commands are added to your config automatically the next time Consi
 ## Ideas that are parked
 
 Not planned, only kept so they are not lost: a calculator in the box (so sums never go to the AI), Look (drag a box on the screen and ask about it), finding saved things by meaning, a hook so your own scripts can make him announce things, cheat codes, a metronome, screenshots into the stash, running your own Shortcuts by name, a live football score in the notch, silent "idle" cards (a chord shape, a line of Python) in the closed notch, and live web search in Ask (Ollama's cloud has a web search API, but it takes several seconds).
+
+- Hand a job to a 24/7 agent (ChatGPT, Claude): asked for by Adi 15 Dec 2026, next update; check what those products' APIs actually offer first.

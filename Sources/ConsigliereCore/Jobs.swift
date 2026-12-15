@@ -35,10 +35,18 @@ public struct Job: Codable, Equatable, Sendable {
     public var ignored: Int
     /// How many days it has been carried over unfinished.
     public var owedDays: Int
+    /// The reminder this job mirrors in Apple Reminders (`JobSync`), or nil. EventKit's `calendarItemIdentifier`.
+    public var reminderID: String?
+    /// What that reminder said the last time both sides agreed. Comparing against it is how the sync tells
+    /// which side changed something (see the top of JobSync.swift).
+    public var reminderSeen: ReminderState?
+    /// The calendar event for this job's time, or nil. EventKit's `eventIdentifier`.
+    public var eventID: String?
 
     public init(id: String, title: String, starter: String? = nil, group: String? = nil, minutes: Int? = nil, dueWall: Int? = nil,
                 status: JobStatus = .open, addedAt: Int, startedAt: Int? = nil, doneAt: Int? = nil,
-                snoozedUntil: Int? = nil, lastShownAt: Int? = nil, ignored: Int = 0, owedDays: Int = 0) {
+                snoozedUntil: Int? = nil, lastShownAt: Int? = nil, ignored: Int = 0, owedDays: Int = 0,
+                reminderID: String? = nil, reminderSeen: ReminderState? = nil, eventID: String? = nil) {
         self.id = id
         self.title = title
         self.starter = starter
@@ -53,10 +61,14 @@ public struct Job: Codable, Equatable, Sendable {
         self.lastShownAt = lastShownAt
         self.ignored = ignored
         self.owedDays = owedDays
+        self.reminderID = reminderID
+        self.reminderSeen = reminderSeen
+        self.eventID = eventID
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, title, starter, group, minutes, dueWall, status, addedAt, startedAt, doneAt, snoozedUntil, lastShownAt, ignored, owedDays
+        case reminderID, reminderSeen, eventID
     }
 
     // Hand-written so an older or hand-edited jobs.json still loads.
@@ -76,6 +88,9 @@ public struct Job: Codable, Equatable, Sendable {
         lastShownAt = try c.decodeIfPresent(Int.self, forKey: .lastShownAt)
         ignored = try c.decodeIfPresent(Int.self, forKey: .ignored) ?? 0
         owedDays = try c.decodeIfPresent(Int.self, forKey: .owedDays) ?? 0
+        reminderID = try c.decodeIfPresent(String.self, forKey: .reminderID)
+        reminderSeen = try c.decodeIfPresent(ReminderState.self, forKey: .reminderSeen)
+        eventID = try c.decodeIfPresent(String.self, forKey: .eventID)
     }
 
     var isLive: Bool { status == .open || status == .started }
@@ -194,6 +209,12 @@ public struct JobDay: Codable, Equatable, Sendable {
     public var diaryNoteID: String?
     /// The list has already opened by itself today.
     public var listOpened: Bool
+    /// The day's "Jobs · Tuesday 15 December" note in Apple Notes, when the jobs are written there.
+    public var jobsNoteID: String?
+    /// Reminders and calendar events whose job was deleted here, waiting to be deleted there too. Without this
+    /// list the sync could not tell "deleted here" from "new in Reminders".
+    public var droppedReminders: [String]
+    public var droppedEvents: [String]
 
     public init(day: String) {
         self.day = day
@@ -206,10 +227,14 @@ public struct JobDay: Codable, Equatable, Sendable {
         quietUntil = nil
         diaryNoteID = nil
         listOpened = false
+        jobsNoteID = nil
+        droppedReminders = []
+        droppedEvents = []
     }
 
     private enum CodingKeys: String, CodingKey {
         case day, jobs, nextID, lastAppearance, sleepSnoozedUntil, sleepIgnored, closed, quietUntil, diaryNoteID, listOpened
+        case jobsNoteID, droppedReminders, droppedEvents
     }
 
     public init(from decoder: Decoder) throws {
@@ -224,6 +249,9 @@ public struct JobDay: Codable, Equatable, Sendable {
         quietUntil = try c.decodeIfPresent(Int.self, forKey: .quietUntil)
         diaryNoteID = try c.decodeIfPresent(String.self, forKey: .diaryNoteID)
         listOpened = try c.decodeIfPresent(Bool.self, forKey: .listOpened) ?? false
+        jobsNoteID = try c.decodeIfPresent(String.self, forKey: .jobsNoteID)
+        droppedReminders = try c.decodeIfPresent([String].self, forKey: .droppedReminders) ?? []
+        droppedEvents = try c.decodeIfPresent([String].self, forKey: .droppedEvents) ?? []
     }
 
     public func job(_ id: String) -> Job? {
@@ -311,8 +339,6 @@ public struct JobDay: Codable, Equatable, Sendable {
         change(id) { $0.status = .open; $0.doneAt = nil; $0.startedAt = nil }
     }
 
-    /// Gone from the list, not done and not skipped: it never goes into the ledger. True if it was there.
-    @discardableResult
     /// Moves a job to another folder; nil takes it out of every folder.
     public mutating func setGroup(_ id: String, to group: String?) {
         // Not through `change`: sorting a job is not attending to it, so his counters stay as they are.
@@ -328,10 +354,15 @@ public struct JobDay: Codable, Equatable, Sendable {
         if jobs[index].group == nil, let group = group { jobs[index].group = group }
     }
 
+    /// Gone from the list, not done and not skipped: it never goes into the ledger. True if it was there.
+    /// Its reminder and calendar event, if it had them, are noted so the next sync deletes them too.
+    @discardableResult
     public mutating func remove(_ id: String) -> Bool {
-        let before = jobs.count
+        guard let gone = job(id) else { return false }
+        if let reminder = gone.reminderID { droppedReminders.append(reminder) }
+        if let event = gone.eventID { droppedEvents.append(event) }
         jobs.removeAll { $0.id == id }
-        return jobs.count < before
+        return true
     }
 
     public mutating func markListOpened() {
@@ -569,11 +600,18 @@ _ title: String, catalog: [CatalogEntry], bindings: [String: String] = [:]) -> S
         guard let day = day else { return fresh }
         for job in day.jobs where job.isLive {
             // A time from yesterday is no longer a time; the job becomes one for whenever.
+            // The carried job gets a new id, so the link to its reminder must move with it, or the next sync
+            // would think the reminder's job was deleted. Yesterday's calendar event is not carried: it stays as
+            // history.
             let carried = Job(id: "j\(fresh.nextID)", title: job.title, starter: job.starter, group: job.group, minutes: job.minutes,
-                              dueWall: nil, addedAt: job.addedAt, owedDays: job.owedDays + 1)
+                              dueWall: nil, addedAt: job.addedAt, owedDays: job.owedDays + 1,
+                              reminderID: job.reminderID, reminderSeen: job.reminderSeen)
             fresh.nextID += 1
             fresh.jobs.append(carried)
         }
+        // Deletions not yet passed on to Reminders or Calendar still have to be.
+        fresh.droppedReminders = day.droppedReminders
+        fresh.droppedEvents = day.droppedEvents
         return fresh
     }
 

@@ -64,10 +64,15 @@ targets:
         LSUIElement: true
         NSMicrophoneUsageDescription: "Consigliere listens while you hold the talk key."
         NSSpeechRecognitionUsageDescription: "Consigliere turns what you say into the name of the thing to open. It happens on this Mac."
-        NSAppleEventsUsageDescription: "Consigliere asks your browser which page is in front so it can save it, asks Notes to make a note, and tells Spotify what to play."
+        NSAppleEventsUsageDescription: "Consigliere asks your browser which page is in front so it can save it, asks Notes to make a note or write the day's jobs, and tells Spotify what to play."
         NSAudioCaptureUsageDescription: "Consigliere listens to Spotify only, while music plays, so the bars beside the notch move with it. Nothing is recorded or kept."
-        NSRemindersUsageDescription: "Consigliere adds the reminders you type into the notch."
-        NSRemindersFullAccessUsageDescription: "Consigliere adds the reminders you type into the notch."
+        # Reminders: the reminders typed into the notch, and (if switched on in Settings → Jobs) the jobs list.
+        # macOS 14 and later read the FullAccess key; macOS 13 reads the plain one.
+        NSRemindersUsageDescription: "Consigliere adds the reminders you type into the notch, and keeps your jobs in a Reminders list if you switch that on."
+        NSRemindersFullAccessUsageDescription: "Consigliere adds the reminders you type into the notch, and keeps your jobs in a Reminders list if you switch that on."
+        # Calendar: only when a calendar is picked in Settings → Jobs, for jobs with a time.
+        NSCalendarsUsageDescription: "Consigliere puts jobs that have a time into the calendar you pick in Settings."
+        NSCalendarsFullAccessUsageDescription: "Consigliere puts jobs that have a time into the calendar you pick in Settings, and keeps those events up to date."
     settings:
       base:
         # The name macOS knows the app by. Until 14 December 2026 it was com.adi.brochacho; why this one is in

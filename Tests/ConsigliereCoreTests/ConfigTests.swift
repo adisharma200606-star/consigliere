@@ -70,6 +70,25 @@ final class ConfigTests: XCTestCase {
         XCTAssertFalse(try JSONDecoder().decode(Config.self, from: Data(#"{ "menuBarIcon": false }"#.utf8)).menuBarIcon)
     }
 
+    func testJobsSyncIsOffUnlessSwitchedOn() throws {
+        // Nothing changes for a config written before sync existed, old or new.
+        let plain = try JSONDecoder().decode(Config.self, from: Data(#"{ "jobs": { "bedtime": "23:00" } }"#.utf8))
+        XCTAssertEqual(plain.jobs.sync, JobsSyncConfig())
+        XCTAssertFalse(plain.jobs.sync.reminders)
+        XCTAssertFalse(plain.jobs.sync.notes)
+        XCTAssertNil(plain.jobs.sync.calendarName)
+        XCTAssertEqual(plain.jobs.sync.listName, "Consigliere")
+
+        let json = #"{ "jobs": { "sync": { "reminders": true, "remindersList": "  ", "calendar": " Work (Google) " } } }"#
+        let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
+        XCTAssertTrue(config.jobs.sync.reminders)
+        XCTAssertEqual(config.jobs.sync.listName, "Consigliere", "a blank list name means the default")
+        XCTAssertEqual(config.jobs.sync.calendarName, "Work (Google)")
+        XCTAssertFalse(config.jobs.sync.notes, "a missing key takes its default")
+        let again = try JSONDecoder().decode(Config.self, from: JSONFile.encoder().encode(config))
+        XCTAssertEqual(again.jobs.sync, config.jobs.sync)
+    }
+
     func testAClaudeAskConfigMovesToOllama() throws {
         // What Adi's config held on 24 November 2026, when asking moved from Claude to Ollama.
         let old = #"{ "ask": { "model": "claude-haiku-5-5", "maxTokens": 1024, "monthlyBudgetUSD": 3, "inputUSDPerMillionTokens": 0.1, "outputUSDPerMillionTokens": 0.5, "effort": "low" } }"#

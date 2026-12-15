@@ -10,7 +10,7 @@ After pushing a change, wait for the CI run to pass, then Adi runs `~/Code/consi
 
 **Consigliere runs on Adi's MacBook and he uses it every day** (version 1 since 25 September 2026, version 2 since 11 October). Confirmed by use: opening things, the notch and its look, settings, the timer, flip (with and without an HDMI screen), music on Spotify, jobs, the character (and his head in the menu bar). Not yet confirmed one by one: hold-to-talk, Ask (Ollama or Anthropic), Notes/Reminders/diary, living bookmarks, the Focus filter, Apple Music, the first-run setup, picture upload for the character, script commands, `flip 90`/`flip 270`, Sparkle updates. `BLIND_SPOTS.md` sections B and E list the runtime guesses behind those.
 
-Also tested: the JavaScript reference implementation of the brain (`reference-js/`) and the Swift port, 92 JavaScript + 142 Swift = 234 automated tests, and the phone prototype built on it.
+Also tested: the JavaScript reference implementation of the brain (`reference-js/`) and the Swift port, 115 JavaScript + 159 Swift = 274 automated tests, and the phone prototype built on it.
 
 ## What to do, in order
 
@@ -59,7 +59,7 @@ Sources/ConsigliereCore/*.swift  --(swift test)-->  must reproduce fixtures/*.js
 
 - If a Swift test fails, the Swift port is wrong (or will not compile). Fix the Swift. **Never edit a fixture by hand.**
 - If the *behaviour* should change, change `reference-js/`, update its hand-written expectations, run `node --test reference-js/*.test.js` (this rewrites the fixtures), then bring the Swift into line.
-- **What goes JS-first.** `reference-js/` stays the specification for everything it covers: the matcher, stash, lines and timer reading (`core.js`, `extras.js`), reminder and note parsing (`capture.js`), jobs (`jobs.js`), smart sorting (`smart.js`), config and catalog migration (`config.js`, `migrate.js`), music words (`music.js`), lyrics (`lyrics.js`), script commands (`scripts.js`) and tap detection (`taps.js`). New behaviour that decides **what opens** or **what is planned** goes there first.
+- **What goes JS-first.** `reference-js/` stays the specification for everything it covers: the matcher, stash, lines and timer reading (`core.js`, `extras.js`), reminder and note parsing (`capture.js`), jobs (`jobs.js`), smart sorting (`smart.js`), config and catalog migration (`config.js`, `migrate.js`), music words (`music.js`), lyrics (`lyrics.js`), script commands (`scripts.js`), tap detection (`taps.js`) and jobs sync with Reminders, Calendar and Notes (`sync.js`). New behaviour that decides **what opens** or **what is planned** goes there first.
 - **What is Swift only.** Platform glue that decides neither, tested in Swift directly with no fixture: Gnani (a file format and a web API, `GnaniTests`), the tool registry (`ToolsTests`), and when to look at the jobs again (`JobsSchedule`, checked against `shouldOpenList` in `JobsScheduleTests`). Code that only talks to macOS stays in `App/` and is checked by hand.
 - `Sources/ConsigliereCore/DefaultCatalog.swift` is generated. Edit `defaults/catalog.json` and run `python3 scripts/gen_default_catalog.py`.
 - After editing `defaults/lines.json` (or `scripts/build_lines.py`), run `python3 scripts/sync_app_resources.py` so the app bundles the new lines.

@@ -277,7 +277,7 @@ Commands you add yourself can use the network as they like, and the stash, notes
 ## How it's built
 
 - **The brain is separate from the app.** Everything that decides something (what you meant, which saved thing comes back, which line he says, when a job is due) lives in `ConsigliereCore`, a Swift package with no UI. The app around it is deliberately thin.
-- **Written twice, checked on every push.** Behaviour is specified first in plain JavaScript (`reference-js/`), whose tests write golden fixtures; the Swift must reproduce them exactly. **92 JavaScript + 142 Swift = 234 tests**, run on GitHub's cloud Mac, which also builds the whole app.
+- **Written twice, checked on every push.** Behaviour is specified first in plain JavaScript (`reference-js/`), whose tests write golden fixtures; the Swift must reproduce them exactly. **115 JavaScript + 159 Swift = 274 tests**, run on GitHub's cloud Mac, which also builds the whole app.
 
 ```bash
 node --test reference-js/*.test.js   # the specification
