@@ -369,6 +369,10 @@ final class Brain {
                 let reply = await GnaniClient.transcribe(samples: sound.samples, rate: sound.rate, hints: hints, config: gnaniConfig)
                 // Closed the box, or started talking again, while Gnani was listening: this answer is stale.
                 guard let self = self, self.talkSerial == talk, self.model.isListening else { return }
+                // Says in the box who was listened to, so it is plain whether Gnani or Apple heard him.
+                var gnaniHeard = false
+                if case .words(let text)? = reply, !text.isEmpty { gnaniHeard = true }
+                self.model.inputHint = gnaniHeard ? "heard by gnani" : "heard by apple"
                 self.heardWhileTalking(Gnani.choose(gnani: reply, apple: appleHeard))
             }
         }

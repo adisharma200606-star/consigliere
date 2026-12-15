@@ -120,7 +120,7 @@ If it is a single word he does not know, he shows `?`, says something like "Neve
 **Hold** the talk key (the right **Option** key, or the talk hotkey), say the name, **let go**. Letting go is what tells it you have finished, which is why it is faster than a button you tap.
 
 - Speech is recognised by Apple's recogniser, on the Mac itself when your language supports it. When it does not, macOS sends the sound to Apple to be recognised. See [`PRIVACY.md`](../PRIVACY.md).
-- It listens for your Mac's own language and region (System Settings → General → Language & Region). To expect another accent, set **Settings → Advanced → Language for talking** (`speechLocale`): `en-IN` for English as spoken in India, `en-US`, `en-GB`.
+- It listens for your Mac's own language and region (System Settings → General → Language & Region). To expect another accent, pick one in **Settings → Advanced → Language for talking** (`speechLocale`), a list of every language Apple can hear on your Mac: English (India) for English as spoken in India, English (United States), English (United Kingdom), and so on. Choosing saves it; "✓ Saved" shows beside it.
 - You do not say "Consigliere". Just say the thing: "YouTube", "open Spotify", "timer ten minutes".
 - Mishearings are handled: "you to" and "get hub" land on YouTube and GitHub.
 - **If he is not sure, he does not guess.** He shows his best guess with a `?` and waits for Enter. Opening the wrong thing is worse than opening nothing.
@@ -137,7 +137,9 @@ Apple's recogniser is weakest with Indian English, Hindi, and the two mixed. [Gn
 
 How it works: Apple still listens while you hold the key, so your words appear in the box as you speak. When you let go, the sound (at most 30 seconds, kept only in memory) goes to Gnani once, with the names of your things as hints. If Gnani answers within 3 seconds (`gnani.timeoutSeconds`), its words are used; if it has no key, fails or is slow, Apple's are. So turning it on can never make talking worse, only, at worst, a little slower.
 
-- **Language:** empty (the default) uses your Mac's own language and region. `en-IN` hears English and Hinglish and writes it in English letters, which is what the box matches. `hi-IN,en-IN` also writes Hindi, in Devanagari.
+- **Language:** a list. *This Mac's language* (the default) uses your Mac's own language and region. *English and Hinglish (India)* (`en-IN`) writes what you say in English letters, which is what the box matches: pick this one for opening things. *Hindi and English* (`hi-IN,en-IN`) also writes Hindi, in Devanagari. *Any Indian language* (`indic-auto`) lets Gnani work out which one you speak. Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil and Telugu can be picked alone; they come back in their own script. Choosing saves it; "✓ Saved" shows beside it.
+- **Who heard you:** with Gnani on, the box says *heard by gnani* or *heard by apple* where it usually says *hold to talk*, so you know whose words were used.
+- **Hinglish works:** "bhai spotify open karde", "spotify khol do" and "yaar youtube chala de" open the thing. Words like *bhai*, *yaar*, *khol*, *chala*, *karde* are dropped around a name, the same way *open* and *please* are.
 - **If it seems to do nothing,** `cat ~/.consigliere/gnani.log`. Each line says how long the request took and whether it worked (never the sound or the words). `401 INVALID_API_KEY` means the key is wrong; `429 RATE_LIMITED` means two requests in one second.
 
 ---
@@ -582,7 +584,7 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `brave.binaryPath` | only used while `browser` is Brave. Where Brave lives. Only change it if you installed Brave somewhere unusual. |
 | `brave.personalProfileDir`, `brave.workProfileDir` | the folder names Brave uses for your two profiles (section 2 shows how to find them) |
 | `speak` | master switch for the voice |
-| `speechLocale` | the accent the Mac should expect when you talk to it. Empty (the default) means your Mac's own language and region. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. |
+| `speechLocale` | the accent the Mac should expect when you talk to it. Empty (the default) means your Mac's own language and region. `en-IN` is English as spoken in India; try `en-US` or `en-GB` if it mishears you. Settings shows it as a list of languages by name. |
 | `gnani.*` | hearing you with Gnani: on or off, the model (`prisma-v3.0` or `prisma-v2.5`), the language, and how many seconds to wait (section 3). The key is in the Keychain, not here. |
 | `theme.motion.stiffness` | how hard the notch snaps open. Higher is snappier. |
 | `theme.motion.damping` | how quickly it settles. Lower is bouncier. |

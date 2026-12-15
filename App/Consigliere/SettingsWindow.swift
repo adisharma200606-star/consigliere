@@ -1,4 +1,5 @@
 import AppKit
+import Speech
 import Combine
 import ApplicationServices
 import UniformTypeIdentifiers
@@ -367,6 +368,81 @@ private struct FieldRow: View {
     }
 }
 
+/// A language to choose from a list, instead of a code to type. Choosing saves it straight away (the whole
+/// window saves as you go), and "✓ Saved" shows beside it for a moment so that is plain.
+/// A value that is not in the list (typed by hand into config.json) is kept and shown as itself.
+private struct LanguageRow: View {
+    let title: String
+    var detail: String? = nil
+    let choices: [LanguageChoice]
+    @Binding var code: String
+    @State private var justSaved = false
+    @State private var savedTask: Task<Void, Never>?
+
+    private var shown: [LanguageChoice] {
+        choices.contains { $0.code == code } ? choices : choices + [LanguageChoice(code, code)]
+    }
+
+    var body: some View {
+        Row(title: title, detail: detail) {
+            HStack(spacing: 8) {
+                if justSaved {
+                    Text("✓ Saved").font(.system(size: 11, weight: .semibold)).foregroundStyle(.green)
+                }
+                Picker("", selection: $code) {
+                    ForEach(shown, id: \.code) { choice in Text(choice.label).tag(choice.code) }
+                }
+                .labelsHidden().frame(width: 260)
+            }
+        }
+        .onChange(of: code) { _ in
+            justSaved = true
+            savedTask?.cancel()
+            savedTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                if !Task.isCancelled { justSaved = false }
+            }
+        }
+    }
+}
+
+/// One language in a list: the code kept in the config, and what the list shows.
+struct LanguageChoice: Hashable {
+    let code: String
+    let label: String
+    init(_ code: String, _ label: String) { self.code = code; self.label = label }
+}
+
+
+/// What Gnani's Prisma v3.0 hears (docs.gnani.ai, Supported Languages). Up to four can be given together, and
+/// "indic-auto" lets it work out which one is spoken. English letters come back for en-IN, the language's own
+/// script for the others, which the box then cannot match to names: English (India) is the one for opening things.
+let gnaniLanguages: [LanguageChoice] = [
+    LanguageChoice("", "This Mac's language"),
+    LanguageChoice("en-IN", "English and Hinglish (India), English letters"),
+    LanguageChoice("hi-IN,en-IN", "Hindi and English, Hindi in Hindi letters"),
+    LanguageChoice("indic-auto", "Any Indian language, Gnani guesses"),
+    LanguageChoice("hi-IN", "Hindi"),
+    LanguageChoice("bn-IN", "Bengali"),
+    LanguageChoice("gu-IN", "Gujarati"),
+    LanguageChoice("kn-IN", "Kannada"),
+    LanguageChoice("ml-IN", "Malayalam"),
+    LanguageChoice("mr-IN", "Marathi"),
+    LanguageChoice("pa-IN", "Punjabi"),
+    LanguageChoice("ta-IN", "Tamil"),
+    LanguageChoice("te-IN", "Telugu")
+]
+
+/// Every language Apple's speech recognition knows on this Mac, by name, "This Mac's language" first.
+let appleSpeechLanguages: [LanguageChoice] = {
+    let here = Locale.current
+    let all = SFSpeechRecognizer.supportedLocales().map { locale -> LanguageChoice in
+        let code = locale.identifier.replacingOccurrences(of: "_", with: "-")
+        return LanguageChoice(code, here.localizedString(forIdentifier: locale.identifier) ?? code)
+    }
+    return [LanguageChoice("", "This Mac’s language")] + all.sorted { $0.label.localizedCompare($1.label) == .orderedAscending }
+}()
+
 /// Who he is: the dragon, the folder already in the config, and every picture uploaded before, as thumbnails to
 /// click; plus "Upload a picture…", which makes a new one with `CharacterMaker` and switches to it.
 private struct CharacterPicker: View {
@@ -597,7 +673,8 @@ private struct GeneralPage: View {
                     Row(title: "Gnani API key", detail: "From app.gnani.ai/voice") {
                         SecureField("", text: $state.gnaniKey).textFieldStyle(.roundedBorder).frame(width: 260)
                     }
-                    FieldRow(title: "Language", detail: "Empty: this Mac's language. en-IN hears English and Hinglish in English letters. hi-IN,en-IN also writes Hindi.", text: $state.config.gnani.language, width: 120)
+                    LanguageRow(title: "Language", detail: "For opening things by voice, pick English and Hinglish: the box matches names in English letters.",
+                                choices: gnaniLanguages, code: $state.config.gnani.language)
                 }
             }
         }
@@ -867,7 +944,8 @@ private struct AdvancedPage: View {
                 FieldRow(title: "Character folder", text: $state.config.character.folder, width: 260)
             }
             Card(title: "Mac") {
-                FieldRow(title: "Language for talking", detail: "Empty: this Mac's language. Or en-IN, en-US, en-GB", text: $state.config.speechLocale, width: 90)
+                LanguageRow(title: "Language for talking", detail: "What Apple listens for when you hold the talk key.",
+                            choices: appleSpeechLanguages, code: $state.config.speechLocale)
                 if state.config.usesBrave {
                     FieldRow(title: "Brave personal profile folder", text: $state.config.brave.personalProfileDir)
                     FieldRow(title: "Brave work profile folder", text: $state.config.brave.workProfileDir)

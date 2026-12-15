@@ -197,7 +197,16 @@
   // "play me some youtube" and "open the downloads folder" work without
   // there being any command language to learn.
   var FILLER = ['open', 'launch', 'start', 'run', 'go', 'goto', 'to', 'play', 'me', 'some', 'the',
-    'my', 'show', 'please', 'hey', 'yo', 'consigliere', 'up', 'a', 'set'];
+    'my', 'show', 'please', 'hey', 'yo', 'consigliere', 'up', 'a', 'set',
+    // the same, said in Hinglish: "bhai youtube lofi", "yaar spotify"
+    'bhai', 'bro', 'yaar', 'zara', 'jaldi', 'pls', 'plz'];
+
+  // Hindi verbs said around a name, in English letters as Gnani and Apple write them: "spotify khol do",
+  // "bhai spotify open karde". They are only ever taken out when what is left is exactly a name (step 2b),
+  // never from a search or a question, so "youtube khol do song" still searches YouTube.
+  var SPOKEN = ['kar', 'karo', 'karde', 'kardo', 'karna', 'khol', 'kholo', 'kholde', 'kholdo', 'kholna',
+    'chala', 'chalao', 'chalade', 'chalado', 'chalu', 'laga', 'lagao', 'lagade', 'lagado', 'baja', 'bajao',
+    'bajade', 'de', 'do', 'dena', 'na', 'now', 'just'];
 
   // Asking. The box works like a browser's address bar: a name opens the thing, anything that reads
   // like a question gets asked. There is still no command to learn.
@@ -227,6 +236,7 @@
    * Steps, in order:
    *   1. drop leading filler words
    *   2. whole input is an exact name/alias            -> open
+   *  2b. without its filler words anywhere it is exactly a name ("spotify kholo") -> open
    *   3. first 2 or 1 words exactly name a searchable site or a tool that takes words -> search
    *  3b. last 2 or 1 words exactly name a tool that takes words ("10 min timer")       -> search
    *   4. whole input ranks strongly                    -> open
@@ -249,6 +259,19 @@
     var ranked = rank(whole, catalog, usage);
     if (ranked.length && ranked[0].band === BAND.exact) {
       return { mode: 'open', results: ranked.slice(0, limit), confident: true };
+    }
+
+    // 2b. Take out every filler word, wherever it is. If exactly a name is left, open it:
+    // "bhai spotify open karde", "spotify kholo", "youtube open".
+    var core = tokens.filter(function (t) {
+      var w = normalize(t);
+      return FILLER.indexOf(w) < 0 && SPOKEN.indexOf(w) < 0;
+    });
+    if (core.length && core.length < tokens.length) {
+      var coreRanked = rank(normalize(core.join('')), catalog, usage);
+      if (coreRanked.length && coreRanked[0].band === BAND.exact) {
+        return { mode: 'open', results: coreRanked.slice(0, limit), confident: true };
+      }
     }
 
     if (tokens.length >= 2) {

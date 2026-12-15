@@ -167,6 +167,15 @@ const MATCH_CASES = [
   ['open the downloads folder', 'open', 'downloads', null, {}, true],
   ['open', 'none', null, null, {}, false], // only filler: nothing to open, but no crash
 
+  // Hinglish, as Gnani writes it
+  ['bhai spotify open karde', 'open', 'spotify', null, {}, true],
+  ['spotify khol do', 'open', 'spotify', null, {}, true],
+  ['yaar youtube chala de', 'open', 'youtube', null, {}, true],
+  ['youtube open', 'open', 'youtube', null, {}, true],
+  ['bhai youtube lofi', 'search', 'youtube', 'lofi', {}, true],
+  ['youtube lofi chala do', 'search', 'youtube', 'lofi chala do', {}, true], // not exactly a name: a search, as before
+  ['do you know spotify', 'ask', null, 'do you know spotify', {}, true], // a question stays a question
+
   // speech mishearings
   ['g mail', 'open', 'gmail', null, {}, true],
   ['linked in', 'open', 'linkedin', null, {}, true],

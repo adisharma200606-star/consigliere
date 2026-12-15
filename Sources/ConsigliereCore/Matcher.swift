@@ -84,7 +84,18 @@ public enum Matcher {
     /// dropped before matching. This is what lets "play me some youtube" work without a command language.
     public static let filler: [String] = [
         "open", "launch", "start", "run", "go", "goto", "to", "play", "me", "some", "the",
-        "my", "show", "please", "hey", "yo", "consigliere", "up", "a", "set"
+        "my", "show", "please", "hey", "yo", "consigliere", "up", "a", "set",
+        // the same, said in Hinglish: "bhai youtube lofi", "yaar spotify"
+        "bhai", "bro", "yaar", "zara", "jaldi", "pls", "plz"
+    ]
+
+    /// Hindi verbs said around a name, in English letters as Gnani and Apple write them: "spotify khol do",
+    /// "bhai spotify open karde". They are only taken out when what is left is exactly a name (step 2b),
+    /// never from a search or a question, so "youtube khol do song" still searches YouTube.
+    public static let spoken: [String] = [
+        "kar", "karo", "karde", "kardo", "karna", "khol", "kholo", "kholde", "kholdo", "kholna",
+        "chala", "chalao", "chalade", "chalado", "chalu", "laga", "lagao", "lagade", "lagado", "baja", "bajao",
+        "bajade", "de", "do", "dena", "na", "now", "just"
     ]
 
     /// The box works like a browser's address bar: a name opens the thing, anything that reads like a
@@ -222,6 +233,7 @@ public enum Matcher {
     /// Steps, in order:
     ///  1. drop leading filler words
     ///  2. the whole input is an exact name or alias: open
+    ///  2b. without its filler words, wherever they are, it is exactly a name ("spotify kholo"): open
     ///  3. the first two or one words exactly name a searchable site, or a tool that takes words: search
     ///  3b. the last two or one words exactly name a tool that takes words ("10 min timer"): search
     ///  4. the whole input ranks strongly: open
@@ -249,6 +261,19 @@ public enum Matcher {
         let ranked = rank(whole, catalog: catalog, usage: usage)
         if let first = ranked.first, first.band == .exact {
             return Decision(mode: .open, results: Array(ranked.prefix(limit)), query: nil, confident: true)
+        }
+
+        // 2b. Take out every filler word, wherever it is. If exactly a name is left, open it:
+        // "bhai spotify open karde", "spotify kholo", "youtube open".
+        let core = tokens.filter { token in
+            let word = TextTools.normalize(token)
+            return !filler.contains(word) && !spoken.contains(word)
+        }
+        if !core.isEmpty && core.count < tokens.count {
+            let coreRanked = rank(TextTools.normalize(core.joined()), catalog: catalog, usage: usage)
+            if let first = coreRanked.first, first.band == .exact {
+                return Decision(mode: .open, results: Array(coreRanked.prefix(limit)), query: nil, confident: true)
+            }
         }
 
         if tokens.count >= 2 {

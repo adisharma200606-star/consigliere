@@ -2664,6 +2664,138 @@
       "plan": null
     },
     {
+      "input": "bhai spotify open karde",
+      "usage": {},
+      "mode": "open",
+      "confident": true,
+      "query": null,
+      "results": [
+        {
+          "name": "spotify",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openApp",
+        "bundleID": "com.spotify.client",
+        "entry": "spotify"
+      }
+    },
+    {
+      "input": "spotify khol do",
+      "usage": {},
+      "mode": "open",
+      "confident": true,
+      "query": null,
+      "results": [
+        {
+          "name": "spotify",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openApp",
+        "bundleID": "com.spotify.client",
+        "entry": "spotify"
+      }
+    },
+    {
+      "input": "yaar youtube chala de",
+      "usage": {},
+      "mode": "open",
+      "confident": true,
+      "query": null,
+      "results": [
+        {
+          "name": "youtube",
+          "band": "exact"
+        },
+        {
+          "name": "youtube music",
+          "band": "prefix"
+        }
+      ],
+      "plan": {
+        "type": "openURL",
+        "url": "https://www.youtube.com",
+        "profile": "personal",
+        "entry": "youtube"
+      }
+    },
+    {
+      "input": "youtube open",
+      "usage": {},
+      "mode": "open",
+      "confident": true,
+      "query": null,
+      "results": [
+        {
+          "name": "youtube",
+          "band": "exact"
+        },
+        {
+          "name": "youtube music",
+          "band": "prefix"
+        }
+      ],
+      "plan": {
+        "type": "openURL",
+        "url": "https://www.youtube.com",
+        "profile": "personal",
+        "entry": "youtube"
+      }
+    },
+    {
+      "input": "bhai youtube lofi",
+      "usage": {},
+      "mode": "search",
+      "confident": true,
+      "query": "lofi",
+      "results": [
+        {
+          "name": "youtube",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openURL",
+        "url": "https://www.youtube.com/results?search_query=lofi",
+        "profile": "personal",
+        "entry": "youtube"
+      }
+    },
+    {
+      "input": "youtube lofi chala do",
+      "usage": {},
+      "mode": "search",
+      "confident": true,
+      "query": "lofi chala do",
+      "results": [
+        {
+          "name": "youtube",
+          "band": "exact"
+        }
+      ],
+      "plan": {
+        "type": "openURL",
+        "url": "https://www.youtube.com/results?search_query=lofi%20chala%20do",
+        "profile": "personal",
+        "entry": "youtube"
+      }
+    },
+    {
+      "input": "do you know spotify",
+      "usage": {},
+      "mode": "ask",
+      "confident": true,
+      "query": "do you know spotify",
+      "results": [],
+      "plan": {
+        "type": "ask",
+        "question": "do you know spotify"
+      }
+    },
+    {
       "input": "g mail",
       "usage": {},
       "mode": "open",
