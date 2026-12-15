@@ -23,13 +23,16 @@ public enum TapEvent: Equatable, Sendable {
     case double(ModifierKey)
     case holdStart
     case holdEnd
+    /// Something else was pressed during a hold: it was a shortcut, not talking. Stop listening, run nothing.
+    case holdCancel
 
-    /// The same names reference-js/taps.js uses: "double:option", "holdStart", "holdEnd".
+    /// The same names reference-js/taps.js uses: "double:option", "holdStart", "holdEnd", "holdCancel".
     public var name: String {
         switch self {
         case .double(let key): return "double:" + key.rawValue
         case .holdStart: return "holdStart"
         case .holdEnd: return "holdEnd"
+        case .holdCancel: return "holdCancel"
         }
     }
 }
@@ -55,7 +58,12 @@ public struct TapDetector: Equatable, Sendable {
 
     /// A modifier went down. `alone` is false when another modifier was already held.
     public mutating func down(_ key: ModifierKey, side: KeySide, at t: Int, alone: Bool) -> TapEvent? {
-        if holding { return nil }
+        // Another modifier during a hold: right Option was part of a shortcut (Option-Command-Space), pressed a
+        // beat early. Cancel; the Option let go afterwards then finds nothing to end.
+        if holding {
+            self = TapDetector()
+            return .holdCancel
+        }
         guard alone else {
             self = TapDetector()
             return nil
@@ -93,10 +101,16 @@ public struct TapDetector: Equatable, Sendable {
         return event
     }
 
-    /// Any normal key or a mouse button: whatever was going on is not a tap. A hold in progress carries on.
-    public mutating func other() {
+    /// Any normal key or a mouse button: whatever was going on is not a tap, and a hold in progress is cancelled.
+    @discardableResult
+    public mutating func other() -> TapEvent? {
+        if holding {
+            self = TapDetector()
+            return .holdCancel
+        }
         clean = false
         lastTapKey = nil
+        return nil
     }
 
     /// Time passing: has right Option been held alone long enough to start talking?

@@ -41,7 +41,8 @@ const SCRIPTS = {
   holdLeftOptionDoesNothing: [D('option', 0, 'left'), T(400), U('option', 1500)],
   holdBrokenByKey: [D('option', 0, 'right'), O(100), T(400), U('option', 900)],
   doubleTapRightOptionStillOpens: [D('option', 0, 'right'), T(50), U('option', 80), D('option', 200, 'right'), T(250), U('option', 270)],
-  keysDuringHoldDoNotEndIt: [D('option', 0, 'right'), T(360), O(500), T(600), U('option', 1200)],
+  keyDuringHoldCancelsIt: [D('option', 0, 'right'), T(360), O(500), T(600), U('option', 1200)],
+  modifierDuringHoldCancelsIt: [D('option', 0, 'right'), T(360), D('command', 420, 'left', false), U('command', 600), U('option', 700)],
   otherModifierUpDuringHold: [D('option', 0, 'right'), T(360), U('control', 500), U('option', 800)]
 };
 
@@ -71,8 +72,13 @@ test('taps: holding right Option starts talking, letting go ends it', () => {
   assert.deepStrictEqual(run(SCRIPTS.holdRightOption), [{ t: 360, event: 'holdStart' }, { t: 1500, event: 'holdEnd' }]);
   assert.deepStrictEqual(run(SCRIPTS.holdLeftOptionDoesNothing), []);
   assert.deepStrictEqual(run(SCRIPTS.holdBrokenByKey), []);
-  assert.deepStrictEqual(run(SCRIPTS.keysDuringHoldDoNotEndIt), [{ t: 360, event: 'holdStart' }, { t: 1200, event: 'holdEnd' }]);
   assert.deepStrictEqual(run(SCRIPTS.otherModifierUpDuringHold), [{ t: 360, event: 'holdStart' }, { t: 800, event: 'holdEnd' }]);
+});
+
+test('taps: a key or another modifier during a hold cancels it, and letting go then does nothing', () => {
+  // Option-Command-Space with right Option pressed a beat early: a shortcut, not a request to talk.
+  assert.deepStrictEqual(run(SCRIPTS.keyDuringHoldCancelsIt), [{ t: 360, event: 'holdStart' }, { t: 500, event: 'holdCancel' }]);
+  assert.deepStrictEqual(run(SCRIPTS.modifierDuringHoldCancelsIt), [{ t: 360, event: 'holdStart' }, { t: 420, event: 'holdCancel' }]);
 });
 
 test('taps: right Option can still be double-tapped', () => {

@@ -518,14 +518,14 @@ On a screen with no notch (an external monitor, or while the screen is flipped),
 
 **They need the Accessibility permission** (System Settings → Privacy & Security → Accessibility → Consigliere). Without it macOS hides the other keys you press, so ⌘C then ⌘V would look like tapping Command twice. So the taps stay off until it is allowed; **Settings → General → Shortcuts** says so and has an **Allow…** button. They start working the moment you allow it, with no restart. `cat ~/.consigliere/keys.log` shows whether it is listening and each double tap it noticed (which modifier, never other keys).
 
-A tap is the key pressed alone and let go. Using Command, Option, Control or Shift normally (⌘C, ⌥E for an accent, ⌃C, ⌘-click) never counts, because another key was pressed. Switch them off with **Tap shortcuts** in Settings → General, or `hotkeys.gestures: false`.
+A tap is the key pressed alone and let go. Using Command, Option, Control or Shift normally (⌘C, ⌥E for an accent, ⌃C, ⌘-click) never counts, because another key was pressed. The same goes for holding right Option: if anything else is pressed while it is held (say ⌥⌘Space, with right Option a beat early), the listening stops at once and nothing runs. Switch them off with **Tap shortcuts** in Settings → General, or `hotkeys.gestures: false`.
 
-**The older hotkeys work beside them.** Set them in **Settings → Advanced → Hotkeys**: click one and press the keys you want. They take effect half a second later.
+**The older hotkeys work beside them**, except Talk: while the tap shortcuts are on, holding right Option is the only way to talk, so listening never starts by accident. Set them in **Settings → Advanced → Hotkeys**: click one and press the keys you want. They take effect half a second later.
 
 | Hotkey | Does | Default | Config key |
 |---|---|---|---|
 | Open | opens the box in the notch; press again to close it | `opt+space` (⌥Space) | `hotkeys.open` |
-| Talk | hold to talk, release to run | `ctrl+opt+space` (⌃⌥Space) | `hotkeys.talk` |
+| Talk | hold to talk, release to run (only while the tap shortcuts are off) | `ctrl+opt+space` (⌃⌥Space) | `hotkeys.talk` |
 | Save | saves the front browser page to the stash | `ctrl+opt+s` (⌃⌥S) | `hotkeys.save` |
 | Mark my place | moves a living bookmark to the page in front | `ctrl+opt+m` (⌃⌥M) | `hotkeys.mark` |
 
@@ -665,7 +665,7 @@ Keys (Ollama, Anthropic, Gnani, Spotify, and passwords your commands ask for) ar
 | **Built and tested, not yet confirmed on a Mac** | hold-to-talk, with or without Gnani; Ask, with Ollama or Anthropic; notes, reminders and the diary; the stash; living bookmarks; the Focus filter; the iPhone shortcuts; Apple Music; opening pages in Search; smart jobs against a real service; lyrics; the first-run setup; uploading a picture as the character; your own commands; `flip 90` and `flip 270`; keeping Spotify hidden when it starts by itself; updates through Sparkle |
 | **Not built** | calendar dates like "25 September" in reminders; live web search in Ask; a Mac App Store version (it uses a private framework and is not sandboxed) |
 
-The automated tests: 115 in JavaScript (`node --test reference-js/*.test.js`) and 159 in Swift (`swift test`), 274 in all, run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
+The automated tests: 116 in JavaScript (`node --test reference-js/*.test.js`) and 159 in Swift (`swift test`), 275 in all, run on every push by GitHub's cloud Mac, which also builds the app. Every runtime guess that could not be checked without a Mac, with what to try if it is wrong, is in `BLIND_SPOTS.md`.
 
 ---
 

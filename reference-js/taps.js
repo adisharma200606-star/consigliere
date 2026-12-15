@@ -15,7 +15,10 @@
  *   - A tap is a modifier pressed alone and let go within TAP_MAX, with nothing else pressed meanwhile.
  *   - A double-tap is two taps of the same key, the second starting within GAP_MAX of the first ending.
  *     (So Option+E for an accent, or Control+C, is never a tap: another key was pressed.)
- *   - A hold is right Option kept down alone for HOLD_AFTER. It ends when the key is let go. A hold is
+ *   - A hold is right Option kept down alone for HOLD_AFTER. It ends when the key is let go. Anything else
+ *     pressed during a hold (another modifier, a key, a mouse button) cancels it: right Option was part of a
+ *     shortcut such as Option-Command-Space, pressed a beat early, not a request to talk (Adi, 15 Dec 2026).
+ *     A cancelled hold runs nothing, and letting go afterwards does nothing. A hold is
  *     never also a tap.
  */
 (function (root) {
@@ -34,7 +37,7 @@
   /** A modifier went down. `alone` is false when another modifier was already held. */
   function down(state, key, side, t, alone) {
     var s = copy(state);
-    if (s.holding) return { state: s, event: null };
+    if (s.holding) return { state: newState(), event: 'holdCancel' };
     if (!alone) { return { state: newState(), event: null }; }
     s.downKey = key; s.downSide = side; s.downAt = t; s.clean = true;
     return { state: s, event: null };
@@ -63,8 +66,9 @@
     return { state: s, event: event };
   }
 
-  /** Any normal key or a mouse button: whatever was going on is not a tap. A hold in progress carries on. */
+  /** Any normal key or a mouse button: whatever was going on is not a tap, and a hold in progress is cancelled. */
   function other(state) {
+    if (state.holding) return { state: newState(), event: 'holdCancel' };
     var s = copy(state);
     s.clean = false; s.lastTapKey = null;
     return { state: s, event: null };

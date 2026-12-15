@@ -22,6 +22,7 @@ The first release for people other than its author: neutral defaults, a first-ru
 - `LICENSE` (GPL-3.0), `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, this changelog, and `docs/DECISIONS.md`. The guide is now a plain user manual, and its history moved to `DECISIONS.md`.
 
 ### Changed
+- **Talking starts only when meant.** Anything pressed while right Option is held (⌥⌘Space with right Option a beat early) cancels the listening and runs nothing. While the tap shortcuts are on, the typed Talk hotkey (⌃⌥Space) is off, so holding right Option is the one way to talk.
 - **Neutral defaults for new installs:** web pages open in the Mac's default browser (Search and Brave are options), talking listens for the Mac's own language (Apple's recogniser and Gnani), smart jobs are off, the jobs list has no folders and never opens by itself. Each can be switched on in Settings.
 - `config.json` has a **`configVersion`**. An existing config keeps the old defaults (Search, `en-IN`, the `work` and `general` folders, smart jobs on, the list at 10:00) for any key it never set, so nothing changes on a Mac already in use. See `docs/CONFIG_MIGRATION.md`.
 - **A new identity.** The bundle ID and Keychain service are `io.github.adisharma200606-star.consigliere` instead of `com.adi.brochacho`. The first launch copies the old keys and small settings across and leaves the old ones in place; macOS asks for some permissions once more (the list is under "The new identity" in `docs/DECISIONS.md`).

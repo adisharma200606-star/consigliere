@@ -90,6 +90,7 @@ final class KeyGestures {
     var onDoubleShift: () -> Void = {}
     var onHoldStart: () -> Void = {}
     var onHoldEnd: () -> Void = {}
+    var onHoldCancel: () -> Void = {}
 
     private var detector = TapDetector()
     private var monitors: [Any] = []
@@ -126,7 +127,7 @@ final class KeyGestures {
             Task { @MainActor in self?.flagsChanged(keyCode: keyCode, flags: flags, time: time) }
         }
         let globalOthers = NSEvent.addGlobalMonitorForEvents(matching: others) { [weak self] _ in
-            Task { @MainActor in self?.detector.other() }
+            Task { @MainActor in if let self = self { self.handle(self.detector.other()) } }
         }
         let localFlags = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
             let keyCode = event.keyCode
@@ -136,7 +137,7 @@ final class KeyGestures {
             return event
         }
         let localOthers = NSEvent.addLocalMonitorForEvents(matching: others) { [weak self] event in
-            Task { @MainActor in self?.detector.other() }
+            Task { @MainActor in if let self = self { self.handle(self.detector.other()) } }
             return event
         }
         monitors = [globalFlags, globalOthers, localFlags, localOthers].compactMap { $0 }
@@ -188,13 +189,14 @@ final class KeyGestures {
         case 60: key = .shift; side = .right; flag = .shift
         default:
             // Caps lock, fn: not a tap of anything.
-            detector.other()
+            handle(detector.other())
             return
         }
         let held = flags.intersection([.option, .control, .command, .shift])
         let now = Int(time * 1000)
         if held.contains(flag) {
-            _ = detector.down(key, side: side, at: now, alone: held == flag)
+            // A hold already going and another modifier pressed: that cancels it (Option-Command-Space).
+            handle(detector.down(key, side: side, at: now, alone: held == flag))
             if key == .option && side == .right {
                 // Look again just after the hold time: if it is still down, alone, talking starts.
                 holdTimer?.invalidate()
@@ -217,7 +219,7 @@ final class KeyGestures {
         // Without the Accessibility permission macOS hides other apps' key presses from Consigliere, so ⌘C then ⌘V
         // looks exactly like "Command tapped twice" and the notch opened in the middle of Adi's work (6 Dec 2026).
         // Guessing wrong is worse than doing nothing: no permission, no gestures. A hold already started may end.
-        if event != .holdEnd && !AXIsProcessTrusted() {
+        if event != .holdEnd && event != .holdCancel && !AXIsProcessTrusted() {
             KeyGestures.noteMissingPermission()
             return
         }
@@ -229,6 +231,7 @@ final class KeyGestures {
         case .double: break
         case .holdStart: onHoldStart()
         case .holdEnd: onHoldEnd()
+        case .holdCancel: onHoldCancel()
         }
     }
 }

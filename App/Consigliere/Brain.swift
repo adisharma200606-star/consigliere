@@ -178,7 +178,9 @@ final class Brain {
         hotkeys.removeAll()
         let ok = [
             hotkeys.register(config.hotkeys.openBox, onDown: { [weak self] in self?.toggleBox() }),
-            hotkeys.register(config.hotkeys.talk, onDown: { [weak self] in self?.startTalking() }, onUp: { [weak self] in self?.stopTalking() }),
+            // With the tap shortcuts on, holding right Option is the way to talk, and the typed talk shortcut is
+            // off: two ways to start listening meant it started when Adi did not mean it to (15 Dec 2026).
+            config.hotkeys.gestures ? true : hotkeys.register(config.hotkeys.talk, onDown: { [weak self] in self?.startTalking() }, onUp: { [weak self] in self?.stopTalking() }),
             hotkeys.register(config.hotkeys.saveTab, onDown: { [weak self] in self?.capture.saveFrontTab() }),
             hotkeys.register(config.hotkeys.markPlace, onDown: { [weak self] in self?.capture.markMyPlace() })
         ]
@@ -191,6 +193,7 @@ final class Brain {
         gestures.onDoubleShift = { [weak self] in self?.music.toggle() }
         gestures.onHoldStart = { [weak self] in self?.startTalking() }
         gestures.onHoldEnd = { [weak self] in self?.stopTalking() }
+        gestures.onHoldCancel = { [weak self] in self?.cancelTalking() }
         gestures.apply(on: config.hotkeys.gestures)
     }
 
@@ -329,6 +332,18 @@ final class Brain {
         ears.start(hints: hints, keepSound: config.gnani.on && GnaniClient.hasKey) { [weak self] heard in
             guard let self = self, self.model.isListening else { return }
             self.model.text = heard
+        }
+    }
+
+    /// Right Option was part of a shortcut, not talking: stop listening, throw the words away, close quietly.
+    private func cancelTalking() {
+        guard ears.isListening else { return }
+        talkSerial += 1
+        ears.stop { [weak self] _ in
+            guard let self = self else { return }
+            _ = self.ears.takeSound()
+            self.model.isListening = false
+            self.stage.close()
         }
     }
 

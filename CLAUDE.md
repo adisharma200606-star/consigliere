@@ -10,7 +10,7 @@ After pushing a change, wait for the CI run to pass, then Adi runs `~/Code/consi
 
 **Consigliere runs on Adi's MacBook and he uses it every day** (version 1 since 25 September 2026, version 2 since 11 October). Confirmed by use: opening things, the notch and its look, settings, the timer, flip (with and without an HDMI screen), music on Spotify, jobs, the character (and his head in the menu bar). Not yet confirmed one by one: hold-to-talk, Ask (Ollama or Anthropic), Notes/Reminders/diary, living bookmarks, the Focus filter, Apple Music, the first-run setup, picture upload for the character, script commands, `flip 90`/`flip 270`, Sparkle updates. `BLIND_SPOTS.md` sections B and E list the runtime guesses behind those.
 
-Also tested: the JavaScript reference implementation of the brain (`reference-js/`) and the Swift port, 115 JavaScript + 159 Swift = 274 automated tests, and the phone prototype built on it.
+Also tested: the JavaScript reference implementation of the brain (`reference-js/`) and the Swift port, 116 JavaScript + 159 Swift = 275 automated tests, and the phone prototype built on it.
 
 ## What to do, in order
 

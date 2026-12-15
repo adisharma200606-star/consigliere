@@ -457,7 +457,7 @@
       ]
     },
     {
-      "name": "keysDuringHoldDoNotEndIt",
+      "name": "keyDuringHoldCancelsIt",
       "steps": [
         {
           "do": "down",
@@ -490,8 +490,51 @@
           "event": "holdStart"
         },
         {
-          "t": 1200,
-          "event": "holdEnd"
+          "t": 500,
+          "event": "holdCancel"
+        }
+      ]
+    },
+    {
+      "name": "modifierDuringHoldCancelsIt",
+      "steps": [
+        {
+          "do": "down",
+          "key": "option",
+          "t": 0,
+          "side": "right",
+          "alone": true
+        },
+        {
+          "do": "tick",
+          "t": 360
+        },
+        {
+          "do": "down",
+          "key": "command",
+          "t": 420,
+          "side": "left",
+          "alone": false
+        },
+        {
+          "do": "up",
+          "key": "command",
+          "t": 600
+        },
+        {
+          "do": "up",
+          "key": "option",
+          "t": 700
+        }
+      ],
+      "events": [
+        {
+          "t": 360,
+          "event": "holdStart"
+        },
+        {
+          "t": 420,
+          "event": "holdCancel"
         }
       ]
     },

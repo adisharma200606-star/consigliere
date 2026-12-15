@@ -50,7 +50,7 @@ final class KeyTapsTests: XCTestCase {
                 case "up":
                     event = detector.up(key, at: step.t)
                 case "other":
-                    detector.other()
+                    event = detector.other()
                 default:
                     event = detector.tick(at: step.t)
                 }

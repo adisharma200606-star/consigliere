@@ -13,7 +13,7 @@ Click the notch and one saved thing comes back. Then a short line, in an Italian
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%C2%B7%20AppKit-F05138?logo=swift&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-274-brightgreen)
+![Tests](https://img.shields.io/badge/tests-275-brightgreen)
 
 [Install](#install) · [What he does](#what-he-does) · [Privacy](#privacy) · [The guide](docs/GUIDE.md) · [Contributing](#contributing)
 
@@ -67,7 +67,7 @@ When two things match equally well, the one you open more often wins. **If he is
 
 <sub>*"Say no more."*</sub>
 
-Hold the **right Option** key (or **⌃⌥Space**), say the name, let go. Letting go is what ends it, so there is no button to tap and no wake word. What you say goes through the same matcher, which already forgives the usual mishearings ("you to", "get hub").
+Hold the **right Option** key, say the name, let go. Letting go is what ends it, so there is no button to tap and no wake word. What you say goes through the same matcher, which already forgives the usual mishearings ("you to", "get hub").
 
 Out of the box it uses Apple's speech recognition: on the Mac itself when your language supports it, otherwise macOS sends the audio to Apple.
 
@@ -205,7 +205,7 @@ The box is also an address bar for questions. `how do i undo a git commit?` or `
 | Do this | It does |
 |---|---|
 | Double-tap **Command** (or **⌥Space**) | open the box |
-| Hold the **right Option** key (or **⌃⌥Space**) | talk; let go to run it |
+| Hold the **right Option** key | talk; let go to run it |
 | Double-tap **Control** (or **⌃⌥S**) | save the page in front |
 | Double-tap **Shift** | open the music player |
 | **⌃⌥M** | move a living bookmark to the page you're on |
@@ -277,7 +277,7 @@ Commands you add yourself can use the network as they like, and the stash, notes
 ## How it's built
 
 - **The brain is separate from the app.** Everything that decides something (what you meant, which saved thing comes back, which line he says, when a job is due) lives in `ConsigliereCore`, a Swift package with no UI. The app around it is deliberately thin.
-- **Written twice, checked on every push.** Behaviour is specified first in plain JavaScript (`reference-js/`), whose tests write golden fixtures; the Swift must reproduce them exactly. **115 JavaScript + 159 Swift = 274 tests**, run on GitHub's cloud Mac, which also builds the whole app.
+- **Written twice, checked on every push.** Behaviour is specified first in plain JavaScript (`reference-js/`), whose tests write golden fixtures; the Swift must reproduce them exactly. **116 JavaScript + 159 Swift = 275 tests**, run on GitHub's cloud Mac, which also builds the whole app.
 
 ```bash
 node --test reference-js/*.test.js   # the specification
