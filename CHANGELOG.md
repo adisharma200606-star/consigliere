@@ -2,7 +2,9 @@
 
 What changed, newest first, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). **2.0.0** is the first tagged release, the first that can be downloaded from GitHub's Releases page. Everything before it was installed straight from `main` with `scripts/install.sh`, so it is grouped by date. Within that history, **version 1** is everything from 25 September 2026, when the app first ran on a Mac, and **version 2** everything from 11 October 2026. The reasons behind many of these changes, with dates and quotes, are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-## [Unreleased]
+## [2.0.2] - 2026-12-15
+
+Hinglish, and languages from a list.
 
 ### Added
 - **Hinglish.** "bhai spotify open karde", "spotify khol do" and "yaar youtube chala de" open the thing instead of going to Ask. Polite and Hindi words around a name (bhai, yaar, khol, chala, karde…) are dropped when what is left is exactly a name; searches and questions are read as before.
