@@ -219,9 +219,23 @@ The double taps need the Accessibility permission (the setup asks for it). They 
 
 You need **macOS 13 or later**. A MacBook with a notch shows the full thing; anywhere else it appears as a small floating pill at the top of the screen.
 
+### Good to know first
+
+**Consigliere is free.** No account, no subscription, nothing to pay, and it never asks for money. Opening things, the vault, jobs (with Reminders, Calendar and Notes), the timer, flip, talking to him with Apple's speech recognition and his voice all work straight away.
+
+A few extras plug into other companies' services. Those need a key of your own from that company, because that is how their services work, not because Consigliere charges anything:
+
+| Extra | What you need | Why |
+|---|---|---|
+| **The Spotify player** in the notch, and `play` by song name | A free Spotify developer app (about two minutes; **Settings → Music → Connect Spotify** walks you through it) and Spotify Premium | Spotify's rules, sorry, not ours. Since February 2026 one app's key works for only five people, and only companies can lift that, so a key built into Consigliere would fail for nearly everyone. Play, pause and skip work without it. |
+| **Ask** (questions answered in the notch) | Your own [Anthropic](https://www.anthropic.com/pricing) or [Ollama](https://ollama.com/pricing) API key | You pay them directly for what you use. Nothing is hosted by this project. |
+| **Gnani** for hold-to-talk (better with Indian English and Hindi) | Your own key from [app.gnani.ai](https://app.gnani.ai) | Optional; Apple's speech recognition works without it. |
+
+All keys stay in your Mac's Keychain and go only to the company they belong to.
+
 ### Download it
 
-**Until the first release is published on the [Releases](https://github.com/adisharma200606-star/consigliere/releases) page, build it from source (below).** Once there is one: get the `.dmg`, open it and drag Consigliere to Applications.
+Get the `.dmg` from the [latest release](https://github.com/adisharma200606-star/consigliere/releases/latest), open it and drag Consigliere to Applications.
 
 The app is **not notarised**, because notarising needs a paid Apple developer account and this project does not have one. It is signed "ad hoc" instead, so the first time you open it macOS says it cannot check the app and will not open it. On macOS 15 and later, right-click → **Open** no longer gets past this. Instead, either:
 
