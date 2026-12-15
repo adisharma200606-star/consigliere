@@ -320,6 +320,12 @@ final class MusicDeck: ObservableObject {
     // MARK: Logging in, messages
 
     private func logIn() {
+        // Not set up yet: Settings explains it step by step, instead of an error in the player.
+        if SpotifyAuth.shared.clientID.isEmpty {
+            say("Set up Spotify in Settings → Music", for: 6)
+            NotificationCenter.default.post(name: SpotifyAuth.openSetup, object: nil)
+            return
+        }
         say("Finish logging in in your browser", for: 20)
         SpotifyAuth.shared.logIn { [weak self] problem in
             guard let self = self else { return }

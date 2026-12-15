@@ -24,6 +24,9 @@ final class SpotifyAuth {
     static let shared = SpotifyAuth()
 
     static let redirectURI = "http://127.0.0.1:8973/callback"
+    /// Posted when someone asks to log in before the Client ID is set: the Brain opens Settings → Music,
+    /// where the Connect Spotify card walks them through it.
+    static let openSetup = Notification.Name("consigliere.spotify.openSetup")
     static let port: UInt16 = 8973
     static let refreshAccount = "spotify-refresh-token"
     static let scopes = [

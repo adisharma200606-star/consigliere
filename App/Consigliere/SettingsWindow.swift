@@ -20,7 +20,8 @@ final class SettingsWindow {
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
     }
 
-    func show(brain: Brain) {
+    func show(brain: Brain, page: SettingsPage? = nil) {
+        defer { if let page = page { state?.page = page } }
         if window == nil {
             let state = SettingsState(brain: brain)
             self.state = state
@@ -666,6 +667,9 @@ private struct MusicPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
+            if state.config.music.player == "spotify" {
+                SpotifyConnectCard(state: state)
+            }
             Card(title: "Player") {
                 Row(title: "Music plays in") {
                     Picker("", selection: $state.config.music.player) {
@@ -675,7 +679,6 @@ private struct MusicPage: View {
                     .labelsHidden().frame(width: 160)
                 }
                 if state.config.music.player == "spotify" {
-                    SpotifyLoginRow()
                     Row(title: "\"music\" and ⇧ ⇧ open", detail: "Typing \"ipod\" always opens the click-wheel player.") {
                         Picker("", selection: $state.config.music.look) {
                             Text("The player").tag("panel")
@@ -692,12 +695,10 @@ private struct MusicPage: View {
                 }
             }
             if state.config.music.player == "spotify" {
-                More(title: "Spotify developer keys") {
-                    FieldRow(title: "Client ID", text: $state.spotifyID, width: 300)
-                    Row(title: "Client secret", detail: "Only used when not logged in.") {
+                More(title: "Spotify, advanced") {
+                    Row(title: "Client secret", detail: "Not needed. Only lets \"play …\" search Spotify while you are logged out.") {
                         SecureField("", text: $state.spotifySecret).textFieldStyle(.roundedBorder).frame(width: 300)
                     }
-                    Text("From developer.spotify.com → Dashboard → your app. Kept in the Keychain.").font(.system(size: 11)).foregroundStyle(NotchTheme.secondary)
                 }
             }
         }
@@ -1026,39 +1027,131 @@ private struct HotkeyField: View {
 
 // MARK: Spotify login
 
-/// Logging in to his own Spotify account, for the music player and for "play …" to know his library (SpotifyAuth).
-/// Save the Client ID first (the window's Save), because the login reads it from the Keychain.
-private struct SpotifyLoginRow: View {
+/// Connecting Spotify, step by step, in plain words (Adi, 15 December 2026: "make the user journey as seamless as
+/// possible ... EASY and simple written and it should be visible").
+///
+/// Why every person needs their own free Spotify developer app: since February 2026 Spotify lets one app's key
+/// serve only five people, and lifting that limit is only for companies. A key shipped inside Consigliere would
+/// work for five people and fail for everyone else. So the card says so ("Spotify's rules, sorry. Not mine!"),
+/// and makes the two minutes painless: a button straight to Spotify's "create app" page, exactly what to type
+/// into each box with a copy button, a field for the Client ID, and Connect. Connected, it folds to one line.
+private struct SpotifyConnectCard: View {
+    @ObservedObject var state: SettingsState
     @State private var loggedIn = SpotifyAuth.shared.isLoggedIn
     @State private var status: String?
+    @State private var working = false
+    @State private var copied: String?
+
+    /// Spotify's Dashboard (it asks you to log in to Spotify first if needed); "Create app" is on it.
+    private static let createAppURL = URL(string: "https://developer.spotify.com/dashboard")!
+
+    /// A Client ID is 32 letters and digits. Anything else was probably copied wrongly (often the secret).
+    private var idLooksRight: Bool {
+        let id = state.spotifyID.filter { !$0.isWhitespace }
+        return id.count == 32 && id.allSatisfy { $0.isLetter || $0.isNumber }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(loggedIn ? "Spotify account: connected" : "Spotify account: not connected").font(.system(size: 13)).foregroundStyle(NotchTheme.text)
-                Spacer()
-                if loggedIn {
+        if loggedIn {
+            Card(title: "Spotify") {
+                HStack {
+                    Label("Connected", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.system(size: 13, weight: .medium))
+                    Text("Play anything by name, and your playlists, covers and lyrics in the notch.")
+                        .font(.system(size: 11)).foregroundStyle(NotchTheme.secondary)
+                    Spacer()
                     Button("Log out") {
                         SpotifyAuth.shared.logOut()
                         SpotifyLibrary.shared.forget()
                         loggedIn = false
                     }
-                } else {
-                    Button("Log in…") {
-                        status = "Finish in your browser…"
-                        SpotifyAuth.shared.logIn { problem in
-                            status = problem
-                            loggedIn = SpotifyAuth.shared.isLoggedIn
-                            if problem == nil { SpotifyLibrary.shared.refresh() }
-                        }
-                    }
                 }
             }
-            if let status = status {
-                Text(status).font(.caption).foregroundStyle(.orange)
+        } else {
+            Card(title: "Connect Spotify",
+                 footnote: "Without this, play, pause and skip still work. Your Spotify password never passes through Consigliere; the key stays in this Mac's Keychain.") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Spotify makes every app use its own key, so you need one too.")
+                        .font(.system(size: 13, weight: .medium)).foregroundStyle(NotchTheme.text)
+                    Text("Spotify's rules, sorry. Not mine! It's free, takes about two minutes, and you only do it once. (Spotify asks for a Premium account.)")
+                        .font(.system(size: 12)).foregroundStyle(NotchTheme.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+
+                step(1, "Open Spotify's page, log in, and click Create app.") {
+                    Button("Open Spotify") { NSWorkspace.shared.open(Self.createAppURL) }
+                }
+
+                step(2, "Fill in the boxes like this, tick the two terms boxes, and press Save.") {
+                    EmptyView()
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    copyLine("App name", "Consigliere")
+                    copyLine("App description", "My Mac")
+                    copyLine("Redirect URI", SpotifyAuth.redirectURI, note: "press Add after pasting")
+                }
+                .padding(.leading, 30)
+
+                step(3, "On your new app's page, copy the Client ID and paste it here.") {
+                    TextField("Client ID", text: $state.spotifyID)
+                        .textFieldStyle(.roundedBorder).frame(width: 260)
+                }
+                if !state.spotifyID.isEmpty && !idLooksRight {
+                    Text("That doesn't look like a Client ID (32 letters and numbers). Make sure it's the Client ID, not the secret.")
+                        .font(.system(size: 11)).foregroundStyle(.orange).padding(.leading, 30)
+                }
+
+                step(4, "Connect. Spotify opens in your browser; say yes.") {
+                    Button(working ? "Waiting for Spotify…" : "Connect") { connect() }
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(!idLooksRight || working)
+                }
+                if let status = status {
+                    Text(status).font(.system(size: 12)).foregroundStyle(.orange).padding(.leading, 30)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            Text("Once, on developer.spotify.com → your app → Settings → Redirect URIs, add \(SpotifyAuth.redirectURI)")
-                .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+        }
+    }
+
+    private func connect() {
+        // Saved now, not after the usual short wait, because the login reads the ID from the Keychain at once.
+        AskClient.Keychain.write(state.spotifyID.filter { !$0.isWhitespace }, account: MusicPlayer.clientIDAccount)
+        working = true
+        status = nil
+        SpotifyAuth.shared.logIn { problem in
+            working = false
+            status = problem
+            loggedIn = SpotifyAuth.shared.isLoggedIn
+            if problem == nil { SpotifyLibrary.shared.refresh() }
+        }
+    }
+
+    /// "1  Open Spotify's page…   [button]"
+    private func step<Control: View>(_ number: Int, _ text: String, @ViewBuilder control: () -> Control) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            Text("\(number)")
+                .font(.system(size: 12, weight: .bold)).foregroundStyle(.black)
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(Color.white.opacity(0.85)))
+            Text(text).font(.system(size: 13)).foregroundStyle(NotchTheme.text).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 12)
+            control()
+        }
+    }
+
+    /// "Redirect URI   http://127.0.0.1:8973/callback   [Copy]"
+    private func copyLine(_ label: String, _ value: String, note: String? = nil) -> some View {
+        HStack(spacing: 10) {
+            Text(label).font(.system(size: 11)).foregroundStyle(NotchTheme.secondary).frame(width: 110, alignment: .leading)
+            Text(value).font(.system(size: 12, design: .monospaced)).foregroundStyle(NotchTheme.text).textSelection(.enabled)
+            Button(copied == value ? "Copied" : "Copy") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(value, forType: .string)
+                copied = value
+            }
+            .controlSize(.small)
+            if let note = note {
+                Text(note).font(.system(size: 11)).foregroundStyle(NotchTheme.secondary)
+            }
         }
     }
 }

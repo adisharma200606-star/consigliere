@@ -125,7 +125,7 @@ Double-tap **Shift** (or type `music`) and a Spotify player drops out of the not
 - **From the box:** `play beabadoobee`, `pause`, `next`, `louder`, `volume 30`. Your own playlists and artists are found first.
 - **Apple Music** works too, from the box (it searches your library); the player is Spotify only.
 
-Spotify needs a developer app of your own, which is free to make; the guide walks through it ([section 23](docs/GUIDE.md#23-music)). There is also a click-wheel look, one setting away.
+Spotify needs a free developer app of your own (Spotify's rules since February 2026, not ours); **Settings → Music → Connect Spotify** walks you through it in about two minutes. There is also a click-wheel look, one setting away.
 
 <p align="center"><img src="assets/readme/music.png" width="720" alt="The Spotify player hanging from the notch with album cover, song title, heart and playback buttons, and the lyrics view with the current line lit up"></p>
 

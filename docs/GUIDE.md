@@ -882,15 +882,20 @@ The main menu: **Now Playing, Recently Played, Playlists, Liked Songs, Artists, 
 
 ### Logging in (once)
 
-You need your own free Spotify developer app (developer.spotify.com → Dashboard → Create app).
+Spotify makes every app use its own key, so you need your own free Spotify developer app. That is Spotify's rule, not Consigliere's: since February 2026 one app's key works for at most five people, and only companies can lift that limit, so a key built into Consigliere would fail for nearly everyone. It takes about two minutes, once, and Spotify asks for a Premium account.
 
-1. In **developer.spotify.com → Dashboard → your app → Settings → Redirect URIs**, add `http://127.0.0.1:8973/callback` and save.
-2. Paste the app's **Client ID** into **Settings → Music → Spotify developer keys → Client ID**. It saves itself, into the Keychain.
-3. Click **Log in…** in Settings → Music, or **Log in to Spotify** in the player. Spotify's own page opens in the browser; say yes. The tab then says *Consigliere is connected to Spotify*.
+**Settings → Music → Connect Spotify** walks you through it:
+
+1. **Open Spotify** takes you to Spotify's Dashboard. Log in and click **Create app**.
+2. Fill in the boxes as the card shows (each has a **Copy** button): App name `Consigliere`, App description `My Mac`, Redirect URI `http://127.0.0.1:8973/callback` (press **Add** after pasting). Tick the two terms boxes and press **Save**.
+3. On your new app's page, copy the **Client ID** and paste it into the card.
+4. Press **Connect**. Spotify opens in your browser; say yes. The card turns into one line: *Connected*.
+
+Clicking **Log in to Spotify** in the player before this is set up opens the same card.
 
 No password passes through Consigliere. What it keeps is a "refresh token", in the Keychain, never in a file. **Log out** forgets it and the saved library.
 
-Not logged in, `play …` still works with the Client ID and secret: it searches Spotify and plays the best song. The player needs the login.
+Without connecting, play, pause and skip still work. `play …` by name and the player need the connection. (A Client secret, under **Spotify, advanced**, only lets `play …` search while you are logged out; you do not need it.)
 
 ### From the box
 

@@ -22,6 +22,7 @@ The first release for people other than its author: neutral defaults, a first-ru
 - `LICENSE` (GPL-3.0), `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md`, this changelog, and `docs/DECISIONS.md`. The guide is now a plain user manual, and its history moved to `DECISIONS.md`.
 
 ### Changed
+- **Connecting Spotify, step by step.** Settings → Music opens with a *Connect Spotify* card: why a key of your own is needed (Spotify's rules since February 2026), a button to Spotify's Dashboard, what to type in each box with Copy buttons, a field for the Client ID that checks it looks right, and Connect. Once connected it folds to one line. The player's *Log in to Spotify* opens the card when nothing is set up yet.
 - **Talking starts only when meant.** Anything pressed while right Option is held (⌥⌘Space with right Option a beat early) cancels the listening and runs nothing. While the tap shortcuts are on, the typed Talk hotkey (⌃⌥Space) is off, so holding right Option is the one way to talk.
 - **Neutral defaults for new installs:** web pages open in the Mac's default browser (Search and Brave are options), talking listens for the Mac's own language (Apple's recogniser and Gnani), smart jobs are off, the jobs list has no folders and never opens by itself. Each can be switched on in Settings.
 - `config.json` has a **`configVersion`**. An existing config keeps the old defaults (Search, `en-IN`, the `work` and `general` folders, smart jobs on, the list at 10:00) for any key it never set, so nothing changes on a Mac already in use. See `docs/CONFIG_MIGRATION.md`.

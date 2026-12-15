@@ -83,6 +83,10 @@ final class Brain {
         applyConfig()
         stage.sounds.preload()
         // No permission prompts at launch: the setup explains them first (`PermissionsPage.swift`).
+        // "Log in to Spotify" in the player before Spotify is set up: show the step-by-step card instead.
+        NotificationCenter.default.addObserver(forName: SpotifyAuth.openSetup, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.openSettings(page: .music) }
+        }
         sensor.onClick = { [weak self] in self?.capture.pull() }
         sensor.onDrop = { [weak self] things in self?.capture.handleDrop(things) }
         sensor.menuProvider = { [weak self] in self?.contextMenu() }
@@ -390,9 +394,9 @@ final class Brain {
 
     /// The settings window, from the gear in the box, Command-comma, or the right-click menu (on his head or the notch).
     /// The notch closes first, so the window is not hidden behind it and gets the keyboard.
-    private func openSettings() {
+    private func openSettings(page: SettingsPage? = nil) {
         if controller.isOpen { stage.close() }
-        settingsWindow.show(brain: self)
+        settingsWindow.show(brain: self, page: page)
     }
 
     private func contextMenu() -> NSMenu {
