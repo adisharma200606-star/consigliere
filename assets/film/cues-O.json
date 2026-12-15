@@ -10,7 +10,7 @@
  {"t":5.1,"kind":"sfx","name":"step","gain":0.7,"note":"heavy, tired"},
  {"t":6.48,"kind":"sfx","name":"bag-thud"},
  {"t":6.9,"end":7.7,"kind":"sfx","name":"sigh","note":"a long exhale of relief as he slumps"},
- {"t":8.45,"end":10.56,"kind":"voice","who":"window","gain":2.2,"text":"YouTube… cute cats."},
+ {"t":8.45,"end":10.56,"kind":"voice","who":"window","gain":1.73,"text":"YouTube… cute cats."},
  {"t":8.85,"kind":"sfx","name":"step","gain":0.5,"note":"he lands from the jump"},
  {"t":11.8,"end":12.3,"kind":"sfx","name":"sigh","gain":0.6,"note":"the long-suffering one, through the nose, during the eye-roll"},
  {"t":12.45,"end":13.97,"kind":"voice","who":"him","gain":0.9,"text":"Ahh… not again."},

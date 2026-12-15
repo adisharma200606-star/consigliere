@@ -336,18 +336,26 @@ function cursor(el,t,K,presses,show,cam){const p=cursorW(t,K);const s=w2s(cam,p.
 // camera keyframes {t,cx,cy,m}: cubic in-out, scale interpolated in log space
 function K(t,k){let a=k[k.length-1],b=a;if(t<a.t){a=b=k[0];for(let i=0;i<k.length-1;i++){if(t>=k[i].t&&t<=k[i+1].t){a=k[i];b=k[i+1];break;}}}
   const u=b.t>a.t?eio(seg(t,a.t,b.t)):1;return{cx:lerp(a.cx,b.cx,u),cy:lerp(a.cy,b.cy,u),m:Math.exp(lerp(Math.log(a.m),Math.log(b.m),u))};}
-// motion blur without extra frames: screen px per frame → blur px, about a 180° shutter (0.45 smeared ordinary moves)
-const mb=v=>v>6?Math.min(40,v*.18):0;
+// motion blur without extra frames: screen px per frame → blur px. Cut 3: off. Adi found the hand-offs cluttered
+// ("the transitions of the notches around 0:45 are very cluttered"); the smear on every camera move was half of it.
+// Camera moves are now plain eased moves, one at a time, and no move is fast enough to need a smear at 60 fps.
+const mb=v=>0;
 function setCam(id,c){$(id+'w').style.transform=`translate(${CX}px,${CY}px) scale(${c.m}) translate(${-c.cx}px,${-c.cy}px)`;}
 function camFx(camFn,tau){const c0=camFn(tau),c1=camFn(tau+DT60);return{bx:mb(Math.abs(c1.m*(c0.cx-c1.cx))),by:mb(Math.abs(c1.m*(c0.cy-c1.cy)))};}
 function w2s(c,x,y){return{x:CX+c.m*(x-c.cx),y:CY+c.m*(y-c.cy)};}
 // group-level transitions: tin/tout return {dx,dy,bx,by,op,s}; mix() combines them with the camera's blur
 const NONE={dx:0,dy:0,bx:0,by:0,op:1,s:1};
 function pan(tau){const u=seg(tau,0,PD);return{x:W*eio(u),v:u>0&&u<1?W*(u<.5?12*u*u:12*(1-u)*(1-u))/PD/60:0};}
-function tin(kind,tau){if(kind==='pan'){const p=pan(tau);return{dx:W-p.x,bx:mb(p.v),by:0,op:1,s:1};}
+// Cut 3: every hand-off is a soft crossfade ('fade'): no slide, no blur, no scale. The old shot leaves over the first
+// 70 % of the overlap and the new one arrives over the last 70 %, so the two never sit on top of each other at full
+// strength (a plain 50/50 mix of two different screens reads as a double image).
+const FADE=(tau,D)=>({out:1-eio(seg(tau,0,.7*D)),in:eio(seg(tau,.3*D,D))});
+function tin(kind,tau){if(kind==='fade'){const D=PD;return{dx:0,dy:0,bx:0,by:0,op:FADE(tau,D).in,s:1};}
+  if(kind==='pan'){const p=pan(tau);return{dx:W-p.x,bx:mb(p.v),by:0,op:1,s:1};}
   if(kind==='up'){const p=pan(tau);const k=VH/W;return{dy:(W-p.x)*k,bx:0,by:mb(p.v*k),op:1,s:1};}
   if(kind==='focus'){const e=eo(seg(tau,0,FD));return{dx:0,bx:16*(1-e),by:16*(1-e),op:e,s:lerp(1.035,1,e)};}return NONE;}
-function tout(kind,tau){if(tau<0)return NONE;if(kind==='pan'){const p=pan(tau);return{dx:-p.x,bx:mb(p.v),by:0,op:1,s:1};}
+function tout(kind,tau){if(tau<0)return NONE;if(kind==='fade'){const D=PD;return{dx:0,dy:0,bx:0,by:0,op:FADE(tau,D).out,s:1};}
+  if(kind==='pan'){const p=pan(tau);return{dx:-p.x,bx:mb(p.v),by:0,op:1,s:1};}
   if(kind==='up'){const p=pan(tau);const k=VH/W;return{dy:-p.x*k,bx:0,by:mb(p.v*k),op:1,s:1};}
   if(kind==='focus'){const e=eio(seg(tau,0,FD));return{dx:0,bx:16*e,by:16*e,op:1-e,s:lerp(1,.975,e)};}return NONE;}
 function mix(...fs){return fs.reduce((a,b)=>({dx:a.dx+(b.dx||0),dy:(a.dy||0)+(b.dy||0),bx:Math.max(a.bx,b.bx||0),by:Math.max(a.by,b.by||0),op:a.op*(b.op??1),s:a.s*(b.s??1)}),{...NONE});}
@@ -411,7 +419,7 @@ const PACE=[
  {b:1.04,s:[[1.0,2.0,1.55],[4.3,4.8,1.35]],h:[[3.46,1.3],[5.95,1.0]]},                  // K1: yt cute cats, gnail
  {b:1.04,s:[[.6,2.0,1.3]],h:[]},                                                         // K2: the spoken words
  {b:1.04,s:[[.2,1.42,1.35]],h:[[2.5,1.2],[4.12,1.45]]},                                  // K3: drag, drop, pull
- {b:1.04,s:[[.4,.95,1.8]],h:[[1.45,1.0],[2.6,.9]]},                                     // K4: timer 10
+ {b:1.04,s:[[.4,.95,1.8]],h:[[1.45,1.0],[2.8,.9]]},                                    // K4: timer 10
  {b:1.04,s:[[0,1.2,1.3],[1.2,2.4,1.3]],h:[[.9,.8],[3.95,.8]]},                           // K5: his head, the jobs
  {b:1.04,s:[[.9,1.6,1.3],[2.0,2.76,1.3],[2.76,3.5,2.2],[4.4,4.8,3.0]],h:[]},             // K6: player, lyrics, beside the notch
  {b:1.04,s:[[0,2.82,1.62],[2.82,3.4,2.4]],h:[]},                                          // K7: flip 90, flip, flip 270
@@ -542,7 +550,7 @@ $('world').innerHTML=[
  // K5: his head in the menu bar, moving while a job waits; a click opens the jobs; one is ticked off
  g('K5',`${bez(0,`<span style="position:relative;width:38px;height:38px;display:inline-block" id="hd5w">${SPR('hd5','left:0;top:0;width:38px;height:38px',true)}</span>`)}
    <div class="o tip" id="tp5">Jobs waiting</div>
-   <div class="o ntc" id="n5" style="top:0"><div class="in" id="j5">
+   <div class="o ntc" id="n5" style="top:0"><div class="in" id="j5" style="width:1100px;left:50%;margin-left:-550px">
      ${SPR('j5s','left:40px;top:98px;width:64px;height:64px')}<div class="jh-l">today's jobs</div><div class="jh-d">tuesday 15 december</div><div class="jh-c" id="jc5"></div>${GEARI.replace('class="gear"','class="gear" style="top:112px"')}
      <div class="hair" style="top:196px"></div>
      ${[['email the landlord','opens gmail',1],['read','30 min · opens books',1],['call mom','by 22:00',0]].map((j,i)=>
@@ -621,9 +629,13 @@ $('ptr').innerHTML=['mc3','mc5','mc5b','mc6','mc8'].map(id=>`<div class="mc" id=
 $('mbdefs').innerHTML=GIDS.map(id=>`<filter id="mb${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 0"/></filter>`).join('');
 
 // ---------- helpers for this film ----------
+// The real notch opens on DynamicNotchKit's `.bouncy(duration: 0.4)`: a spring with damping about 0.7, so it grows
+// out of the top, runs about 4 % past its size and settles. Cut 3 opens it that way (it closes on the old ease, as
+// the real one closes on `.smooth`). Normalised so it ends exactly at 1.
+const SPZ=.7,SPW=9,SPD=SPW*Math.sqrt(1-SPZ*SPZ),spr0=s=>1-Math.exp(-SPZ*SPW*s)*(Math.cos(SPD*s)+SPZ*SPW/SPD*Math.sin(SPD*s)),spring=s=>s<=0?0:s>=1?1:spr0(s)/spr0(1);
 // the notch: keyframes {t,w,h,r}; it stays centred under x = 960 and hangs from its top
 function notch(el,t,k){let a=k[k.length-1],b=a;if(t<a.t){a=b=k[0];for(let i=0;i<k.length-1;i++){if(t>=k[i].t&&t<=k[i+1].t){a=k[i];b=k[i+1];break;}}}
-  const u=b.t>a.t?eio(seg(t,a.t,b.t)):1,w=lerp(a.w,b.w,u),h=lerp(a.h,b.h,u),r=lerp(a.r,b.r,u);
+  const grow=b.w*b.h>a.w*a.h,s=b.t>a.t?seg(t,a.t,b.t):1,u=grow?spring(s):eio(s),w=lerp(a.w,b.w,u),h=lerp(a.h,b.h,u),r=lerp(a.r,b.r,clamp(u,0,1));
   el.style.left=(960-w/2).toFixed(2)+'px';el.style.width=w.toFixed(2)+'px';el.style.height=h.toFixed(2)+'px';el.style.borderRadius=`0 0 ${r.toFixed(1)}px ${r.toFixed(1)}px`;return{w,h};}
 const N0={w:380,h:80,r:30},NB={w:1100,h:332,r:44},NB2={w:1100,h:422,r:44},NL={w:1100,h:172,r:44};
 const kf=(t,s)=>({t,...s});
@@ -666,7 +678,7 @@ G.push(['K1',ST[0],ST[1]+PD,t=>{const R=t-ST[0],T=WW[0].w(R);const c=cam1(T);set
   const ua=eo(seg(T,2.75,3.1)),da=eio(seg(T,3.5,3.78));put($('pa1'),{op:ua*(1-da),y:lerp(20,0,ua)+30*da,f:ua<1||da>0?`blur(${(6*(1-ua)+8*da).toFixed(2)}px)`:''});
   const ub=eo(seg(T,5.47,5.82));put($('pb1'),{op:ub,y:lerp(20,0,ub),f:ub<1?`blur(${(6*(1-ub)).toFixed(2)}px)`:''});
   cap($('c1a'),T,2.72,3.62);cap($('c1b'),T,5.3);
-  return mix(tout('pan',t-ST[1]),camFx(x=>cam1(WW[0].w(x)),R));}]);
+  return mix(tout('fade',t-ST[1]),camFx(x=>cam1(WW[0].w(x)),R));}]);
 
 // ---------- K2: hold the right Option key, say "play arijit singh", let go: it plays ----------
 const cam2=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.4,cx:960,cy:300,m:1.3},{t:.75,cx:900,cy:250,m:1.32},{t:2.1,cx:902,cy:250,m:1.33},{t:2.5,cx:960,cy:280,m:1.3},{t:ADUR[1],cx:960,cy:282,m:1.31}]);
@@ -680,7 +692,7 @@ G.push(['K2',ST[1],ST[2]+PD,t=>{const R=t-ST[1],T=WW[1].w(R);const c=cam2(T);set
   [...$('K2dt').children].forEach((d,i)=>d.style.opacity=(.2+.8*(.5+.5*Math.sin((t-i*.15)*Math.PI*2)))*(1-seg(T,2.0,2.1)));
   $('K2l').style.opacity=seg(T,2.32,2.48);setText($('K2lt'),'playing arijit singh');sprT($('K2sp'),t);
   cap($('c2'),T,1.0);const cu=eo(seg(T,1.5,1.85));$('cr2').style.opacity=cu;$('cr2').style.transform=`translateY(${((1-cu)*12).toFixed(2)}px)`;
-  return mix(tin('pan',R),tout('up',t-ST[2]),camFx(x=>cam2(WW[1].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[2]),camFx(x=>cam2(WW[1].w(x)),R));}]);
 
 // ---------- K3: a link dragged onto the notch: kept. A click on the notch: one thing comes back ----------
 const cam3=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:2.95,cx:960,cy:470,m:1},{t:3.4,cx:960,cy:360,m:1.1},{t:ADUR[2],cx:960,cy:361,m:1.11}]);
@@ -699,11 +711,11 @@ G.push(['K3',ST[2],ST[3]+FD,t=>{const R=t-ST[2],T=WW[2].w(R);const c=cam3(T);set
   // the pulled thing opens first (rule 1): the page behind becomes it
   const sw=seg(T,3.28,3.46);$('pr3a').style.opacity=1-sw;$('pr3b').style.opacity=sw;setText($('pg3t'),T<3.37?'nonna-recipes.blog/cacio-e-pepe':'tidyhouse.blog/fitted-sheet');
   cap($('c3a'),T,1.7,2.84);cap($('c3b'),T,3.5);
-  return mix(tin('up',R),tout('focus',t-ST[3]),camFx(x=>cam3(WW[2].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[3]),camFx(x=>cam3(WW[2].w(x)),R));}]);
 
 // ---------- K4: "timer 10": he counts beside the closed notch ----------
 const cam4=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.1,cx:960,cy:300,m:1.3},{t:.42,cx:900,cy:250,m:1.32},{t:1.12,cx:902,cy:250,m:1.33},{t:1.42,cx:960,cy:290,m:1.28},
-  {t:1.85,cx:960,cy:290,m:1.28},{t:2.3,cx:960,cy:40,m:2.6},{t:ADUR[3],cx:960,cy:40,m:2.66}]);
+  {t:2.3,cx:960,cy:290,m:1.28},{t:2.78,cx:960,cy:40,m:2.6},{t:ADUR[3],cx:960,cy:40,m:2.66}]);
 const NT={w:560,h:80,r:30};
 G.push(['K4',ST[3],ST[4]+PD,t=>{const R=t-ST[3],T=WW[3].w(R);const c=cam4(T);setCam('K4',c);
   notch($('n4'),T,[kf(0,N0),kf(.1,N0),kf(.4,NB),kf(1.12,NB),kf(1.4,NL),kf(1.82,NL),kf(2.05,N0),kf(2.08,N0),kf(2.3,NT),kf(9,NT)]);
@@ -714,17 +726,19 @@ G.push(['K4',ST[3],ST[4]+PD,t=>{const R=t-ST[3],T=WW[3].w(R);const c=cam4(T);set
   $('K4l').style.opacity=seg(T,1.28,1.42)*(1-seg(T,1.76,1.86));setText($('K4lt'),'timer set. i’m counting.');sprT($('K4sp'),t);
   const su=seg(T,2.2,2.36);$('tb4').style.opacity=su;$('tt4').style.opacity=su;setText($('tt4'),cd(600-(R-WW[3].u(1.1))));
   cap($('c4'),T,1.95);
-  return mix(tin('focus',R),tout('pan',t-ST[4]),camFx(x=>cam4(WW[3].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[4]),camFx(x=>cam4(WW[3].w(x)),R));}]);
 
 // ---------- K5: his head moves in the menu bar while a job waits; a click opens the jobs; one is ticked off ----------
-const cam5=T=>{const H=M.hd;return K(T,[{t:0,cx:H.x+19-160,cy:H.y+70,m:2.5},{t:1.2,cx:H.x+19-165,cy:H.y+72,m:2.54},{t:1.58,cx:960,cy:350,m:1.02},{t:ADUR[4],cx:960,cy:352,m:1.03}]);};
+// Cut 3: the camera pulls out first, then the panel opens on the notch spring (no longer both at once). The list (#j5)
+// is laid out at the open width and the notch reveals it, as the real one does, so no row reflows while it grows.
+const cam5=T=>{const H=M.hd;return K(T,[{t:0,cx:H.x+19-160,cy:H.y+70,m:2.5},{t:1.2,cx:H.x+19-165,cy:H.y+72,m:2.54},{t:1.64,cx:960,cy:350,m:1.02},{t:ADUR[4],cx:960,cy:352,m:1.03}]);};
 const NJ={w:1100,h:612,r:44};
 G.push(['K5',ST[4],ST[5]+PD,t=>{const R=t-ST[4],T=WW[4].w(R);const c=cam5(T);setCam('K5',c);const H=M.hd;
   sprT($('hd5'),t);sprT($('j5s'),t);
   const tp=$('tp5');tp.style.left=(H.x-70)+'px';tp.style.top=(H.y+56)+'px';tp.style.transformOrigin='30% 0';pop(tp,T,.5,{s:1});if(T>1.18)tp.style.opacity=1-seg(T,1.18,1.28);
   cursor($('mc5'),T,[{t:.15,x:H.x+150,y:H.y+190},{t:.7,x:H.x+20,y:H.y+22}],[1.08],[.15,1.2],c);
-  notch($('n5'),T,[kf(0,N0),kf(1.2,N0),kf(1.56,NJ),kf(9,NJ)]);
-  $('j5').style.opacity=seg(T,1.42,1.58);for(let i=0;i<3;i++)rise($('jr'+i),T,1.48+i*.06,.26,12);
+  notch($('n5'),T,[kf(0,N0),kf(1.64,N0),kf(2.02,NJ),kf(9,NJ)]);
+  $('j5').style.opacity=seg(T,1.84,2.0);for(let i=0;i<3;i++)rise($('jr'+i),T,1.88+i*.06,.26,12);
   const done=T>=2.4,su=eio(seg(T,2.44,2.7));setHTML($('ck0'),done?'y':'n',ckSVG(done));
   $('js0').style.width=(su*100).toFixed(1)+'%';$('jt0').style.color=done?`color-mix(in oklab, #6F7C92 ${Math.round(su*100)}%, #F1F4F9)`:'';$('jt0').style.fontWeight=done?300:400;
   setText($('jd0'),done?'done':'opens gmail');$('go0').style.opacity=1-seg(T,2.4,2.52);
@@ -734,12 +748,12 @@ G.push(['K5',ST[4],ST[5]+PD,t=>{const R=t-ST[4],T=WW[4].w(R);const c=cam5(T);set
   BITS.forEach((b,i)=>{const el=$('bt'+i);el.style.display=on?'block':'none';if(!on)return;el.style.width=el.style.height=b.s+'px';el.style.background=b.c;
     el.style.left=(bx-b.s/2+Math.round(Math.cos(b.a)*b.d*e/4)*4).toFixed(0)+'px';el.style.top=(by-b.s/2+Math.round(Math.sin(b.a)*b.d*e/4)*4).toFixed(0)+'px';el.style.opacity=(1-q).toFixed(3);});
   const rg=$('bring'),rs=(16+40*e)*2.1;rg.style.display=on&&q<.5?'block':'none';rg.style.left=(bx-rs/2)+'px';rg.style.top=(by-rs/2)+'px';rg.style.width=rg.style.height=rs+'px';rg.style.opacity=(.8-q).toFixed(3);
-  cursor($('mc5b'),T,[{t:1.62,x:760,y:760},{t:2.22,x:C.x+16,y:C.y+16},{t:3.0,x:C.x+16,y:C.y+16},{t:3.6,x:840,y:640}],[2.36],[1.62,3.7],c);
+  cursor($('mc5b'),T,[{t:1.86,x:760,y:760},{t:2.26,x:C.x+16,y:C.y+16},{t:3.0,x:C.x+16,y:C.y+16},{t:3.6,x:840,y:640}],[2.36],[1.86,3.7],c);
   cap($('c5'),T,2.72);
-  return mix(tin('pan',R),tout('up',t-ST[5]),camFx(x=>cam5(WW[4].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[5]),camFx(x=>cam5(WW[4].w(x)),R));}]);
 
 // ---------- K6: ⇧ ⇧, the player; the lyrics button; ⇧ ⇧ again: the cover and the bars beside the notch ----------
-const cam6=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:1.62,cx:960,cy:470,m:1},{t:2.0,cx:960,cy:330,m:1.22},{t:3.55,cx:960,cy:334,m:1.23},{t:4.0,cx:960,cy:40,m:2.4},{t:ADUR[5],cx:960,cy:40,m:2.48}]);
+const cam6=T=>K(T,[{t:0,cx:960,cy:470,m:1},{t:1.62,cx:960,cy:470,m:1},{t:2.0,cx:960,cy:330,m:1.22},{t:3.95,cx:960,cy:334,m:1.23},{t:4.4,cx:960,cy:40,m:2.4},{t:ADUR[5],cx:960,cy:40,m:2.48}]);
 const NP6={w:544,h:930,r:56},NM={w:500,h:80,r:30};
 G.push(['K6',ST[5],ST[6]+FD,t=>{const R=t-ST[5],T=WW[5].w(R);const c=cam6(T);setCam('K6',c);
   keyP($('k6a'),T,[[.05,.85],[3.28,3.95]],[.25,3.5]);keyP($('k6b'),T,[[.05,.85],[3.28,3.95]],[.45,3.68]);
@@ -755,7 +769,7 @@ G.push(['K6',ST[5],ST[6]+FD,t=>{const R=t-ST[5],T=WW[5].w(R);const c=cam6(T);set
   const cu=seg(T,4.24,4.4);$('cc6').style.opacity=cu;$('bb6').style.opacity=cu;
   [...$('bb6').children].forEach((b,i)=>{const lv=.5+.5*Math.sin(t*5.5+i*1.7)*Math.cos(t*2.3+i*.6);b.style.height=(6+22*clamp(lv,0,1)).toFixed(1)+'px';});
   cap($('c6'),T,2.0,3.5);
-  return mix(tin('up',R),tout('focus',t-ST[6]),camFx(x=>cam6(WW[5].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[6]),camFx(x=>cam6(WW[5].w(x)),R));}]);
 
 // ---------- K7: flip 90, flip, flip 270 ----------
 const ANG=[[.42,0,90],[1.32,90,180],[2.22,180,270]];
@@ -770,11 +784,11 @@ G.push(['K7',ST[6],ST[7]+PD,t=>{const R=t-ST[6],T=WW[6].w(R);setCam('K7',{cx:960
   const ch=$('ch7');ch.style.left='0px';ch.style.top='0px';const cw=ch.offsetWidth;ch.style.left=(960-cw/2).toFixed(1)+'px';ch.style.top='930px';
   ch.style.opacity=eo(seg(T,0,.2));const ent=ANG[ci][0];$('ch7k').style.opacity=T>=ent-.02?1:.25;$('ch7k').style.color=T>=ent-.02&&T<ent+.3?'#A9BBD6':'';
   cap($('c7'),T,.55);
-  return mix(tin('focus',R),tout('pan',t-ST[7]));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[7]));}]);
 
 // ---------- K8: Settings → Character → "Upload a picture…": a dog, cut out, becomes him; "pet" and out he flies ----------
 const NB8=NB;
-const cam8=T=>K(T,[{t:0,cx:1060,cy:640,m:.98},{t:.3,cx:1060,cy:640,m:.98},{t:.75,cx:1010,cy:760,m:1.2},{t:2.25,cx:1012,cy:762,m:1.21},{t:2.63,cx:960,cy:-1400+470,m:1.15},{t:ADUR[7],cx:960,cy:-1400+470,m:1.15}]);
+const cam8=T=>K(T,[{t:0,cx:1060,cy:640,m:.98},{t:.3,cx:1060,cy:640,m:.98},{t:.75,cx:1010,cy:760,m:1.2},{t:2.25,cx:1012,cy:762,m:1.21},{t:2.44,cx:1012,cy:762,m:1.21},{t:2.44,cx:960,cy:-1400+470,m:1.15},{t:ADUR[7],cx:960,cy:-1400+470,m:1.15}]);
 G.push(['K8',ST[7],ST[8]+PD,t=>{const R=t-ST[7],T=WW[7].w(R);const c=cam8(T);setCam('K8',c);const U=M.up,TB=M.tb;
   cursor($('mc8'),T,[{t:.1,x:1500,y:1180},{t:.6,x:U.x+120,y:U.y+26},{t:.74,x:U.x+120,y:U.y+26},{t:.95,x:U.x+170,y:U.y+90}],[.68],[.1,.9],c);
   // the photo: in, background cut away (Vision's subject lifting), then into the picker as a new choice
@@ -794,18 +808,20 @@ G.push(['K8',ST[7],ST[8]+PD,t=>{const R=t-ST[7],T=WW[7].w(R);const c=cam8(T);set
   at(dg,x-D/2,y-D/2);dg.style.opacity=seg(T,3.2,3.3);dg.style.transform=`scale(${lerp(.35,1,go).toFixed(3)})`;dg.firstElementChild.style.transform=pose(null,t,true,D*.76);  // the pose on the picture inside, so the frame of his window keeps its size
   const bb=$('bb8');at(bb,x-110,y-D/2-74);pop(bb,T,3.72,{s:1});bb.style.transformOrigin='50% 100%';
   cap($('c8'),T,3.4);
-  return mix(tin('pan',R),tout('up',t-ST[8]),camFx(x=>cam8(WW[7].w(x)),R));}]);
+  // cut 3: from Settings up to the notch is a soft cut through the plate (out, the camera jumps, in), not a 1,700 px whip
+  const dip=T<2.44?1-eio(seg(T,2.25,2.43)):eio(seg(T,2.45,2.63));
+  return mix(tin('fade',R),tout('fade',t-ST[8]),{op:dip},camFx(x=>cam8(WW[7].w(x)),R));}]);
 
 // ---------- K9: weather.sh in ~/.consigliere/commands; "weather"; its rows in the notch ----------
-const cam9=T=>K(T,[{t:0,cx:960,cy:420,m:1},{t:2.0,cx:960,cy:420,m:1},{t:2.5,cx:960,cy:330,m:1.1},{t:ADUR[8],cx:960,cy:332,m:1.11}]);
+const cam9=T=>K(T,[{t:0,cx:960,cy:420,m:1},{t:2.2,cx:960,cy:420,m:1},{t:2.62,cx:960,cy:330,m:1.1},{t:ADUR[8],cx:960,cy:332,m:1.11}]);
 G.push(['K9',ST[8],ST[9]+PD,t=>{const R=t-ST[8],T=WW[8].w(R);const c=cam9(T);setCam('K9',c);
-  const ce=eio(seg(T,2.0,2.32)),ci=eo(seg(T,.05,.4));put($('cd9'),{op:ci*(1-ce),y:20*(1-ci)+120*ce,f:ce>0?`blur(${(10*ce).toFixed(2)}px)`:''});
+  const ce=eio(seg(T,2.0,2.32)),ci=eo(seg(T,.05,.4));put($('cd9'),{op:ci*(1-ce),y:20*(1-ci)});   // cut 3: it fades where it is (it used to drop and blur during the camera move)
   notch($('n9'),T,[kf(0,N0),kf(.72,N0),kf(1.04,NB),kf(9,NB)]);
   $('K9b').style.opacity=seg(T,.9,1.04)*(1-seg(T,1.7,1.84));const s=typeBox('K9',T,'weather',1.08,16,.96,1.7);
   boxRows('K9',T,s.length>=1?[['weather','your command']]:[],1.12);
   $('K9ch').style.opacity=seg(T,1.78,1.94);[...$('K9ch').querySelectorAll('.crow')].forEach((r,i)=>rise(r,T,1.8+i*.07,.26,10));
   cap($('c9'),T,2.2);
-  return mix(tin('up',R),tout('pan',t-ST[9]),camFx(x=>cam9(WW[8].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[9]),camFx(x=>cam9(WW[8].w(x)),R));}]);
 
 // ---------- K10: a question; the answer in the notch, with the command to copy ----------
 const cam10=T=>K(T,[{t:0,cx:960,cy:300,m:1.3},{t:.06,cx:960,cy:300,m:1.3},{t:.38,cx:900,cy:250,m:1.32},{t:1.7,cx:902,cy:250,m:1.33},{t:2.05,cx:960,cy:290,m:1.14},{t:ADUR[9],cx:960,cy:292,m:1.15}]);
@@ -818,11 +834,11 @@ G.push(['K10',ST[9],ST[10]+FD,t=>{const R=t-ST[9],T=WW[9].w(R);const c=cam10(T);
   $('K10a').style.opacity=seg(T,1.84,1.98);const ans=T>=2.18;setText($('an10'),ans?ANSWER:'thinking…');$('an10').style.color=ans?'':'#6F7C92';
   $('an10').style.opacity=ans?eo(seg(T,2.18,2.36)):1;rise($('ac10'),T,2.22,.3,10);if(!ans)$('ac10').style.opacity=0;
   cap($('c10'),T,2.3);
-  return mix(tin('pan',R),tout('focus',t-ST[10]),camFx(x=>cam10(WW[9].w(x)),R));}]);
+  return mix(tin('fade',R),tout('fade',t-ST[10]),camFx(x=>cam10(WW[9].w(x)),R));}]);
 
 // ---------- K11: the end card, the only hold ----------
 G.push(['K11',ST[10],END+1,t=>{const R=t-ST[10],T=WW[10].w(R);pop($('e3'),T,.1);put($('e0'),{});buildLetters($('e0'),T,.3,.04);
-  const u1=eo(seg(T,.95,1.35));put($('e1'),{op:u1,y:lerp(12,0,u1)});pop($('e2'),T,1.35);return tin('focus',R);}]);
+  const u1=eo(seg(T,.95,1.35));put($('e1'),{op:u1,y:lerp(12,0,u1)});pop($('e2'),T,1.35);return tin('fade',R);}]);
 
 const RESET={};
 

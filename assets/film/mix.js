@@ -50,8 +50,12 @@ for (const spec of specs) {
   }
 }
 
-// Music (optional): MUSIC=<file> MUSIC_GAIN=<linear>. It is ducked under the spoken lines.
+// Music (optional): MUSIC=<file> MUSIC_GAIN=<linear>. It is ducked under the spoken lines (DUCK: the sidechain
+// compressor's settings, keyed on the voices). Cut 3: audio/mix-cut3.sh prepares the music bed (start point, fades)
+// and passes it here. STEMS=<dir> also writes the ducked music and the voices alone, to measure the gap between them.
 const MUSIC = process.env.MUSIC, MUSIC_GAIN = process.env.MUSIC_GAIN || '1.6';
+const DUCK = process.env.DUCK || 'threshold=0.02:ratio=6:attack=40:release=600';
+const STEMS = process.env.STEMS;
 const args = ['-y', '-loglevel', 'error', '-f', 'lavfi', '-t', total, '-i', 'anoisesrc=c=brown:a=0.012,lowpass=f=400'];
 const chains = ['[0]aformat=sample_rates=48000:channel_layouts=stereo[bed]'];
 inputs.forEach(([file, at, gain], i) => {
@@ -72,11 +76,21 @@ if (MUSIC) {
   args.push('-i', MUSIC);
   const m = inputs.length + 1;
   chains.push(`[${m}]aformat=sample_rates=48000:channel_layouts=stereo,volume=${MUSIC_GAIN}[mus0]`);
-  if (vox.length) chains.push('[mus0][vkey]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=600[mus]');
+  if (vox.length) chains.push(`[mus0][vkey]sidechaincompress=${DUCK}[mus]`);
   else chains.push('[mus0]anull[mus]');
   finals.push('[mus]');
 }
-chains.push(`${finals.join('')}amix=inputs=${finals.length}:normalize=0:duration=first,alimiter=limit=0.8:level=false[mix]`);   // peaks at most -1.9 dBFS (level=false: the limiter does not turn the mix back up)
-args.push('-filter_complex', chains.join(';'), '-map', '[mix]', '-t', total, '-ar', '48000', out);
+// the final mix (built below, after any stem taps): peaks at most -1.9 dBFS (level=false: the limiter does not turn it back up)
+const outs = ['-map', '[mix]', '-t', total, '-ar', '48000', out];
+if (STEMS && MUSIC && vox.length) {   // tap the voices and the ducked music just before the final mix
+  fs.mkdirSync(STEMS, { recursive: true });
+  for (const k of ['vox', 'mus']) {
+    const at = finals.indexOf(`[${k}]`);
+    chains.push(`[${k}]asplit=2[${k}M][${k}S]`); finals[at] = `[${k}M]`;
+    outs.push('-map', `[${k}S]`, '-t', total, '-ar', '48000', path.join(STEMS, `${k}.wav`));
+  }
+}
+const last = `${finals.join('')}amix=inputs=${finals.length}:normalize=0:duration=first,alimiter=limit=0.8:level=false[mix]`;
+args.push('-filter_complex', [...chains, last].join(';'), ...outs);
 execFileSync('ffmpeg', args, { stdio: 'inherit' });
 console.log(`${out}: ${inputs.length} cues mixed over ${total}s${MUSIC ? ', with music' : ''}`);
