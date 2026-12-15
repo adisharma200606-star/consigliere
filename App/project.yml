@@ -63,7 +63,7 @@ targets:
         # No Dock icon and no menu bar of its own. It lives in the notch.
         LSUIElement: true
         NSMicrophoneUsageDescription: "Consigliere listens while you hold the talk key."
-        NSSpeechRecognitionUsageDescription: "Consigliere turns what you say into the name of the thing to open. It happens on this Mac."
+        NSSpeechRecognitionUsageDescription: "Consigliere turns what you say into the name of the thing to open: on this Mac when your language allows it, otherwise through Apple's speech service."
         NSAppleEventsUsageDescription: "Consigliere asks your browser which page is in front so it can save it, asks Notes to make a note or write the day's jobs, and tells Spotify what to play."
         NSAudioCaptureUsageDescription: "Consigliere listens to Spotify only, while music plays, so the bars beside the notch move with it. Nothing is recorded or kept."
         # Reminders: the reminders typed into the notch, and (if switched on in Settings → Jobs) the jobs list.

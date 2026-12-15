@@ -96,7 +96,7 @@ This works for any site that has a *search address* set (see [Adding your own th
 
 ### Which browser web pages open in
 
-**Status:** tested · not yet confirmed on a Mac
+**Status:** tested · confirmed in daily use (pages open in the browser set in Settings)
 
 Web pages open in **your Mac's default browser**: `yt cats`, `gmail`, a saved link pulled back from the notch, all of it, exactly like clicking a link anywhere else.
 
