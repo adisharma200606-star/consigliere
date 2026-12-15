@@ -39,7 +39,6 @@ final class Brain {
     private let gestures = KeyGestures()
     private let settingsWindow = SettingsWindow()
     private let tutorialWindow = TutorialWindow()
-    private let menuBarIcon = MenuBarIcon()
     /// Sparkle, for copies downloaded from GitHub Releases. Off until the signing key is set up.
     private let updater = Updater()
 
@@ -175,7 +174,6 @@ final class Brain {
         // Reminders, the calendar or Notes switched on or changed: one sync round now (and the first ask for access).
         jobs.sync.settingsChanged()
         ClockTimer.refreshIfStale()
-        menuBarIcon.show(config.menuBarIcon) { [weak self] in self?.contextMenu() }
 
         hotkeys.removeAll()
         let ok = [
@@ -375,7 +373,7 @@ final class Brain {
 
     // MARK: - Settings, the right-click menu, and a test line for the settings window
 
-    /// The settings window, from the gear, Command-comma, the menu bar icon or the right-click menu.
+    /// The settings window, from the gear in the box, Command-comma, or the right-click menu (on his head or the notch).
     /// The notch closes first, so the window is not hidden behind it and gets the keyboard.
     private func openSettings() {
         if controller.isOpen { stage.close() }

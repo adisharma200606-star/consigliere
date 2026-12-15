@@ -66,8 +66,8 @@ final class ConfigTests: XCTestCase {
         XCTAssertEqual(plain.jobs.groups, [])
         XCTAssertFalse(plain.jobs.smart)
         XCTAssertEqual(plain.jobs.openListAt, "")
-        XCTAssertTrue(plain.menuBarIcon, "the menu bar icon is on unless turned off")
-        XCTAssertFalse(try JSONDecoder().decode(Config.self, from: Data(#"{ "menuBarIcon": false }"#.utf8)).menuBarIcon)
+        // The retired gear setting in an old config is ignored, not an error.
+        XCTAssertNoThrow(try JSONDecoder().decode(Config.self, from: Data(#"{ "menuBarIcon": true }"#.utf8)))
     }
 
     func testJobsSyncIsOffUnlessSwitchedOn() throws {

@@ -558,9 +558,6 @@ public struct Config: Codable, Equatable {
     public var jobs: JobsConfig
     public var character: CharacterConfig
     public var music: MusicConfig
-    /// A small icon in the menu bar with Settings, Mute and Quit: the menu that is always there to click,
-    /// unlike a right-click on the notch, which the notch's own window can swallow.
-    public var menuBarIcon: Bool
     public var catalog: [CatalogEntry]
 
     /// Search, the WebKit browser from Office Commun. Asked for by this identifier, never by name: "Search"
@@ -602,7 +599,6 @@ public struct Config: Codable, Equatable {
                 theme: Theme = Theme(), ask: AskConfig = AskConfig(),
                 feedback: FeedbackConfig = FeedbackConfig(), includeInstalledApps: Bool = true,
                 jobs: JobsConfig = JobsConfig(), character: CharacterConfig = CharacterConfig(), music: MusicConfig = MusicConfig(),
-                menuBarIcon: Bool = true,
                 catalog: [CatalogEntry] = DefaultCatalog.entries) {
         self.configVersion = configVersion
         self.hotkeys = hotkeys
@@ -618,11 +614,10 @@ public struct Config: Codable, Equatable {
         self.jobs = jobs
         self.character = character
         self.music = music
-        self.menuBarIcon = menuBarIcon
         self.catalog = catalog
     }
 
-    private enum CodingKeys: String, CodingKey { case configVersion, hotkeys, browser, brave, speak, speechLocale, gnani, theme, ask, feedback, includeInstalledApps, jobs, character, music, menuBarIcon, catalog }
+    private enum CodingKeys: String, CodingKey { case configVersion, hotkeys, browser, brave, speak, speechLocale, gnani, theme, ask, feedback, includeInstalledApps, jobs, character, music, catalog }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -644,7 +639,8 @@ public struct Config: Codable, Equatable {
         jobs = try c.decodeIfPresent(JobsConfig.self, forKey: .jobs) ?? JobsConfig()
         character = try c.decodeIfPresent(CharacterConfig.self, forKey: .character) ?? CharacterConfig()
         music = try c.decodeIfPresent(MusicConfig.self, forKey: .music) ?? MusicConfig()
-        menuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .menuBarIcon) ?? true
+        // `menuBarIcon` (a gear in the menu bar) was retired on 15 December 2026: his head is always in the
+        // menu bar and its right-click is the same menu. An old config with the key still loads; it is ignored.
         catalog = try c.decodeIfPresent([CatalogEntry].self, forKey: .catalog) ?? DefaultCatalog.entries
     }
 }

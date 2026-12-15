@@ -866,7 +866,6 @@ private struct AdvancedPage: View {
                 FieldRow(title: "Character folder", text: $state.config.character.folder, width: 260)
             }
             Card(title: "Mac") {
-                ToggleRow(title: "Icon in the menu bar", detail: "Settings, Mute, Quit. Right-clicking the character does the same.", on: $state.config.menuBarIcon)
                 FieldRow(title: "Language for talking", detail: "Empty: this Mac's language. Or en-IN, en-US, en-GB", text: $state.config.speechLocale, width: 90)
                 if state.config.usesBrave {
                     FieldRow(title: "Brave personal profile folder", text: $state.config.brave.personalProfileDir)

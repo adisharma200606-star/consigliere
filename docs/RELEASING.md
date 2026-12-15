@@ -84,7 +84,7 @@ round), or if the two halves are not a pair, because any of those would publish 
 - **After that.** Once a day the app quietly reads `appcast.xml`. If there is a newer version, Sparkle shows its own
   small window ("A new version of Consigliere is available") with the release notes link and an **Install Update**
   button. It does not steal the keyboard: the app tells Sparkle it lives in the menu bar, so the window waits behind
-  until looked at. **Check for Updates…** in the menu bar icon's menu asks straight away.
+  until looked at. **Check for Updates…** in his right-click menu asks straight away.
 - **Your own copy.** `install.sh` switches the daily check off in the copy it builds, because you update by running
   the script. If you ever click **Check for Updates…** and install a release over it, nothing breaks, but it replaces
   your Apple Development signature with an ad hoc one (see below); running `install.sh` again puts yours back.

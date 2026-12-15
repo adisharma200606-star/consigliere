@@ -533,7 +533,7 @@ In the config file they are written as modifiers joined by `+`, ending in a norm
 
 Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the highlight, **Escape** closes, and so does a click anywhere else.
 
-**The menu: Music, Settings…, Mute him, Cancel the timer (when Consigliere's own timer is running), Check for Updates… (once updates are set up for releases; see below), Quit Consigliere.** Right-click his head in the menu bar, click the **gear icon in the menu bar**, or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while something shows beside it, because the notch's own window catches the click first; the menu bar has no such problem. Hide the gear icon in **Settings → Advanced → Icon in the menu bar**, or `menuBarIcon: false` in the config; his head stays.
+**The menu: Music, Settings…, Mute him, Cancel the timer (when Consigliere's own timer is running), Check for Updates… (once updates are set up for releases; see below), Quit Consigliere.** Right-click his head in the menu bar, or right-click or control-click the notch. ⌘, while the box is open goes straight to Settings. Right-clicking the notch can miss while something shows beside it, because the notch's own window catches the click first; the menu bar has no such problem. Hide the gear icon in **Settings → Advanced → Icon in the menu bar**, or `menuBarIcon: false` in the config; his head stays.
 
 **The tutorial.** Three slides that cover the basics (opening things, keeping and getting back, the little tools); jobs, music and the character are only in this guide. They show once the first time Consigliere starts, and after that whenever you type `help`, or click **How it works** at the bottom of the settings window's sidebar. The hotkeys on the slides are whatever yours are set to.
 
@@ -570,7 +570,6 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
             "sync": { "reminders": false, "remindersList": "Consigliere", "calendar": "", "notes": false } },
   "character": { "folder": "~/.consigliere/character", "size": 64, "roam": false, "facesLeft": false },
   "music": { "player": "spotify", "look": "panel", "showBesideNotch": true, "lyrics": true, "startSpotifyHidden": true },
-  "menuBarIcon": true,
   "catalog": [ ]
 }
 ```
@@ -602,7 +601,6 @@ Inside the open notch: **Enter** runs the highlighted row, **↑ ↓** move the 
 | `jobs.sync.*` | keeping the jobs in Reminders (`reminders`, `remindersList`), a calendar (`calendar`, its name) and Notes (`notes`); all off by default (section 20) |
 | `character.*` | where his pictures are, how big he is, whether he may fly out (section 21) |
 | `music.*` | `player` is `spotify` or `music` (Apple Music); the rest is the player in the notch (section 23) |
-| `menuBarIcon` | the gear icon in the menu bar (section 15) |
 | `catalog` | your entries (section 13). One entry looks like this: |
 
 ```json

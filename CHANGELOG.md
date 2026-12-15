@@ -34,6 +34,7 @@ The first release for people other than its author: neutral defaults, a first-ru
 - **The Brain split up.** Each feature (timer, capture, jobs, music, character, ask) is its own object in `Features/`, sharing the notch, sounds and voice through a `Stage`. Built-in tools are small plug-ins in `Tools/`, found by name in a `ToolRegistry`, so adding one never touches the Brain's routing.
 
 ### Removed
+- **The gear in the menu bar.** His head is always in the menu bar and right-clicking it gives the same menu (Settings, Mute, Check for Updates, Quit), so there is one icon instead of two. `menuBarIcon` in an old `config.json` is ignored.
 - **A trimmed built-in catalog** for new installs: Steam, Duolingo, LinkedIn, Claude, WhatsApp, VS Code, the `ipod` entry, and a character-specific nickname for `pet` are gone. Installed apps still open by name.
 - The guitar and ukulele tuner. `CatalogMigration.retiredTools` takes `tuner` out of old configs.
 - Text replacement in Brave.
