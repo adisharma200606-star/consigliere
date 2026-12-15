@@ -89,6 +89,14 @@ final class MenuBarHead {
 
     @objc private func clicked() {
         let event = NSApp.currentEvent
+        // Command-drag is how macOS moves menu bar items, and that drag ends with the same mouse-up as a click.
+        // Without this, moving him opened the jobs list every time (Adi, 15 December 2026). So: Command held, or
+        // let go somewhere other than on him, means he was being moved, not clicked.
+        if event?.modifierFlags.contains(.command) == true { return }
+        if let event = event, let button = item?.button, let window = event.window, window == button.window {
+            let point = button.convert(event.locationInWindow, from: nil)
+            if !button.bounds.contains(point) { return }
+        }
         let rightClick = event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true
         guard rightClick, let item = item, let menu = rightClickMenu() else {
             onClick()

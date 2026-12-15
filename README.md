@@ -13,7 +13,7 @@ Click the notch and one saved thing comes back. Then a short line, in an Italian
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%C2%B7%20AppKit-F05138?logo=swift&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-234-brightgreen)
+![Tests](https://img.shields.io/badge/tests-274-brightgreen)
 
 [Install](#install) · [What he does](#what-he-does) · [Privacy](#privacy) · [The guide](docs/GUIDE.md) · [Contributing](#contributing)
 
